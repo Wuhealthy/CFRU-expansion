@@ -16888,6 +16888,24 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_power = 0,
 		.split = SPLIT_STATUS,
 		.z_move_effect = 0
+	},
+
+	//超级和声：Mega七夕青鸟专属（mega进化后月亮之力变为此招式）。一般属性特殊声音招式，
+	//威力加上自身未濒死的同伴数量×30（自身不算），面板威力随队伍存活数实时变化
+	[MOVE_SUPERHARMONY] =
+	{
+		.effect = EFFECT_HIT,
+		.power = 40,
+		.type = TYPE_NORMAL,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 100,
+		.split = SPLIT_SPECIAL,
+		.z_move_effect = 0
 	}
 };
 
@@ -17528,5 +17546,6 @@ const u8 gDynamaxMovePowers[MOVES_COUNT] =
 	[MOVE_MASTERBLADE] = 130,
 	[MOVE_SWAMPMUDHAMMER] = 175,
 	[MOVE_GRUMPYSNOOZE] = 175,
+	[MOVE_SUPERHARMONY] = 90,
 };
 #endif

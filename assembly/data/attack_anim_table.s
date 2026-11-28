@@ -1091,6 +1091,7 @@ gMoveAnimations:
 .word ANIM_GRUMPYSNOOZE	@MOVE_GRUMPYSNOOZE
 .word ANIM_METEORFALL	@MOVE_METEORFALL
 .word ANIM_CURSEGEM	@MOVE_CURSEGEM
+.word ANIM_ROUND	@MOVE_SUPERHARMONY
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool

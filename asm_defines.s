@@ -1720,6 +1720,7 @@
 .equ MOVE_GRUMPYSNOOZE, 0x412
 .equ MOVE_METEORFALL, 0x413
 .equ MOVE_CURSEGEM, 0x414
+.equ MOVE_SUPERHARMONY, 0x415
 
 @weather
 .equ weather_rain, 0x1

@@ -4060,6 +4060,29 @@ static u16 GetBasePower(struct DamageCalc* data)
 			}
 			break;
 
+		case MOVE_SUPERHARMONY:
+			{
+				//超级和声：威力加上自身未濒死的同伴数量×30（自身不算）。实战/AI/招式菜单
+				//三方共用本函数，面板威力随队伍存活数实时变化
+				u8 aliveCount;
+
+				if (data->monAtk != NULL) //AI后备兽预设计算：按该个体所在方计数
+				{
+					u32 monId, side;
+					GetMonIdAndSideByMon(data->monAtk, &monId, &side);
+					aliveCount = ViableMonCount(side == B_SIDE_PLAYER ? gPlayerParty : gEnemyParty);
+					if (data->monAtk->hp != 0) //自身不算
+						--aliveCount;
+				}
+				else
+				{
+					aliveCount = ViableMonCountFromBankLoadPartyRange(bankAtk) - 1; //自身不算（出招者必然存活）
+				}
+
+				power += aliveCount * 30;
+			}
+			break;
+
 		case MOVE_PSYBLADE:
 			if (gTerrainType == ELECTRIC_TERRAIN)
 				power = (power * 15) / 10; //Boosts 1.5x in Electric Terrain

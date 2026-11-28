@@ -2857,3 +2857,6 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 
 #org @DESC_CURSEGEM
 捏碎凝聚着诅咒的宝\n石。在下回合行动前\n受招式攻击时，会将\n伤害全部返还对手。
+
+#org @DESC_SUPERHARMONY
+用美妙的歌声攻击对\n手。招式的威力会加\n上自身未濒死的同行\n宝可梦数量×30。
