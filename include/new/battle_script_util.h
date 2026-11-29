@@ -41,6 +41,7 @@ s32 CalcStrengthSapHealAmount(u8 bankAtk, u8 bankDef);
 void PlayAttackAnimationForExplosion(void);
 void CopycatFunc(void);
 void SetRoostFunc(void);
+void SetSlicingBoostFunc(void);
 void CaptivateFunc(void);
 void MeFirstFunc(void);
 void LoadPledgeScript(void);

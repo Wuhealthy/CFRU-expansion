@@ -769,6 +769,7 @@ BS_032_Recover:
 	ppreduce
 	jumpifmove MOVE_ROOST RoostBS
 	jumpifmove MOVE_LIFEDEW LifeDewBS
+	jumpifmove MOVE_WARMSHINE LifeDewBS
 	jumpifmove MOVE_JUNGLEHEALING JungleHealingBS
 	jumpifmove MOVE_LUNARBLESSING JungleHealingBS
 
@@ -6757,9 +6758,16 @@ CurseGemPrintCustomMessage:
 	
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-.global BS_255_Blank
-BS_255_Blank:
-	goto BS_STANDARD_HIT
+@;共鸣刃：精神力量汇聚于肘刃斩击。命中后自身下次使用的切割类招式威力提升50%
+@;（巨剑突击同款流程：命中才置状态；end_turn 按 lastMove=切割类消费，共鸣刃自身重置当回合跳过）
+.global BS_255_ResonanceBlade
+BS_255_ResonanceBlade:
+	attackcanceler
+	accuracycheck BS_MOVE_MISSED 0x0
+	call STANDARD_DAMAGE
+	jumpifmovehadnoeffect BS_MOVE_FAINT
+	callasm SetSlicingBoostFunc+1
+	goto BS_MOVE_FAINT
 
 
 .align 2

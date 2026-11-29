@@ -1092,6 +1092,8 @@ gMoveAnimations:
 .word ANIM_METEORFALL	@MOVE_METEORFALL
 .word ANIM_CURSEGEM	@MOVE_CURSEGEM
 .word ANIM_ROUND	@MOVE_SUPERHARMONY
+.word ANIM_LIFE_DEW	@MOVE_WARMSHINE
+.word ANIM_PSYCHOCUT	@MOVE_RESONANCEBLADE
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool

@@ -16906,6 +16906,42 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_power = 100,
 		.split = SPLIT_SPECIAL,
 		.z_move_effect = 0
+	},
+
+	//温馨闪耀：Mega差不多娃娃专属（mega进化后生命水滴变为此招式）。我方全体回复最大HP的一半，
+	//复用 EFFECT_RESTORE_HP 槽（BS_032_Recover 内 jumpifmove 分流到 LifeDewBS），零 C 改动
+	[MOVE_WARMSHINE] =
+	{
+		.effect = EFFECT_RESTORE_HP,
+		.power = 0,
+		.type = TYPE_NORMAL,
+		.accuracy = 0,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_USER,
+		.priority = 0,
+		.flags = FLAG_SNATCH_AFFECTED | FLAG_TRIAGE_AFFECTED,
+		.z_move_power = 0,
+		.split = SPLIT_STATUS,
+		.z_move_effect = Z_EFFECT_RESET_STATS
+	},
+
+	//共鸣刃：Mega艾路雷朵专属（mega进化后精神利刃变为此招式）。超能力物理接触切割招式，
+	//命中后自身下次使用的切割类招式威力提升50%（per-mon 状态，end_turn 按 lastMove 消费）
+	[MOVE_RESONANCEBLADE] =
+	{
+		.effect = EFFECT_RESONANCE_BLADE,
+		.power = 100,
+		.type = TYPE_PSYCHIC,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 180,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
 	}
 };
 
@@ -17547,5 +17583,6 @@ const u8 gDynamaxMovePowers[MOVES_COUNT] =
 	[MOVE_SWAMPMUDHAMMER] = 175,
 	[MOVE_GRUMPYSNOOZE] = 175,
 	[MOVE_SUPERHARMONY] = 90,
+	[MOVE_RESONANCEBLADE] = 130,
 };
 #endif

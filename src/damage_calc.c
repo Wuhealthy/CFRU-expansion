@@ -5053,6 +5053,23 @@ static u16 AdjustBasePower(struct DamageCalc* data, u16 power)
 	if (data->atkStatus3 & STATUS3_CHARGED_UP && data->moveType == TYPE_ELECTRIC)
 		power *= 2;
 
+	//共鸣刃：下次使用的切割类招式威力提升50%（per-mon 待触发状态；end_turn 消费，多段/分击全程生效）
+	{
+		u32 boostMonId, boostSide;
+
+		if (useMonAtk) //AI后备兽预设计算：按该个体计数
+			GetMonIdAndSideByMon(data->monAtk, &boostMonId, &boostSide);
+		else
+		{
+			boostMonId = gBattlerPartyIndexes[bankAtk];
+			boostSide = SIDE(bankAtk);
+		}
+
+		if (gSpecialMoveFlags[move].gSlicingMoves
+		&& gNewBS->SlicingBoost[boostSide][boostMonId])
+			power = (power * 15) / 10;
+	}
+
 	//HighVoltage Charge check - 1.3x Boost (any attacking split, exclude electric to avoid stacking with vanilla Charge check)
 	if (data->atkAbility == ABILITY_HIGHVOLTAGE
 		&& data->moveSplit != SPLIT_STATUS

@@ -593,6 +593,12 @@ void SetRoostFunc(void)
 		gBattleMons[gBankAttacker].type3 = TYPE_ROOSTLESS;
 }
 
+//共鸣刃：命中后置自身下次切割类招式威力提升50%的待触发状态（per-mon，随个体不随槽位）
+void SetSlicingBoostFunc(void)
+{
+	gNewBS->SlicingBoost[SIDE(gBankAttacker)][gBattlerPartyIndexes[gBankAttacker]] = TRUE;
+}
+
 void CaptivateFunc(void)
 {
 	struct Pokemon *monAttacker, *monTarget;

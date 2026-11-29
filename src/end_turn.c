@@ -17,6 +17,7 @@
 #include "../include/new/general_bs_commands.h"
 #include "../include/new/item_battle_scripts.h"
 #include "../include/new/move_battle_scripts.h"
+#include "../include/new/move_tables.h"
 #include "../include/new/switching.h"
 #include "../include/new/terastallization.h"
 #include "../include/new/util.h"
@@ -68,6 +69,7 @@ enum EndTurnEffects
 	ET_Disable_Timer,
 	ET_Lock_On_Timer,
 	ET_Charge_Timer,
+	ET_Slicing_Boost_Timer,
 	ET_Magnet_Rise_Timer,
 	ET_Telekinesis_Timer,
 	ET_Heal_Block_Timer,
@@ -932,6 +934,22 @@ u8 TurnBasedEffects(u16 move, u8 bank, struct Pokemon* monAtk)
 			    	|| (ABILITY(gActiveBattler) == ABILITY_HIGHVOLTAGE && SPLIT(lastMove) != SPLIT_STATUS))
 				{
 					gStatuses3[gActiveBattler] &= ~STATUS3_CHARGED_UP;
+				}
+				break;
+
+			case ET_Slicing_Boost_Timer:
+				//共鸣刃：使用了切割类招式（与命中无关）即消耗待触发强化；
+				//共鸣刃自身重置的当回合跳过（排除法同充电招式的 MOVE_CHARGE 排除）
+				{
+					u32 boostSide = SIDE(gActiveBattler);
+					u32 boostMonId = gBattlerPartyIndexes[gActiveBattler];
+					u16 lastMove = gLastUsedMoves[gActiveBattler];
+
+					if (gNewBS->SlicingBoost[boostSide][boostMonId]
+					&& lastMove != MOVE_NONE && lastMove != 0xFFFF
+					&& lastMove != MOVE_RESONANCEBLADE
+					&& gSpecialMoveFlags[lastMove].gSlicingMoves)
+						gNewBS->SlicingBoost[boostSide][boostMonId] = FALSE;
 				}
 				break;
 
