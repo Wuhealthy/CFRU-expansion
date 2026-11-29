@@ -67,9 +67,8 @@ extern const u8 sPinyinNamingScreenBackgroundMap[];
 extern const u16 sPinyinNamingScreenBackgroundPal[];
 extern const u8 sPinyinCursorSmallTiles[512];
 extern const u16 sPinyinCursorSmallPal[16];
-extern const u8 sPinyinCursorButtonTiles[512];
+extern const u8 sPinyinCursorButtonTiles[1024];
 extern const u16 sPinyinCursorButtonPal[16];
-extern const u8 sPinyinCursorLongButtonTiles[1024];
 extern const u8 sPinyinPCIconOffTiles[192];
 extern const u16 sPinyinPCIconOffPal[16];
 extern const u8 sPinyinPCIconOnTiles[192];
@@ -78,7 +77,6 @@ extern const u8 sPinyinPCIconOnTiles[192];
 #define sPCIconOn_Gfx sPinyinPCIconOnTiles
 #define sPinyinCursorSmall_Gfx sPinyinCursorSmallTiles
 #define sPinyinCursorButton_Gfx sPinyinCursorButtonTiles
-#define sPinyinCursorLongButton_Gfx sPinyinCursorLongButtonTiles
 #define sPinyinCursorSmall_Pal sPinyinCursorSmallPal
 #define sPinyinCursorButton_Pal sPinyinCursorButtonPal
 
@@ -144,7 +142,6 @@ enum {
 enum {
     CURSOR_SPRITE_SMALL,
     CURSOR_SPRITE_BUTTON,
-    CURSOR_SPRITE_LONG_BUTTON,
     CURSOR_SPRITE_MODE_STATUS,
     CURSOR_SPRITE_COUNT,
 };
@@ -165,7 +162,6 @@ enum {
 #define PALTAG_PC_ICON       0
 #define GFXTAG_PINYIN_CURSOR_SMALL        0x7000
 #define GFXTAG_PINYIN_CURSOR_BUTTON       0x7001
-#define GFXTAG_PINYIN_CURSOR_LONG_BUTTON  0x7002
 #define PALTAG_PINYIN_CURSOR_SMALL        0x7000
 #define PALTAG_PINYIN_CURSOR_BUTTON       0x7001
 #define TEXT_ENTRY_WIDTH    136
@@ -185,13 +181,13 @@ enum {
 #define PINYIN_KEYBOARD_TOP   84
 #define PINYIN_BUTTON_TOP    141
 #define PINYIN_MODE_BUTTON_PY_LEFT      19
-#define PINYIN_MODE_BUTTON_ABC_LEFT     43
-#define PINYIN_MODE_BUTTON_SYMBOL_LEFT  67
-#define PINYIN_DELETE_BUTTON_LEFT      106
-#define PINYIN_OK_BUTTON_LEFT          160
+#define PINYIN_MODE_BUTTON_ABC_LEFT     58
+#define PINYIN_MODE_BUTTON_SYMBOL_LEFT  97
+#define PINYIN_DELETE_BUTTON_LEFT      136
+#define PINYIN_OK_BUTTON_LEFT          175
 #define PINYIN_CONTROLS_LEFT            16
-#define PINYIN_MODE_BUTTON_WIDTH        23
-#define PINYIN_ACTION_BUTTON_WIDTH      53
+#define PINYIN_MODE_BUTTON_WIDTH        37
+#define PINYIN_ACTION_BUTTON_WIDTH      37
 #define PINYIN_ACTION_BUTTON_TEXT_SHIFT   2
 #define PINYIN_CONTROL_TEXT_Y            7
 #define PINYIN_TOP_TEXT_WIDTH          240
@@ -201,15 +197,14 @@ enum {
 #define PINYIN_BUFFER_TEXT_Y             0
 #define PINYIN_CURSOR_SMALL_HALF_WIDTH   16
 #define PINYIN_CURSOR_SMALL_HALF_HEIGHT  16
-#define PINYIN_CURSOR_LONG_HALF_WIDTH    32
-#define PINYIN_CURSOR_BUTTON_HALF_WIDTH  16
+#define PINYIN_CURSOR_BUTTON_HALF_WIDTH  32
 #define PINYIN_CURSOR_BUTTON_HALF_HEIGHT 16
 #define PINYIN_CURSOR_BLINK_DELAY        16
 #define PINYIN_DELETE_CURSOR_FLASH_FRAMES (PINYIN_CURSOR_BLINK_DELAY * 2)
 #define INPUT_ICON_X         29
-#define INPUT_PLAYER_ICON_Y   28
-#define INPUT_PC_ICON_Y      28
-#define INPUT_MON_ICON_Y     27
+#define INPUT_PLAYER_ICON_Y   32
+#define INPUT_PC_ICON_Y      32
+#define INPUT_MON_ICON_Y     32
 
 struct NamingScreenTemplate
 {
@@ -277,7 +272,7 @@ static const u8 sText_ModeDirectUpper[] = {0xBB, 0xBC, 0xBD, 0xFF};
 static const u8 sText_ModeDirectLower[] = {0xD5, 0xD6, 0xD7, 0xFF};
 static const u8 sText_ModeDirectSymbols[] = {0xA2, 0xBA, 0xAC, 0xFF};
 static const u8 sText_DirectHint[] = {0xC6, 0xBA, 0xCC, 0x00, 0x03, 0xB0, 0x0F, 0x03, 0xFF};
-static const u8 sText_Backspace[] = {0x0B, 0x9C, 0x02, 0x7F, 0x0D, 0x8A, 0x11, 0x0E, 0xFF};
+static const u8 sText_Backspace[] = {0x05, 0x65, 0x0D, 0x33, 0xFF};
 static const u8 sText_Ok[] = {0x0B, 0x37, 0x0B, 0x4F, 0xFF};
 
 static const u8 sPinyinKeysAscii[PINYIN_KEY_COUNT] =
@@ -394,10 +389,13 @@ static const struct WindowTemplate sWindowTemplates[WIN_COUNT + 1] =
     DUMMY_WIN_TEMPLATE
 };
 
-static const u16 sPinyinTextPalette[16] = {0x0000, 0x7FFF, 0x294A, 0x5AD6, 0x001F, 0x3D7F, 0x03E0, 0x7FE0, 0x7C00, 0x7EBF, 0, 0, 0, 0, 0, 0};
+static const u16 sPinyinTextPalette[16] = {0x0000, 0x7FFF, 0x1CE7, 0x5AD6, 0x001F, 0x3D7F, 0x03E0, 0x7FE0, 0x7C00, 0x7EBF, 0, 0, 0, 0, 0, 0};
 static const u8 sText_MaleSymbol[] = {CHAR_MALE, EOS};
 static const u8 sText_FemaleSymbol[] = {CHAR_FEMALE, EOS};
+// 蓝底/横带上的文字: 白字+墨色阴影(标题、拼音字母行)
 static const u8 sTextColors[] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY};
+// 白色面板上的文字: 墨字+浅灰阴影(输入框、候选、键盘、按钮)
+static const u8 sPanelTextColors[] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY};
 static const u8 sGenderColors[2][3] =
 {
     {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_LIGHT_BLUE, TEXT_COLOR_BLUE},
@@ -409,8 +407,7 @@ static void SpriteCB_PinyinCursor(struct Sprite *sprite);
 static const struct SpriteSheet sPinyinCursorSpriteSheets[] =
 {
     {sPinyinCursorSmall_Gfx,      0x200, GFXTAG_PINYIN_CURSOR_SMALL},
-    {sPinyinCursorButton_Gfx,     0x200, GFXTAG_PINYIN_CURSOR_BUTTON},
-    {sPinyinCursorLongButton_Gfx, 0x400, GFXTAG_PINYIN_CURSOR_LONG_BUTTON},
+    {sPinyinCursorButton_Gfx,     0x400, GFXTAG_PINYIN_CURSOR_BUTTON},
     {}
 };
 
@@ -458,17 +455,6 @@ static const struct SpriteTemplate sSpriteTemplate_PinyinCursorSmall =
 static const struct SpriteTemplate sSpriteTemplate_PinyinCursorButton =
 {
     .tileTag = GFXTAG_PINYIN_CURSOR_BUTTON,
-    .paletteTag = PALTAG_PINYIN_CURSOR_BUTTON,
-    .oam = &sOam_32x32,
-    .anims = gDummySpriteAnimTable,
-    .images = NULL,
-    .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCB_PinyinCursor
-};
-
-static const struct SpriteTemplate sSpriteTemplate_PinyinCursorLongButton =
-{
-    .tileTag = GFXTAG_PINYIN_CURSOR_LONG_BUTTON,
     .paletteTag = PALTAG_PINYIN_CURSOR_BUTTON,
     .oam = &sOam_64x32,
     .anims = gDummySpriteAnimTable,
@@ -742,7 +728,6 @@ static void CreateCursorSprites(void)
 
     sNamingScreen->cursorSpriteIds[CURSOR_SPRITE_SMALL] = CreateSprite(&sSpriteTemplate_PinyinCursorSmall, 0, 0, 0);
     sNamingScreen->cursorSpriteIds[CURSOR_SPRITE_BUTTON] = CreateSprite(&sSpriteTemplate_PinyinCursorButton, 0, 0, 0);
-    sNamingScreen->cursorSpriteIds[CURSOR_SPRITE_LONG_BUTTON] = CreateSprite(&sSpriteTemplate_PinyinCursorLongButton, 0, 0, 0);
     sNamingScreen->cursorSpriteIds[CURSOR_SPRITE_MODE_STATUS] = CreateSprite(&sSpriteTemplate_PinyinCursorButton, 0, 0, 0);
 
     for (i = 0; i < CURSOR_SPRITE_COUNT; i++)
@@ -807,11 +792,11 @@ static void UpdateCursorSprites(void)
 
     if (sNamingScreen->deleteCursorFlashTimer != 0)
     {
-        spriteId = sNamingScreen->cursorSpriteIds[CURSOR_SPRITE_LONG_BUTTON];
+        spriteId = sNamingScreen->cursorSpriteIds[CURSOR_SPRITE_BUTTON];
         if (spriteId == MAX_SPRITES)
             return;
 
-        gSprites[spriteId].pos1.x = PINYIN_DELETE_BUTTON_LEFT + PINYIN_CURSOR_LONG_HALF_WIDTH;
+        gSprites[spriteId].pos1.x = PINYIN_DELETE_BUTTON_LEFT + PINYIN_CURSOR_BUTTON_HALF_WIDTH;
         gSprites[spriteId].pos1.y = PINYIN_BUTTON_TOP + PINYIN_CURSOR_BUTTON_HALF_HEIGHT;
         gSprites[spriteId].data[0] = 0;
         gSprites[spriteId].data[1] = 0;
@@ -846,18 +831,18 @@ static void UpdateCursorSprites(void)
         y = PINYIN_BUTTON_TOP + PINYIN_CURSOR_BUTTON_HALF_HEIGHT;
         break;
     case REGION_BACK:
-        spriteId = sNamingScreen->cursorSpriteIds[CURSOR_SPRITE_LONG_BUTTON];
+        spriteId = sNamingScreen->cursorSpriteIds[CURSOR_SPRITE_BUTTON];
         if (spriteId == MAX_SPRITES)
             return;
-        x = PINYIN_DELETE_BUTTON_LEFT + PINYIN_CURSOR_LONG_HALF_WIDTH;
+        x = PINYIN_DELETE_BUTTON_LEFT + PINYIN_CURSOR_BUTTON_HALF_WIDTH;
         y = PINYIN_BUTTON_TOP + PINYIN_CURSOR_BUTTON_HALF_HEIGHT;
         break;
     case REGION_OK:
     default:
-        spriteId = sNamingScreen->cursorSpriteIds[CURSOR_SPRITE_LONG_BUTTON];
+        spriteId = sNamingScreen->cursorSpriteIds[CURSOR_SPRITE_BUTTON];
         if (spriteId == MAX_SPRITES)
             return;
-        x = PINYIN_OK_BUTTON_LEFT + PINYIN_CURSOR_LONG_HALF_WIDTH;
+        x = PINYIN_OK_BUTTON_LEFT + PINYIN_CURSOR_BUTTON_HALF_WIDTH;
         y = PINYIN_BUTTON_TOP + PINYIN_CURSOR_BUTTON_HALF_HEIGHT;
         break;
     }
@@ -1596,7 +1581,7 @@ static void DrawTextEntry(void)
     {
         FillWindowPixelRect(
             sNamingScreen->windows[WIN_TEXT_ENTRY],
-            PIXEL_FILL(1),
+            PIXEL_FILL(2),
             baseX + i * TEXT_ENTRY_SLOT_WIDTH + TEXT_ENTRY_UNDERLINE_X_OFFSET,
             TEXT_ENTRY_UNDERLINE_Y,
             TEXT_ENTRY_UNDERLINE_WIDTH,
@@ -1632,7 +1617,7 @@ static void DrawTextEntry(void)
             TEXT_ENTRY_TEXT_Y,
             0,
             0,
-            sTextColors,
+            sPanelTextColors,
             TEXT_SKIP_DRAW,
             text);
         textOffset += byteLength;
@@ -1647,7 +1632,7 @@ static void DrawTextEntry(void)
         {
             FillWindowPixelRect(
                 sNamingScreen->windows[WIN_TEXT_ENTRY],
-                PIXEL_FILL(1),
+                PIXEL_FILL(2),
                 caretX + TEXT_ENTRY_UNDERLINE_X_OFFSET,
                 TEXT_ENTRY_ACTIVE_LINE_Y,
                 TEXT_ENTRY_UNDERLINE_WIDTH,
@@ -1713,7 +1698,7 @@ static void DrawKeyboard(void)
                 y + textY,
                 0,
                 0,
-                sTextColors,
+                sPanelTextColors,
                 TEXT_SKIP_DRAW,
                 text);
         }
@@ -1759,7 +1744,7 @@ static void DrawCandidates(void)
             if (byteLength == 2)
                 text[1] = candidate[1];
             text[byteLength] = EOS;
-            AddTextPrinterParameterized4(sNamingScreen->windows[WIN_CANDIDATES], FONT_NORMAL, x + 4, y + 3, 0, 0, sTextColors, TEXT_SKIP_DRAW, text);
+            AddTextPrinterParameterized4(sNamingScreen->windows[WIN_CANDIDATES], FONT_NORMAL, x + 4, y + 3, 0, 0, sPanelTextColors, TEXT_SKIP_DRAW, text);
 
             x += KEYBOARD_KEY_STEP_X;
             if (x >= CANDIDATE_COLS * KEYBOARD_KEY_STEP_X)
@@ -1799,7 +1784,7 @@ static void DrawControlText(const u8 *text, u8 left, u8 width)
         x += PINYIN_ACTION_BUTTON_TEXT_SHIFT;
 
     AddTextPrinterParameterized4(sNamingScreen->windows[WIN_CONTROLS], FONT_SMALL, x, PINYIN_CONTROL_TEXT_Y, 0, 0,
-        sTextColors,
+        sPanelTextColors,
         TEXT_SKIP_DRAW, text);
 }
 
