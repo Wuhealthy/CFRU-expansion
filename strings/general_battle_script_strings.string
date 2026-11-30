@@ -85,9 +85,6 @@
 #org @gText_BoundlessTypeVanished
 [ATTACKER]的\n水属性消失了！
 
-#org @RainbowFeatherSetString
-[ATTACKER]挥动闪耀七彩光芒的羽翼，\n天空中架起了一道彩虹！
-
 #org @FairyLockString
 [ATTACKER]锁住了战场，\n所有宝可梦将无法逃走！
 
@@ -606,3 +603,159 @@
 
 #org @GrumpySnoozeString
 [TARGET]染上了\n贪睡特性！
+
+#org @ProtectedByTerrainString
+[TARGET]受到了\n场地的保护！
+
+#org @ReflectTypeString
+[ATTACKER]的属性\n变得和[TARGET]一样了！
+
+#org @PurifyString
+[TARGET]的\n[FD][00]状态被治愈了！
+
+#org @BecameNimbleString
+[ATTACKER]变得灵活了！
+
+#org @FreezeShockChargingString
+[ATTACKER]被冷光包围了！
+
+#org @IceBurnChargingString
+[ATTACKER]被\n冰冻的空气包围了！
+
+#org @ShadowForceString
+[ATTACKER]的身影\n瞬间消失了！
+
+#org @LaserFocusString
+[ATTACKER]\n集中了精神！
+
+#org @BurnUpString
+[ATTACKER]\n燃烧殆尽了！
+
+#org @UTurnString
+[ATTACKER]回到了\n[FD][39]！
+
+#org @RemoveFogString
+[ATTACKER]用[CURRENT_MOVE]\n吹散了雾！
+
+#org @SpectralThiefString
+[ATTACKER]夺走了\n[TARGET]的能力提升！
+
+#org @StockpileWoreOffString
+[ATTACKER]\n积蓄的力量消失了！
+
+#org @BestowString
+[TARGET]从[ATTACKER]\n那里收到了[LAST_ITEM]！
+
+#org @AquaRingSetString
+[ATTACKER]\n用水的幕包裹了自身！
+
+#org @CantUseHyperspaceFuryString
+但是[ATTACKER]无法使用\n这个招式！
+
+#org @CantUseMoveString
+[ATTACKER]无法使用\n这个招式！
+
+#org @WrongHoopaFormString
+但[ATTACKER]目前这样\n没法使用它！
+
+#org @PsychoShiftString
+[ATTACKER]把它的异常状态\n转移给了[TARGET]！
+
+#org @GeomancyChargeString
+[ATTACKER]\n正在吸收力量！
+
+#org @PowerHerbString
+[ATTACKER]因强力香草的效果\n完成了蓄力！
+
+#org @PowerTrickString
+[ATTACKER]的攻击和防御\n互换了！
+
+#org @PowerSwapString
+[ATTACKER]把攻击和特攻的所有\n变化与[TARGET]交换了！
+
+#org @GuardSwapString
+[ATTACKER]把防御和特防的所有\n变化与[TARGET]交换了！
+
+#org @SpeedSwapString
+[ATTACKER]与[TARGET]\n互换了速度！
+
+#org @HeartSwapString
+[ATTACKER]与[TARGET]\n互换了能力变化！
+
+#org @PowerSplitString
+[ATTACKER]\n平分了各自的力量！
+
+#org @GuardSplitString
+[ATTACKER]\n平分了各自的防守！
+
+#org @PledgeReadyString
+[ATTACKER]正在等待\n[SCRIPTING_BANK]出招！
+
+#org @PledgeCombinedString
+[ATTACKER]使用了\n[CURRENT_MOVE]！\p两个招式合而为一！\n这是合体招式！
+
+#org @SwampString
+在[FD][35]队伍周围\n开展出了湿地！
+
+#org @SeaOfFireString
+[FD][35]队伍周围被\n火海包围了！
+
+#org @RainbowString
+彩虹出现在了\n[FD][36]队伍上空！
+
+#org @FlingString
+[ATTACKER]投掷了\n[LAST_ITEM]！
+
+#org @ProtectLiftedString
+对手的保护效果\n被解除了！
+
+#org @HealBlockSetString
+[TARGET]无法\n恢复体力了！
+
+#org @EmbargoSetString
+[TARGET]\n不能再使用道具了！
+
+#org @PowderSetString
+[TARGET]身上\n沾满了粉末！
+
+#org @TelekinesisSetString
+[TARGET]\n浮了起来！
+
+#org @HealBlockTargetString
+[TARGET]因回复封锁\n而无法恢复体力！
+
+#org @ElectrifyString
+[TARGET]的招式\n带电了！
+
+#org @TopsyTurvyString
+[TARGET]的能力变化\n被逆转了！
+
+#org @AfterYouString
+[TARGET]\n接受了对手的好意！
+
+#org @QuashString
+[TARGET]的招式\n被延后了！
+
+#org @MagnetRiseSetString
+[ATTACKER]\n因电磁力浮了起来！
+
+#org @FlameBurstString
+爆裂的火焰击中了\n[SCRIPTING_BANK]！
+
+#org @DoubleShockString
+[ATTACKER]耗尽了\n全部电力！
+
+#org @MatchaGotchaString
+[ATTACKER]吸取了\n[TARGET]的体力。
+
+#org @ButFailedString
+但是失败了。
+
+#org @SubstituteString
+[ATTACKER]藏在\n替身里。
+
+#org @SubstituteFailString
+但是失败了。
+
+#org @DragonCheerNormalString
+[TARGET]\n现在干劲十足！

@@ -1762,7 +1762,7 @@ void TrySetRainbowFeather(void) //虹羽：攻击命中后己方场上架起彩�
 	}
 
 	gNewBS->RainbowTimers[SIDE(gBankAttacker)] = 4;
-	gBattleStringLoader = RainbowFeatherSetString;
+	gBattleStringLoader = RainbowString; //彩虹通用文本（誓约连招同款）
 	gBattleCommunication[MULTISTRING_CHOOSER] = 1;
 }
 
