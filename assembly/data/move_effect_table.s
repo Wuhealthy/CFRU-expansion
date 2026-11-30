@@ -241,7 +241,7 @@ gBattleScriptsForMoveEffects:
 .word BS_222_DamageResetTargetStatChanges
 .word BS_223_RelicSong
 .word BS_224_Blank
-.word BS_225_Blank
+.word BS_225_NorthGale	@EFFECT_NORTH_GALE 北风急流
 .word BS_226_Terrain
 .word BS_227_Pledges
 .word BS_228_FieldEffects

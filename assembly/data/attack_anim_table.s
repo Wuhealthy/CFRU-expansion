@@ -1095,6 +1095,9 @@ gMoveAnimations:
 .word ANIM_LIFE_DEW	@MOVE_WARMSHINE
 .word ANIM_PSYCHOCUT	@MOVE_RESONANCEBLADE
 .word ANIM_WAVEBLOSSOM	@MOVE_WAVEBLOSSOM
+.word ANIM_SKYTHUNDER	@MOVE_SKYTHUNDER
+.word 0x81cbeef		@MOVE_VOLCANOBURST @复用原版喷火(ERUPTION)动画
+.word 0x81d48a6		@MOVE_NORTHGALE @复用原版水之波动(WATER_PULSE)动画
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool
@@ -6064,6 +6067,35 @@ ANIM_WAVEBLOSSOM:
 	waitanimation
 	pokespritefromBG side_target
 	resetblends
+	endanimation
+
+@;天雷: 电球环绕蓄势, 天空落下巨大落雷轰击对手全体(闪电暴冲/放电同款组件)
+.global ANIM_SKYTHUNDER
+ANIM_SKYTHUNDER:
+	loadparticle ANIM_TAG_ELECTRIC_ORBS
+	loadparticle ANIM_TAG_ORBS
+	loadparticle ANIM_TAG_ELECTRICITY
+	loadparticle ANIM_TAG_IMPACT
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_ELECTRIC_ORBS 0x0 0xC 0xC 0x07FE @;闪电黄
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_ORBS 0x0 0xC 0xC 0x07FE
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_ELECTRICITY 0x0 0xC 0xC 0x07FE
+	@;蓄势: 电球环绕攻击方+染闪电黄
+	playsound2 0xc2 SOUND_PAN_ATTACKER
+	launchtask AnimTask_ChargeBalls 0x2 0x4 bank_attacker 0x14 0x0 0x2
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x0 0xF 0x07FE @;攻击方染闪电黄
+	waitanimation
+	@;天雷轰落: 落雷爆闪击中对手一侧+目标后仰+画面震动
+	playsound2 0xab SOUND_PAN_TARGET
+	launchtemplate LOR_YELLOWDISCHARGE 0x2 0x3 0x1 0x0 0x0
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x0 0x0 bank_target 0x0
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x3 0x14 0x1 @目标后仰
+	launchtask AnimTask_screen_shake 0x5 0x3 0x4 0x6 0x2
+	pause 0xA
+	launchtemplate LOR_YELLOWPARTICLES TEMPLATE_TARGET | 2, 0x0
+	waitanimation
+	@;收场: 染色褪回
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x10 0x0 0x7FFF
+	waitanimation
 	endanimation
 
 @;咒诅宝石: 捏碎凝聚诅咒的宝石, 幽紫守护环成形, 诅咒宝石在自身身旁旋转凝聚(炽炎障壁/折射宝石同款组件)

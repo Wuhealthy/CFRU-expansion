@@ -16944,7 +16944,7 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//浪里寻花：Mega超梦Z专属（mega进化后精神利刃变为此招式）。普通攻击招式；
+	//浪里寻花：Mega超梦Z专属（mega进化后精神利刃变为此招式）。火属性物理攻击招式；
 	//自身上一次使出的招式属性不是火属性时必定击中要害（atk04_critcalc / CalcPossibleCritChance 按招式ID判定，首招/上次失败无记录则不加成）
 	[MOVE_WAVEBLOSSOM] =
 	{
@@ -16958,6 +16958,60 @@ const struct BattleMove gBattleMoves[] =
 		.priority = 0,
 		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
 		.z_move_power = 175,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
+	},
+
+	//天雷：Mega雷公专属（mega进化后放电变为此招式）。电属性特殊攻击招式，攻击对手全体，
+	//30%几率使目标陷入畏缩状态（EFFECT_FLINCH_HIT 走 secondaryEffectChance 通用判定）
+	[MOVE_SKYTHUNDER] =
+	{
+		.effect = EFFECT_FLINCH_HIT,
+		.power = 120,
+		.type = TYPE_ELECTRIC,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 30,
+		.target = MOVE_TARGET_BOTH,
+		.priority = 0,
+		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 190,
+		.split = SPLIT_SPECIAL,
+		.z_move_effect = 0
+	},
+
+	//火山爆发：Mega炎帝专属（mega进化后喷火变为此招式）。物攻版喷火：攻击对手全体，威力随自身HP比例下降
+	//（GetBasePower 中与 MOVE_ERUPTION 同一分支；满血威力150）
+	[MOVE_VOLCANOBURST] =
+	{
+		.effect = EFFECT_HIT,
+		.power = 150,
+		.type = TYPE_FIRE,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_BOTH,
+		.priority = 0,
+		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 200,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
+	},
+
+	//北风急流：Mega水君专属（mega进化后神速变为此招式）。先制+2水属性特殊攻击招式，
+	//命中后我方场上刮起顺风，持续4回合（BS_225_NorthGale / TrySetNorthGaleTailwind；未命中、无效或我方已有顺风则不触发）
+	[MOVE_NORTHGALE] =
+	{
+		.effect = EFFECT_NORTH_GALE,
+		.power = 80,
+		.type = TYPE_WATER,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 2,
+		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 160,
 		.split = SPLIT_SPECIAL,
 		.z_move_effect = 0
 	}
@@ -17603,5 +17657,8 @@ const u8 gDynamaxMovePowers[MOVES_COUNT] =
 	[MOVE_SUPERHARMONY] = 90,
 	[MOVE_RESONANCEBLADE] = 130,
 	[MOVE_WAVEBLOSSOM] = 130,
+	[MOVE_SKYTHUNDER] = 140,
+	[MOVE_VOLCANOBURST] = 150,
+	[MOVE_NORTHGALE] = 130,
 };
 #endif

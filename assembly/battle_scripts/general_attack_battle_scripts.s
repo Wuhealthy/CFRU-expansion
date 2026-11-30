@@ -5971,9 +5971,24 @@ BS_224_Blank:
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-.global BS_225_Blank
-BS_225_Blank:
-	goto BS_STANDARD_HIT
+@;北风急流：先制+2攻击招式。命中后我方场上刮起顺风（持续4回合，与原版顺风一致）；
+@;未命中/无效/我方已有顺风则不触发顺风；顺风设置走 TailwindSetString 文本，随后触发我方顺风扬翼等连锁
+.global BS_225_NorthGale
+BS_225_NorthGale:
+	attackcanceler
+	accuracycheck BS_MOVE_MISSED 0x0
+	call STANDARD_DAMAGE
+	faintpokemon BANK_TARGET FALSE NULL
+	jumpifmovehadnoeffect BS_MOVE_END
+	callasm TrySetNorthGaleTailwind
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x1 NorthGaleTailwindSet @;已顺风时(MULTISTRING_CHOOSER=0)不打印不触发连锁
+	goto BS_MOVE_END
+
+NorthGaleTailwindSet:
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	callasm TryActivateWindRiderFromTailwind
+	goto BS_MOVE_END
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

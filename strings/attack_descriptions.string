@@ -2869,3 +2869,12 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 
 #org @DESC_WAVEBLOSSOM
 掀起火浪进行攻击。\n若上一次使出的招式\n不是火属性，此招式\n必定击中要害。
+
+#org @DESC_SKYTHUNDER
+呼唤天雷轰击对手全\n体。有30%的几率使\n目标陷入畏缩状态。
+
+#org @DESC_VOLCANOBURST
+将体内蕴藏的熔岩如\n火山爆发般喷发出来\n攻击全体对手。自身\n的HP越少，威力越低。
+
+#org @DESC_NORTHGALE
+伴随北风化作清泉，\n先制攻击对手。攻击\n后，我方场上会刮起\n顺风。

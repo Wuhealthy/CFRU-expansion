@@ -4322,6 +4322,7 @@ static u16 GetBasePower(struct DamageCalc* data)
 		case MOVE_ERUPTION:
 		case MOVE_WATERSPOUT:
 		case MOVE_DRAGONENERGY:
+		case MOVE_VOLCANOBURST: //火山爆发：物攻版喷火，威力随自身HP比例下降
 			power = MathMax(1, (150 * data->atkHP) / data->atkMaxHP);
 			break;
 

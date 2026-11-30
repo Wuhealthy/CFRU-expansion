@@ -1358,6 +1358,20 @@ void TailwindLuckyChantFunc(void)
 	}
 }
 
+void TrySetNorthGaleTailwind(void)
+{
+	//北风急流：攻击命中后我方场上刮起顺风，持续4回合；我方已有顺风时不触发（不刷新、不打印文本）
+	if (BankSideHasTailwind(gBankAttacker))
+	{
+		gBattleCommunication[MULTISTRING_CHOOSER] = 0;
+		return;
+	}
+
+	gNewBS->TailwindTimers[SIDE(gBankAttacker)] = 4;
+	gBattleStringLoader = TailwindSetString;
+	gBattleCommunication[MULTISTRING_CHOOSER] = 1;
+}
+
 void TryActivateWindRiderFromTailwind(void)
 {
 	//扫描进度存 gNewBS->windRiderScanBank（每场战斗 Calloc 清零，不跨战斗残留）。
