@@ -5987,44 +5987,42 @@ RelicSongEndBS:
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-@;虹羽：飞行属性接触攻击招式。命中后己方场上架起彩虹，持续4回合（彩虹期间该方招式追加效果几率翻倍，
-@;引擎 RainbowTimers 处理）；未命中/无效/己方已有彩虹则不触发彩虹（MULTISTRING_CHOOSER 标记；文本用彩虹通用文本 RainbowString）
-.global BS_224_RainbowFeather
-BS_224_RainbowFeather:
+@;北风急流/虹羽共用效果（EFFECT_SET_SIDE_FIELD）：命中后按招式ID分流设置我方场地状态——
+@;北风急流=顺风（持续4回合，随后触发扬翼/蓄电等连锁）、虹羽=彩虹（持续4回合，追加效果几率翻倍）；
+@;未命中/无效/已有对应状态则不触发（MULTISTRING_CHOOSER 标记）
+.global BS_224_SetSideField
+BS_224_SetSideField:
 	attackcanceler
 	accuracycheck BS_MOVE_MISSED 0x0
 	call STANDARD_DAMAGE
 	faintpokemon BANK_TARGET FALSE NULL
 	jumpifmovehadnoeffect BS_MOVE_END
-	callasm TrySetRainbowFeather
-	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x1 RainbowFeatherSet @;已有彩虹时(MULTISTRING_CHOOSER=0)不打印
+	jumpifmove MOVE_RAINBOWFEATHER DoRainbowFeather @;按招式ID分流
+	callasm TrySetNorthGaleTailwind @;北风急流：设顺风
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x1 NorthGalePrinted @;已顺风时(=0)不打印不触发连锁
 	goto BS_MOVE_END
 
-RainbowFeatherSet:
+NorthGalePrinted:
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	callasm TryActivateWindRiderFromTailwind
+	goto BS_MOVE_END
+
+DoRainbowFeather:
+	callasm TrySetRainbowFeather @;虹羽：设彩虹
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x1 RainbowFeatherPrinted @;已彩虹时(=0)不打印
+	goto BS_MOVE_END
+
+RainbowFeatherPrinted:
 	printstring 0x184
 	waitmessage DELAY_1SECOND
 	goto BS_MOVE_END
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-@;北风急流：先制+2攻击招式。命中后我方场上刮起顺风（持续4回合，与原版顺风一致）；
-@;未命中/无效/我方已有顺风则不触发顺风；顺风设置走 TailwindSetString 文本，随后触发我方顺风扬翼等连锁
-.global BS_225_NorthGale
-BS_225_NorthGale:
-	attackcanceler
-	accuracycheck BS_MOVE_MISSED 0x0
-	call STANDARD_DAMAGE
-	faintpokemon BANK_TARGET FALSE NULL
-	jumpifmovehadnoeffect BS_MOVE_END
-	callasm TrySetNorthGaleTailwind
-	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x1 NorthGaleTailwindSet @;已顺风时(MULTISTRING_CHOOSER=0)不打印不触发连锁
-	goto BS_MOVE_END
-
-NorthGaleTailwindSet:
-	printstring 0x184
-	waitmessage DELAY_1SECOND
-	callasm TryActivateWindRiderFromTailwind
-	goto BS_MOVE_END
+.global BS_225_Blank
+BS_225_Blank:
+	goto BS_STANDARD_HIT
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

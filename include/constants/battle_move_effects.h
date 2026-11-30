@@ -225,8 +225,8 @@
 #define EFFECT_SMACK_DOWN 221
 #define EFFECT_REMOVE_TARGET_STAT_CHANGES 222
 #define EFFECT_RELIC_SONG 223
-#define EFFECT_RAINBOW_WING 224 //虹羽：接触攻击招式，命中后己方场上架起彩虹（持续4回合；已有彩虹时不触发）
-#define EFFECT_NORTH_GALE 225 //北风急流：先制攻击招式，命中后我方场上刮起顺风（持续4回合；已顺风时不触发）
+#define EFFECT_SET_SIDE_FIELD 224 //北风急流/虹羽共用：命中后按招式设置我方场地状态（顺风/彩虹，持续4回合；已有时不触发）
+#define EFFECT_BLANK_225 225
 #define EFFECT_SET_TERRAIN 226
 #define EFFECT_PLEDGE 227
 #define EFFECT_FIELD_EFFECTS 228 //+ Court Change

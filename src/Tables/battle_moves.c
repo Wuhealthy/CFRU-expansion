@@ -16999,10 +16999,11 @@ const struct BattleMove gBattleMoves[] =
 	},
 
 	//北风急流：Mega水君专属（mega进化后神速变为此招式）。先制+2水属性特殊攻击招式，
-	//命中后我方场上刮起顺风，持续4回合（BS_225_NorthGale / TrySetNorthGaleTailwind；未命中、无效或我方已有顺风则不触发）
+	//命中后我方场上刮起顺风，持续4回合（EFFECT_SET_SIDE_FIELD 共用脚本 BS_224_SetSideField 按
+	//招式ID分流至 TrySetNorthGaleTailwind；未命中、无效或我方已有顺风则不触发）
 	[MOVE_NORTHGALE] =
 	{
-		.effect = EFFECT_NORTH_GALE,
+		.effect = EFFECT_SET_SIDE_FIELD,
 		.power = 80,
 		.type = TYPE_WATER,
 		.accuracy = 100,
@@ -17036,10 +17037,11 @@ const struct BattleMove gBattleMoves[] =
 	},
 
 	//虹羽：Mega凤王专属（mega进化后神鸟猛击变为此招式）。飞行属性接触攻击招式；
-	//命中后己方场上架起彩虹，持续4回合（BS_224_RainbowFeather / TrySetRainbowFeather；未命中、无效或己方已有彩虹则不触发）
+	//命中后己方场上架起彩虹，持续4回合（EFFECT_SET_SIDE_FIELD 共用脚本 BS_224_SetSideField 按
+	//招式ID分流至 TrySetRainbowFeather；未命中、无效或己方已有彩虹则不触发）
 	[MOVE_RAINBOWFEATHER] =
 	{
-		.effect = EFFECT_RAINBOW_WING,
+		.effect = EFFECT_SET_SIDE_FIELD,
 		.power = 150,
 		.type = TYPE_FLYING,
 		.accuracy = 100,

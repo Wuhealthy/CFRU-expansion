@@ -240,8 +240,8 @@ gBattleScriptsForMoveEffects:
 .word BS_221_SmackDown
 .word BS_222_DamageResetTargetStatChanges
 .word BS_223_RelicSong
-.word BS_224_RainbowFeather	@EFFECT_RAINBOW_WING 虹羽
-.word BS_225_NorthGale	@EFFECT_NORTH_GALE 北风急流
+.word BS_224_SetSideField	@EFFECT_SET_SIDE_FIELD 北风急流/虹羽共用
+.word BS_225_Blank
 .word BS_226_Terrain
 .word BS_227_Pledges
 .word BS_228_FieldEffects
