@@ -1094,6 +1094,7 @@ gMoveAnimations:
 .word ANIM_ROUND	@MOVE_SUPERHARMONY
 .word ANIM_LIFE_DEW	@MOVE_WARMSHINE
 .word ANIM_PSYCHOCUT	@MOVE_RESONANCEBLADE
+.word ANIM_WAVEBLOSSOM	@MOVE_WAVEBLOSSOM
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool
@@ -6033,6 +6034,37 @@ METEORFALL_BLAST:
 METEORFALL_METEOR: objtemplate ANIM_TAG_METEOR ANIM_TAG_METEOR sGrowingSuperpowerOAM gDummySpriteAnimTable 0x0 gSpriteAffineAnimTable_GrowingSuperpower SpriteCB_GrowingSuperpower
 
 .pool
+
+@;浪里寻花: 攻击方染火橙, 火焰在身旁升腾蓄势后化作火浪拍向目标(大地之力火柱/流星坠/炽炎障壁同款组件)
+.global ANIM_WAVEBLOSSOM
+ANIM_WAVEBLOSSOM:
+	loadparticle ANIM_TAG_FIRE_PLUME @火柱
+	loadparticle ANIM_TAG_SMALL_EMBER @火苗
+	loadparticle ANIM_TAG_IMPACT @命中弹坑(Template_Hit不自动加载,缺了会画乱码)
+	pokespritetoBG side_target
+	leftopponentbankBG_over_partnerBG 0x1
+	setblends 0x80c
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x0 0xB 0x0B1D @;攻击方染火橙
+	pause 0x8
+	@;火焰在攻击方身旁升腾蓄势
+	soundcomplex 0x8a SOUND_PAN_ATTACKER 0xb 0x3
+	launchtemplate Template_MiniFirePlume 0xc2 0x3 bank_attacker 0xfff8 0x10
+	launchtemplate Template_MiniFirePlume 0xc2 0x3 bank_attacker 0x0 0x10
+	launchtemplate Template_MiniFirePlume 0xc2 0x3 bank_attacker 0x8 0x10
+	pause 0x14
+	@;火浪拍向目标
+	playsound2 0x91 SOUND_PAN_ATTACKER
+	launchtemplate Template_MiniFirePlume 0xc2 0x3 bank_target 0xfff8 0x10
+	launchtemplate Template_MiniFirePlume 0xc2 0x3 bank_target 0x0 0x10
+	launchtemplate Template_MiniFirePlume 0xc2 0x3 bank_target 0x8 0x10
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x0 0x8 bank_target 0x0
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x3 0x20 0x1
+	waitanimation
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x10 0x0 0x7FFF @;染回
+	waitanimation
+	pokespritefromBG side_target
+	resetblends
+	endanimation
 
 @;咒诅宝石: 捏碎凝聚诅咒的宝石, 幽紫守护环成形, 诅咒宝石在自身身旁旋转凝聚(炽炎障壁/折射宝石同款组件)
 .global ANIM_CURSEGEM

@@ -2866,3 +2866,6 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 
 #org @DESC_RESONANCEBLADE
 将精神力量汇聚在肘\n部的刀刃斩击对手。\n下次使用的切割类招\n式威力提高50%。
+
+#org @DESC_WAVEBLOSSOM
+掀起火浪进行攻击。\n若上一次使出的招式\n不是火属性，此招式\n必定击中要害。

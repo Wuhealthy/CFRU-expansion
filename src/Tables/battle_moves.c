@@ -16942,6 +16942,24 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_power = 180,
 		.split = SPLIT_PHYSICAL,
 		.z_move_effect = 0
+	},
+
+	//浪里寻花：Mega超梦Z专属（mega进化后精神利刃变为此招式）。普通攻击招式；
+	//自身上一次使出的招式属性不是火属性时必定击中要害（atk04_critcalc / CalcPossibleCritChance 按招式ID判定，首招/上次失败无记录则不加成）
+	[MOVE_WAVEBLOSSOM] =
+	{
+		.effect = EFFECT_HIT,
+		.power = 90,
+		.type = TYPE_FIRE,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 175,
+		.split = SPLIT_SPECIAL,
+		.z_move_effect = 0
 	}
 };
 
@@ -17584,5 +17602,6 @@ const u8 gDynamaxMovePowers[MOVES_COUNT] =
 	[MOVE_GRUMPYSNOOZE] = 175,
 	[MOVE_SUPERHARMONY] = 90,
 	[MOVE_RESONANCEBLADE] = 130,
+	[MOVE_WAVEBLOSSOM] = 130,
 };
 #endif

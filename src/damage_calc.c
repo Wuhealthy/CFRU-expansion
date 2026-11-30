@@ -123,6 +123,10 @@ void atk04_critcalc(void)
 		|| (atkAbility == ABILITY_MERCILESS && (gBattleMons[bankDef].status1 & STATUS_PSN_ANY))
 		|| (atkAbility == ABILITY_FLOWERBLADE && moveType == TYPE_GRASS)
 		|| (gCurrentMove == MOVE_AQUABLADE && IsOfType(bankDef, TYPE_WATER))
+		|| (gCurrentMove == MOVE_WAVEBLOSSOM //浪里寻花：上一次使出的招式属性不是火属性时必定击中要害（首招/上次失败无记录则不加成）
+			&& gLastResultingMoves[gBankAttacker] != MOVE_NONE
+			&& gLastResultingMoves[gBankAttacker] != 0xFFFF
+			&& gBattleMoves[gLastResultingMoves[gBankAttacker]].type != TYPE_FIRE)
 		|| gSpecialMoveFlags[gCurrentMove].gAlwaysCriticalMoves)
 		{
 			confirmedCrit = TRUE;
@@ -230,6 +234,11 @@ static u8 CalcPossibleCritChance(u8 bankAtk, u8 bankDef, u16 move, struct Pokemo
 	|| (atkAbility == ABILITY_MERCILESS && (defStatus1 & STATUS_PSN_ANY))
 	|| (atkAbility == ABILITY_FLOWERBLADE && moveType == TYPE_GRASS)
 	|| (move == MOVE_AQUABLADE && IsOfType(bankDef, TYPE_WATER))
+	|| (move == MOVE_WAVEBLOSSOM //浪里寻花：上一次使出的招式属性不是火属性时必定击中要害（AI预测同款；monAtk非空无法得知历史，不加成）
+		&& monAtk == NULL
+		&& gLastResultingMoves[bankAtk] != MOVE_NONE
+		&& gLastResultingMoves[bankAtk] != 0xFFFF
+		&& gBattleMoves[gLastResultingMoves[bankAtk]].type != TYPE_FIRE)
 	|| (gNewBS->ParentalBondOn == 1 && atkAbility == ABILITY_NITENICHIRYU) //二天一流：第二击必定击中要害
 	|| gSpecialMoveFlags[move].gAlwaysCriticalMoves)
 	{

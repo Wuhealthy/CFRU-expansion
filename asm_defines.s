@@ -1724,6 +1724,7 @@
 .equ MOVE_SUPERHARMONY, 0x415
 .equ MOVE_WARMSHINE, 0x416
 .equ MOVE_RESONANCEBLADE, 0x417
+.equ MOVE_WAVEBLOSSOM, 0x418
 
 @weather
 .equ weather_rain, 0x1

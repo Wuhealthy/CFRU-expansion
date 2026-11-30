@@ -251,6 +251,7 @@ const struct MegaMoveChange gMegaMoveChanges[] =
 	{SPECIES_ALTARIA_MEGA, MOVE_MOONBLAST, MOVE_SUPERHARMONY}, //Mega七夕青鸟：月亮之力变为超级和声
 	{SPECIES_GALLADE_MEGA, MOVE_PSYCHOCUT, MOVE_RESONANCEBLADE}, //Mega艾路雷朵：精神利刃变为共鸣刃
 	{SPECIES_AUDINO_MEGA, MOVE_LIFEDEW, MOVE_WARMSHINE}, //Mega差不多娃娃：生命水滴变为温馨闪耀
+	{SPECIES_MEWTWO_MEGA_Z, MOVE_PSYSTRIKE, MOVE_WAVEBLOSSOM}, //Mega超梦Z：精神利刃变为浪里寻花
 };
 
 const u8* DoMegaEvolution(u8 bank)
