@@ -379,5 +379,6 @@
 #define ABILITY_NIGHTVISIONEYE                       373 // 夜视之眼
 #define ABILITY_OVERCLOCK                            374 // 核频超限
 #define ABILITY_FRIGIDBODY                           375 // 极寒之躯
+#define ABILITY_PSYCHOCALC                           376 // 超能演算
 
-#define ABILITIES_COUNT (ABILITY_FRIGIDBODY + 1)
+#define ABILITIES_COUNT (ABILITY_PSYCHOCALC + 1)

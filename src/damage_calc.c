@@ -2927,6 +2927,21 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			break;
 		}
 
+		case ABILITY_PSYCHOCALC:
+		//超能演算：使出的招式属性与上一次使出的招式属性不同时，威力变为 1.5 倍。
+		//以上一次成功使出的招式（gLastResultingMoves，出场第一招/上次失败则无记录）为准，无记录不加成；
+		//混乱自伤不参与；AI 后备兽预设计算（monAtk 非空）无法得知出招历史，不加成。
+		{
+			u16 lastMove = gLastResultingMoves[bankAtk];
+
+			if (data->monAtk == NULL
+			&& !(data->specialFlags & FLAG_CONFUSION_DAMAGE)
+			&& lastMove != MOVE_NONE && lastMove != 0xFFFF
+			&& gBattleMoves[lastMove].type != data->moveType)
+				power = (power * 15) / 10;
+			break;
+		}
+
 		case ABILITY_HUGEPOWER:
 		case ABILITY_PUREPOWER:
 		//2x Boost
