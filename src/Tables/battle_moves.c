@@ -16283,7 +16283,7 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_PSYCHICSUPPRESSION] =
 	{
-		.effect = EFFECT_PSYCHIC_SUPPRESSION,
+		.effect = EFFECT_HIT_CUSTOM,
 		.power = 85,
 		.type = TYPE_PSYCHIC,
 		.accuracy = 100,
@@ -16411,7 +16411,7 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_ULTIMATESWALLOW] =
 	{
-		.effect = EFFECT_ULTIMATE_SWALLOW,
+		.effect = EFFECT_HIT_CUSTOM,
 		.power = 140,
 		.type = TYPE_GRASS,
 		.accuracy = 100,
@@ -16539,7 +16539,7 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_MAGNETICQUAKE] =
 	{
-		.effect = EFFECT_MAGNETIC_QUAKE,
+		.effect = EFFECT_HIT_CUSTOM,
 		.power = 60,
 		.type = TYPE_GROUND,
 		.accuracy = 100,
@@ -16930,7 +16930,7 @@ const struct BattleMove gBattleMoves[] =
 	//命中后自身下次使用的切割类招式威力提升50%（per-mon 状态，end_turn 按 lastMove 消费）
 	[MOVE_RESONANCEBLADE] =
 	{
-		.effect = EFFECT_RESONANCE_BLADE,
+		.effect = EFFECT_HIT_CUSTOM,
 		.power = 100,
 		.type = TYPE_PSYCHIC,
 		.accuracy = 100,

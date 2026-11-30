@@ -265,13 +265,13 @@ gBattleScriptsForMoveEffects:
 .word BS_246_SkyDrop
 .word BS_247_Glaive_Rush
 .word BS_248_RevivalBlessing
-.word BS_249_PsychicSuppression
-.word BS_250_UltimateSwallow
-.word BS_251_MagneticQuake
+.word BS_249_HitCustom	@EFFECT_HIT_CUSTOM 精神压制/终极吞噬/地磁震荡/共鸣刃共用
+.word BS_250_Blank
+.word BS_251_Blank
 .word BS_252_GrumpySnooze
 .word BS_253_MaxMove
 .word BS_254_CurseGem	@EFFECT_CURSE_GEM 咒诅宝石
-.word BS_255_ResonanceBlade	@EFFECT_RESONANCE_BLADE 共鸣刃
+.word BS_255_Blank
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

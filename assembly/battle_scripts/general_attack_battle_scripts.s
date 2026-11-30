@@ -6665,10 +6665,16 @@ RevivalBlessingCancel:
 	
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-.global BS_249_PsychicSuppression
-BS_249_PsychicSuppression:
+@;自定义攻击招式共用效果（EFFECT_HIT_CUSTOM）：命中后按招式ID分流到各自专属后续效果——
+@;精神压制=伤害+场地压制(setspikes)；终极吞噬=吸取回血+自身降双防；
+@;地磁震荡=命中后附加眩晕(TryMagneticQuakeDaze)；共鸣刃=自身下次切割类招式威力提升50%(SetSlicingBoostFunc)
+.global BS_249_HitCustom
+BS_249_HitCustom:
 	attackcanceler
-	call STANDARD_DAMAGE
+	jumpifmove MOVE_ULTIMATESWALLOW DoUltimateSwallow
+	jumpifmove MOVE_MAGNETICQUAKE DoMagneticQuake
+	jumpifmove MOVE_RESONANCEBLADE DoResonanceBlade
+	call STANDARD_DAMAGE @;精神压制（默认落点分支）
 	jumpifmovehadnoeffect PsychicSuppressionSkip
 	setspikes PsychicSuppressionSkip
 	printstring 0x184
@@ -6678,12 +6684,8 @@ PsychicSuppressionSkip:
 	prefaintmoveendeffects 0x0
 	faintpokemonaftermove
 	goto BS_MOVE_END
-	
-@;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-.global BS_250_UltimateSwallow
-BS_250_UltimateSwallow:
-	attackcanceler
+DoUltimateSwallow:
 	accuracycheck BS_MOVE_MISSED 0x0
 	call STANDARD_DAMAGE
 	jumpifmovehadnoeffect UltimateSwallow_Skip
@@ -6719,11 +6721,7 @@ UltimateSwallow_Skip:
 	faintpokemonaftermove
 	goto BS_MOVE_END
 
-@;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-
-.global BS_251_MagneticQuake
-BS_251_MagneticQuake:
-	attackcanceler
+DoMagneticQuake:
 	accuracycheck BS_MOVE_MISSED 0x0
 	call STANDARD_DAMAGE
 	jumpifmovehadnoeffect MagQuake_Skip
@@ -6736,6 +6734,25 @@ MagQuake_Skip:
 	prefaintmoveendeffects 0x0
 	faintpokemonaftermove
 	goto BS_MOVE_END
+
+DoResonanceBlade:
+	accuracycheck BS_MOVE_MISSED 0x0
+	call STANDARD_DAMAGE
+	jumpifmovehadnoeffect BS_MOVE_FAINT
+	callasm SetSlicingBoostFunc+1
+	goto BS_MOVE_FAINT
+	
+@;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+.global BS_250_Blank
+BS_250_Blank:
+	goto BS_STANDARD_HIT
+	
+@;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+.global BS_251_Blank
+BS_251_Blank:
+	goto BS_STANDARD_HIT
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -6809,11 +6826,6 @@ CurseGemPrintCustomMessage:
 
 @;共鸣刃：精神力量汇聚于肘刃斩击。命中后自身下次使用的切割类招式威力提升50%
 @;（巨剑突击同款流程：命中才置状态；end_turn 按 lastMove=切割类消费，共鸣刃自身重置当回合跳过）
-.global BS_255_ResonanceBlade
-BS_255_ResonanceBlade:
-	attackcanceler
-	accuracycheck BS_MOVE_MISSED 0x0
-	call STANDARD_DAMAGE
-	jumpifmovehadnoeffect BS_MOVE_FAINT
-	callasm SetSlicingBoostFunc+1
-	goto BS_MOVE_FAINT
+.global BS_255_Blank
+BS_255_Blank:
+	goto BS_STANDARD_HIT
