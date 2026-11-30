@@ -2878,3 +2878,9 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 
 #org @DESC_NORTHGALE
 伴随北风化作清泉，\n先制攻击对手。攻击\n后，我方场上会刮起\n顺风。
+
+#org @DESC_BOUNDLESS
+释放出全部的海洋能\n量进行冲击。使用后，\n本回合自身的水属性\n会消失。
+
+#org @DESC_RAINBOWFEATHER
+挥动闪耀七彩光芒的\n羽翼撞击对手。攻击\n后，场上会架起一道\n美丽的彩虹。

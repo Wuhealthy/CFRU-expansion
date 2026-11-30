@@ -1098,6 +1098,8 @@ gMoveAnimations:
 .word ANIM_SKYTHUNDER	@MOVE_SKYTHUNDER
 .word 0x81cbeef		@MOVE_VOLCANOBURST @复用原版喷火(ERUPTION)动画
 .word 0x81d48a6		@MOVE_NORTHGALE @复用原版水之波动(WATER_PULSE)动画
+.word 0x81ccb48		@MOVE_BOUNDLESS @复用原版喷水(WATER_SPOUT)动画
+.word 0x81cad1b		@MOVE_RAINBOWFEATHER @复用原版神鸟(SKY_ATTACK)动画
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool

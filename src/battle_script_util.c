@@ -1733,6 +1733,39 @@ void FormlessFunc(void) //无我：使用后本回合自身失去超能力属性
 		gBattleMons[bank].type3 = TYPE_BLANK;
 }
 
+void BoundlessFunc(void) //无垠：使用后本回合自身失去水属性（回合末由 ET_Restore_TypeVanished 恢复）
+{
+	u8 bank = gBankAttacker;
+
+	//备份原属性供回合末恢复
+	gNewBS->origType1[bank] = gBattleMons[bank].type1;
+	gNewBS->origType2[bank] = gBattleMons[bank].type2;
+	gNewBS->origType3[bank] = gBattleMons[bank].type3;
+	gNewBS->typeVanishedThisTurn[bank] = TRUE;
+
+	if (gBattleMons[bank].type1 == TYPE_WATER)
+		gBattleMons[bank].type1 = TYPE_MYSTERY;
+
+	if (gBattleMons[bank].type2 == TYPE_WATER)
+		gBattleMons[bank].type2 = TYPE_MYSTERY;
+
+	if (gBattleMons[bank].type3 == TYPE_WATER)
+		gBattleMons[bank].type3 = TYPE_BLANK;
+}
+
+void TrySetRainbowFeather(void) //虹羽：攻击命中后己方场上架起彩虹，持续4回合；已有彩虹时不触发（不刷新、不打印文本）
+{
+	if (BankSideHasRainbow(gBankAttacker))
+	{
+		gBattleCommunication[MULTISTRING_CHOOSER] = 0;
+		return;
+	}
+
+	gNewBS->RainbowTimers[SIDE(gBankAttacker)] = 4;
+	gBattleStringLoader = RainbowFeatherSetString;
+	gBattleCommunication[MULTISTRING_CHOOSER] = 1;
+}
+
 void GrumpySnoozeChangeFunc(void) //狂暴起床气：攻击命中后把对手特性变为贪睡#365（不可换时只保留伤害，MULTISTRING_CHOOSER=0 供脚本跳过弹窗）
 {
 	if (gBattleExecBuffer)

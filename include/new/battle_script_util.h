@@ -175,6 +175,8 @@ void ChooseMoveEffectForSpringtideStorm(void);
 void FailShedTailIfLowHP(void);
 void DoubleShockFunc(void);
 void FormlessFunc(void);
+void BoundlessFunc(void);
+void TrySetRainbowFeather(void);
 void GrumpySnoozeChangeFunc(void);
 void TrySetAlluringVoiceMoveEffect(void);
 void PSHealBlockTimer(void);

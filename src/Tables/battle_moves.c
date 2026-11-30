@@ -17014,6 +17014,43 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_power = 160,
 		.split = SPLIT_SPECIAL,
 		.z_move_effect = 0
+	},
+
+	//无垠：Mega洛奇亚专属（mega进化后水炮变为此招式）。将全部水之能量化作毁灭性冲击；
+	//水属性版无我（MOVE_SELFLESS）：使用后本回合自身失去水属性（EFFECT_BURN_UP 效果脚本 jumpiftype TYPE_WATER
+	//分流至 DoBoundless + BoundlessFunc 处理，回合末恢复；使用者无水属性时招式失败，与无我一致）
+	[MOVE_BOUNDLESS] =
+	{
+		.effect = EFFECT_BURN_UP,
+		.power = 150,
+		.type = TYPE_WATER,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 170,
+		.split = SPLIT_SPECIAL,
+		.z_move_effect = 0
+	},
+
+	//虹羽：Mega凤王专属（mega进化后神鸟猛击变为此招式）。飞行属性接触攻击招式；
+	//命中后己方场上架起彩虹，持续4回合（BS_224_RainbowFeather / TrySetRainbowFeather；未命中、无效或己方已有彩虹则不触发）
+	[MOVE_RAINBOWFEATHER] =
+	{
+		.effect = EFFECT_RAINBOW_WING,
+		.power = 150,
+		.type = TYPE_FLYING,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 200,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
 	}
 };
 
@@ -17660,5 +17697,7 @@ const u8 gDynamaxMovePowers[MOVES_COUNT] =
 	[MOVE_SKYTHUNDER] = 140,
 	[MOVE_VOLCANOBURST] = 150,
 	[MOVE_NORTHGALE] = 130,
+	[MOVE_BOUNDLESS] = 130,
+	[MOVE_RAINBOWFEATHER] = 150,
 };
 #endif

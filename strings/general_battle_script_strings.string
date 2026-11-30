@@ -82,6 +82,12 @@
 #org @gText_FormlessTypeVanished
 [ATTACKER]的\n超能力属性消失了！
 
+#org @gText_BoundlessTypeVanished
+[ATTACKER]的\n水属性消失了！
+
+#org @RainbowFeatherSetString
+[ATTACKER]挥动闪耀七彩光芒的羽翼，\n天空中架起了一道彩虹！
+
 #org @FairyLockString
 [ATTACKER]锁住了战场，\n所有宝可梦将无法逃走！
 

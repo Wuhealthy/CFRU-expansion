@@ -2731,6 +2731,7 @@ BS_124_Safeguard:
 .global BS_125_BurnUp
 BS_125_BurnUp:
 	attackcanceler
+	jumpiftype BANK_ATTACKER TYPE_WATER DoBoundless @;无垠：使用后本回合自身失去水属性（与无我同款，要求使用者拥有水属性）
 	jumpiftype BANK_ATTACKER TYPE_FIRE DoBurnUp
 	jumpiftype BANK_ATTACKER TYPE_ELECTRIC DoDoubleShock
 	jumpiftype BANK_ATTACKER TYPE_PSYCHIC DoFormless @;无我：使用后本回合自身失去超能力属性
@@ -2797,6 +2798,27 @@ DoFormless:
 	waitmessage DELAY_1SECOND
 
 FormlessEnd:
+	end
+
+@;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+@;无垠：命中后自身失去水属性（BoundlessFunc 处理，Mega洛奇亚专属；与无我 DoFormless 同款结构）
+DoBoundless:
+	accuracycheck BS_MOVE_MISSED 0x0
+	call STANDARD_DAMAGE
+	seteffectwithchancetarget
+	prefaintmoveendeffects 0x0
+	faintpokemonaftermove
+	jumpifmovehadnoeffect BS_MOVE_END
+	setbyte CMD49_STATE 0x0
+	cmd49 0x0 0x0
+	jumpiffainted BANK_ATTACKER BoundlessEnd
+	callasm BoundlessFunc
+	setword BATTLE_STRING_LOADER gText_BoundlessTypeVanished
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+
+BoundlessEnd:
 	end
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -5965,9 +5987,23 @@ RelicSongEndBS:
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-.global BS_224_Blank
-BS_224_Blank:
-	goto BS_STANDARD_HIT
+@;虹羽：飞行属性接触攻击招式。命中后己方场上架起彩虹，持续4回合（彩虹期间该方招式追加效果几率翻倍，
+@;引擎 RainbowTimers 处理）；未命中/无效/己方已有彩虹则不触发彩虹（MULTISTRING_CHOOSER 标记）
+.global BS_224_RainbowFeather
+BS_224_RainbowFeather:
+	attackcanceler
+	accuracycheck BS_MOVE_MISSED 0x0
+	call STANDARD_DAMAGE
+	faintpokemon BANK_TARGET FALSE NULL
+	jumpifmovehadnoeffect BS_MOVE_END
+	callasm TrySetRainbowFeather
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x1 RainbowFeatherSet @;已有彩虹时(MULTISTRING_CHOOSER=0)不打印
+	goto BS_MOVE_END
+
+RainbowFeatherSet:
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	goto BS_MOVE_END
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

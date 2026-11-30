@@ -175,6 +175,7 @@ extern const u8 QuickGuardSetString[];
 extern const u8 WideGuardSetString[];
 extern const u8 CurseGemSetString[];
 extern const u8 CurseGemReflectString[];
+extern const u8 RainbowFeatherSetString[];
 extern const u8 gText_ScreenRaisedStat[];
 extern const u8 RemovedEntryHazardsString[];
 extern const u8 SpikesLayString[];
