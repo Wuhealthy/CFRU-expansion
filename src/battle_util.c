@@ -1723,6 +1723,22 @@ u8 CalcMoveSplit(u16 move, u8 bankAtk, u8 bankDef)
 	{
 		return gNewBS->shellSideArmSplit[bankAtk][bankDef];
 	}
+	else if (move == MOVE_DISASTERBLADE
+	&& bankAtk != bankDef) //Indicator to just use the base physicality
+	{
+		//破灾之刃：按对手防御/特防中较低一项决定物理或特殊伤害
+		u32 defense = gBattleMons[bankDef].defense;
+		u32 spDefense = gBattleMons[bankDef].spDefense;
+		u8 defMod = !IsWonderRoomActive() ? STAT_STAGE_DEF : STAT_STAGE_SPDEF; //Wonder Room 只交换阶段修正（同贝壳夹击处理）
+		u8 spDefMod = !IsWonderRoomActive() ? STAT_STAGE_SPDEF : STAT_STAGE_DEF;
+
+		APPLY_QUICK_STAT_MOD(defense, STAT_STAGE(bankDef, defMod));
+		APPLY_QUICK_STAT_MOD(spDefense, STAT_STAGE(bankDef, spDefMod));
+
+		if (spDefense < defense)
+			return SPLIT_SPECIAL;
+		return SPLIT_PHYSICAL;
+	}
 
 	#ifdef OLD_MOVE_SPLIT
 		if (gBattleMoves[move].type < TYPE_FIRE)

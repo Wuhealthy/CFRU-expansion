@@ -17108,6 +17108,44 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_power = 180,
 		.split = SPLIT_SPECIAL,
 		.z_move_effect = 0
+	},
+
+	//暗影猎杀：Mega诅咒娃娃专属（mega进化后缝影变为此招式）。幽灵属性接触攻击招式；
+	//上一回合自身使用过变化招式则先制度+1（PriorityCalc 按 MOVE_SHADOWHUNT 分支，
+	//标准命中脚本，不占效果位）
+	[MOVE_SHADOWHUNT] =
+	{
+		.effect = EFFECT_HIT,
+		.power = 90,
+		.type = TYPE_GHOST,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 175,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
+	},
+
+	//破灾之刃：Mega阿勃梭鲁专属（mega进化后暗袭要害变为此招式）。恶属性接触攻击招式；
+	//按对手防御/特防中较低一项决定物理或特殊伤害，但始终用自身攻击计算
+	//（CalcMoveSplit 按 MOVE_DISASTERBLADE 分流；damage_calc.c 攻击端固定用攻击能力值，不占效果位）
+	[MOVE_DISASTERBLADE] =
+	{
+		.effect = EFFECT_HIT,
+		.power = 120,
+		.type = TYPE_DARK,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 190,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
 	}
 };
 
@@ -17759,5 +17797,7 @@ const u8 gDynamaxMovePowers[MOVES_COUNT] =
 	[MOVE_STEELAVALANCHE] = 130,
 	[MOVE_FRENZYBITE] = 130,
 	[MOVE_LAVASURGE] = 130,
+	[MOVE_SHADOWHUNT] = 130,
+	[MOVE_DISASTERBLADE] = 140,
 };
 #endif

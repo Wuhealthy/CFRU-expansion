@@ -2740,6 +2740,10 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 					spAttack = monAtk->spDefense;
 				}
 				break;
+			case MOVE_DISASTERBLADE: //破灾之刃：分流可能为特殊伤害，但始终用自身攻击计算（AI/队伍计算同规则）
+				attack = monAtk->attack;
+				spAttack = monAtk->attack;
+				break;
 			case MOVE_STEELAVALANCHE: //钢铁山崩：自身防御高于对手攻击时，用防御代替攻击计算伤害（AI/队伍计算同规则）
 				{
 					u16 defenderAttack = useMonDef ? data->monDef->attack : gBattleMons[bankDef].attack;
@@ -2832,6 +2836,12 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 					data->atkBuff = STAT_STAGE(bankAtk, STAT_STAGE_DEF);
 					data->spAtkBuff = STAT_STAGE(bankAtk, STAT_STAGE_SPDEF);
 				}
+				break;
+			case MOVE_DISASTERBLADE: //破灾之刃：分流可能为特殊伤害，但始终用自身攻击计算（分流判定在 CalcMoveSplit）
+				attack = gBattleMons[bankAtk].attack;
+				spAttack = gBattleMons[bankAtk].attack;
+				data->atkBuff = STAT_STAGE(bankAtk, STAT_STAGE_ATK);
+				data->spAtkBuff = STAT_STAGE(bankAtk, STAT_STAGE_ATK);
 				break;
 			case MOVE_STEELAVALANCHE: //钢铁山崩：自身防御高于对手攻击时，用防御代替攻击计算伤害（防御的阶段随攻击阶段计入）
 				if (gBattleMons[bankAtk].defense > gBattleMons[bankDef].attack)

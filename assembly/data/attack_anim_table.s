@@ -1103,6 +1103,8 @@ gMoveAnimations:
 .word 0x81d32d6		@MOVE_STEELAVALANCHE @复用原版彗星拳(METEOR_MASH)动画
 .word 0x81ce1ee		@MOVE_FRENZYBITE @复用原版啃咬(CRUNCH)动画
 .word ANIM_LAVAPLUME	@MOVE_LAVASURGE @复用原版熔岩爆发(LAVA_PLUME)动画
+.word ANIM_SHADOWCLAW	@MOVE_SHADOWHUNT @复用原版暗影爪(SHADOW_CLAW)动画
+.word ANIM_NIGHTSLASH	@MOVE_DISASTERBLADE @复用原版暗袭要害(NIGHT_SLASH)动画
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool

@@ -2862,10 +2862,10 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 用美妙的歌声攻击对\n手。招式的威力会加\n上自身未濒死的同行\n宝可梦数量x30。
 
 #org @DESC_WARMSHINE
-散发出温暖治愈的闪\n耀光芒。我方所有宝\n可梦回复最大HP的一\n半。
+散发出温暖治愈的闪\n耀光芒。我方场上所\n有宝可梦回复最大HP\n的一半。
 
 #org @DESC_RESONANCEBLADE
-将精神力量汇聚在肘\n部的刀刃斩击对手。\n下次使用的切割类招\n式威力提高50%。
+将精神力量汇聚在肘\n部的刀刃斩击对手。\n下次使用的切斩类招\n式威力提高50%。
 
 #org @DESC_WAVEBLOSSOM
 掀起火浪进行攻击。\n若上一次使出的招式\n不是火属性，此招式\n必定击中要害。
@@ -2893,3 +2893,9 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 
 #org @DESC_LAVASURGE
 从背上向四周喷发滚\n烫的岩浆，攻击全体\n对手。有时会让对手\n陷入灼伤状态。
+
+#org @DESC_SHADOWHUNT
+从暗巷中发起的致命\n一击。若上一回合自\n身使用过变化招式，\n则必定能先制攻击。
+
+#org @DESC_DISASTERBLADE
+根据对手防御和特防\n中较低的一项，会变\n为物理或特殊伤害，\n但仍按攻击计算伤害。
