@@ -2899,3 +2899,6 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 
 #org @DESC_DISASTERBLADE
 根据对手防御和特防\n中较低的一项，会变\n为物理或特殊伤害，\n但仍按攻击计算伤害。
+
+#org @DESC_PUREIMPACT
+释放出最纯粹的物理\n冲击。即使原本能抵\n抗的对手也会受到全\n额伤害。

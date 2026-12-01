@@ -1735,6 +1735,7 @@
 .equ MOVE_LAVASURGE, 0x420
 .equ MOVE_SHADOWHUNT, 0x421
 .equ MOVE_DISASTERBLADE, 0x422
+.equ MOVE_PUREIMPACT, 0x423
 
 @weather
 .equ weather_rain, 0x1

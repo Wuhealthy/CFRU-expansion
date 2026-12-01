@@ -262,6 +262,7 @@ const struct MegaMoveChange gMegaMoveChanges[] =
 	{SPECIES_CAMERUPT_MEGA, MOVE_ROCKSLIDE, MOVE_LAVASURGE}, //Mega喷火驼：岩崩变为熔岩喷涌
 	{SPECIES_BANETTE_MEGA, MOVE_PHANTOMFORCE, MOVE_SHADOWHUNT}, //Mega诅咒娃娃：潜灵奇袭(Phantom Force)变为暗影猎杀
 	{SPECIES_ABSOL_MEGA, MOVE_NIGHTSLASH, MOVE_DISASTERBLADE}, //Mega阿勃梭鲁：暗袭要害变为破灾之刃
+	{SPECIES_GLALIE_MEGA, MOVE_HEADBUTT, MOVE_PUREIMPACT}, //Mega冰鬼护：头锤变为纯粹冲击
 };
 
 const u8* DoMegaEvolution(u8 bank)

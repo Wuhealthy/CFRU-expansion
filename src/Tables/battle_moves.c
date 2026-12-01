@@ -17146,6 +17146,25 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_power = 190,
 		.split = SPLIT_PHYSICAL,
 		.z_move_effect = 0
+	},
+
+	//纯粹冲击：Mega冰鬼护专属（mega进化后头锤变为此招式）。一般属性非接触攻击招式（可受冰冻皮肤等
+	//特性改变属性）；若招式属性被对手抵抗则威力翻倍（damage_calc.c 按 MOVE_PUREIMPACT 分支，
+	//免疫仍无效；标准命中脚本，不占效果位）
+	[MOVE_PUREIMPACT] =
+	{
+		.effect = EFFECT_HIT,
+		.power = 120,
+		.type = TYPE_NORMAL,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 190,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
 	}
 };
 
@@ -17799,5 +17818,6 @@ const u8 gDynamaxMovePowers[MOVES_COUNT] =
 	[MOVE_LAVASURGE] = 130,
 	[MOVE_SHADOWHUNT] = 130,
 	[MOVE_DISASTERBLADE] = 140,
+	[MOVE_PUREIMPACT] = 140,
 };
 #endif

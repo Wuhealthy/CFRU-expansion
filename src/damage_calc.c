@@ -3791,6 +3791,12 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			break;
 	}
 
+	//纯粹冲击：若招式属性被对手抵抗则威力翻倍（即无视抗性；免疫仍无效）
+	if (move == MOVE_PUREIMPACT
+	&& (data->resultFlags & MOVE_RESULT_NOT_VERY_EFFECTIVE)
+	&& !(data->resultFlags & MOVE_RESULT_NO_EFFECT))
+		damage *= 2;
+
 	//Second Attacker Item Checks
 	switch (data->atkItemEffect) {
 		case ITEM_EFFECT_EXPERT_BELT:
