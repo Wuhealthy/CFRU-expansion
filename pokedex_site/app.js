@@ -565,7 +565,10 @@ function showMovePopup(mid) {
     const oldMove = MOVE_BY_ID[change.oldMove];
     if (!species || !oldMove) return "";
     const baseEn = MEGA_BASE_SPECIES[species.en] || species.en.replace(/_MEGA(?:_[A-Z0-9]+)?$/, "");
-    const baseSpecies = D.species.find(s => s.en === baseEn && s.dex === species.dex && s.formKind !== "mega");
+    // 常量名可能带下划线差异 (如 HOOH_MEGA → HO_OH), 同图鉴编号下再去掉下划线比对
+    const norm = e => e.replace(/_/g, "");
+    const baseSpecies = D.species.find(s => s.dex === species.dex && s.formKind !== "mega" &&
+      (s.en === baseEn || norm(s.en) === norm(baseEn)));
     if (!baseSpecies) return "";
     return `<div class="mega-move-change"><b>${esc(speciesName(baseSpecies))}</b> 超级进化为 <b>${esc(speciesName(species))}</b> 时，携带的 <b>${esc(oldMove.zh)}</b> 会变为此招式。</div>`;
   }).filter(Boolean);
