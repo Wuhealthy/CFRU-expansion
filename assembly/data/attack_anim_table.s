@@ -5671,7 +5671,7 @@ BH_BITE_STRONG:
 	pause 0x6
 	return
 
-@;闪电暴冲: 电球缠身蓄势, 攻击方化作雷光前冲暴冲连射, 落雷爆闪收尾(威力随对手能力下降提升, Mega雷电兽专属)
+@;闪光冲击: 电球缠身蓄势, 攻击方化作雷光前冲暴冲连射, 落雷爆闪收尾(威力随对手能力下降提升, Mega雷电兽专属)
 .global ANIM_LIGHTNINGSURGE
 ANIM_LIGHTNINGSURGE:
 	loadparticle ANIM_TAG_ELECTRIC_ORBS
@@ -5956,7 +5956,7 @@ MUD_BUFF_MOUND: objtemplate ANIM_TAG_DIRT_MOUND ANIM_TAG_DIRT_MOUND OAM_OFF_32x3
 MUD_BUFF_PART: objtemplate ANIM_TAG_MUD_SAND ANIM_TAG_MUD_SAND OAM_OFF_16x16 gDummySpriteAnimTable 0x0 gDummySpriteAffineAnimTable SpriteCB_MoveSpriteUpwardsForDuration
 
 .pool
-@;狂暴起床气: 攻击方染怒红, 带着起床气的猛冲重击, 命中后Z字睡意从目标头顶飘出(特性变为贪睡由脚本弹窗+文本)
+@;慵懒头槌: 攻击方染怒红, 带着起床气的猛冲重击, 命中后Z字睡意从目标头顶飘出(特性变为贪睡由脚本弹窗+文本)
 .global ANIM_GRUMPYSNOOZE
 ANIM_GRUMPYSNOOZE:
 	loadparticle ANIM_TAG_IMPACT
@@ -5995,7 +5995,7 @@ GRUMPY_Z: objtemplate ANIM_TAG_SNORE_Z ANIM_TAG_SNORE_Z OAM_OFF_BLEND_32x32 gDum
 .pool
 
 @;流星坠: 两回合招式。蓄力回合蓝紫能量球环绕; 攻击回合如流星般疾坠撞击对手(Mega快龙Z专属)
-@;组件全部取自本文件已验证动画(充电光束/闪电暴冲/狂暴起床气): 粒子与调色板标签齐全, 且每条launchtemplate/launchtask实写参数个数严格等于ArgsNo
+@;组件全部取自本文件已验证动画(充电光束/闪光冲击/慵懒头槌): 粒子与调色板标签齐全, 且每条launchtemplate/launchtask实写参数个数严格等于ArgsNo
 .global ANIM_METEORFALL
 ANIM_METEORFALL:
 	loadparticle ANIM_TAG_ELECTRIC_ORBS
@@ -6005,7 +6005,7 @@ ANIM_METEORFALL:
 	loadparticle ANIM_TAG_METEOR
 	choosetwoturnanim METEORFALL_CHARGE METEORFALL_BLAST
 
-@;蓄力: 能量球与攻击方染火橙并环绕(充电光束/闪电暴冲同款)
+@;蓄力: 能量球与攻击方染火橙并环绕(充电光束/闪光冲击同款)
 METEORFALL_CHARGE:
 	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_ELECTRIC_ORBS 0x0 0xC 0xC 0x0B1D @;能量球染火橙
 	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_ORBS 0x0 0xC 0xC 0x0B1D
@@ -6018,7 +6018,7 @@ METEORFALL_CHARGE:
 	waitanimation
 	endanimation
 
-@;攻击: 后蹲蓄势 → 流星般疾坠撞击 → 双重重击+目标后仰+屏震(狂暴起床气/闪电暴冲同款)
+@;攻击: 后蹲蓄势 → 流星般疾坠撞击 → 双重重击+目标后仰+屏震(慵懒头槌/闪光冲击同款)
 METEORFALL_BLAST:
 	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x0 0xF 0x0B1D
 	playsound2 0x91 SOUND_PAN_ATTACKER
@@ -6078,7 +6078,7 @@ ANIM_WAVEBLOSSOM:
 	resetblends
 	endanimation
 
-@;天雷: 电球环绕蓄势, 天空落下巨大落雷轰击对手全体(闪电暴冲/放电同款组件)
+@;天雷: 电球环绕蓄势, 天空落下巨大落雷轰击对手全体(闪光冲击/放电同款组件)
 .global ANIM_SKYTHUNDER
 ANIM_SKYTHUNDER:
 	loadparticle ANIM_TAG_ELECTRIC_ORBS

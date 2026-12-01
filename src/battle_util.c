@@ -738,7 +738,7 @@ u8 CountBoosts(u8 bank)
 	return sum;
 }
 
-//统计对手能力阶级下降的总级数（闪电暴冲威力加成用, 罚则CountBoosts的反向版）
+//统计对手能力阶级下降的总级数（闪光冲击威力加成用, 罚则CountBoosts的反向版）
 u8 CountLowerings(u8 bank)
 {
 	u8 sum = 0;

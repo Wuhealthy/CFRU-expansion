@@ -2744,7 +2744,7 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 				attack = monAtk->attack;
 				spAttack = monAtk->attack;
 				break;
-			case MOVE_STEELAVALANCHE: //钢铁山崩：自身防御高于对手攻击时，用防御代替攻击计算伤害（AI/队伍计算同规则）
+			case MOVE_STEELAVALANCHE: //亿万吨重压：自身防御高于对手攻击时，用防御代替攻击计算伤害（AI/队伍计算同规则）
 				{
 					u16 defenderAttack = useMonDef ? data->monDef->attack : gBattleMons[bankDef].attack;
 					u16 atkDefense = data->atkImposter ? gBattleMons[imposterBank].defense : monAtk->defense;
@@ -2843,7 +2843,7 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 				data->atkBuff = STAT_STAGE(bankAtk, STAT_STAGE_ATK);
 				data->spAtkBuff = STAT_STAGE(bankAtk, STAT_STAGE_ATK);
 				break;
-			case MOVE_STEELAVALANCHE: //钢铁山崩：自身防御高于对手攻击时，用防御代替攻击计算伤害（防御的阶段随攻击阶段计入）
+			case MOVE_STEELAVALANCHE: //亿万吨重压：自身防御高于对手攻击时，用防御代替攻击计算伤害（防御的阶段随攻击阶段计入）
 				if (gBattleMons[bankAtk].defense > gBattleMons[bankDef].attack)
 				{
 					attack = gBattleMons[bankAtk].defense;
@@ -4608,7 +4608,7 @@ static u16 GetBasePower(struct DamageCalc* data)
 			}
 			break;
 
-		case MOVE_LIGHTNINGSURGE: //闪电暴冲: 对手每有一项能力阶级下降1级威力+20%, 最多+100%(罚则反向同款)
+		case MOVE_LIGHTNINGSURGE: //闪光冲击: 对手每有一项能力阶级下降1级威力+20%, 最多+100%(罚则反向同款)
 			if (!(data->specialFlags & FLAG_IGNORE_TARGET) && !useMonDef)
 				power = MathMin(200, 100 + 20 * CountLowerings(bankDef));
 			break;

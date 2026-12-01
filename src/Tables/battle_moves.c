@@ -16737,7 +16737,7 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//闪电暴冲：电属性特殊接触招式，对手每有一项能力阶级下降1级威力+20%，最多+100%（Mega雷电兽的放电使出时即为此招式）
+	//闪光冲击：电属性特殊接触招式，对手每有一项能力阶级下降1级威力+20%，最多+100%（Mega雷电兽的放电使出时即为此招式）
 	[MOVE_LIGHTNINGSURGE] =
 	{
 		.effect = EFFECT_HIT,

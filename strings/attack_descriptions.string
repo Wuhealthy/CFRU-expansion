@@ -2832,7 +2832,7 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 预判对手的行动并抢\n先咬碎。对手若不使\n出攻击招式则会失败。\n连续使用威力会提高。
 
 #org @DESC_LIGHTNINGSURGE
-化作雷光暴冲攻击对\n手。对手的能力降低\n得越多，威力就越大。
+化作闪光的冲击攻击\n对手。对手的能力降\n低得越多，威力就越\n大。
 
 #org @DESC_DARKCLAW
 用锐利的爪子撕裂对\n手。可以无视对手的\n壁障或替身直接造成\n伤害。
@@ -2850,7 +2850,7 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 将坚硬的泥沼包裹在\n拳头上重击对手，并\n吸取其体力。会回复\n造成伤害一半的HP。
 
 #org @DESC_GRUMPYSNOOZE
-用满腔起床气猛击对\n手。会把对手的特性\n变为贪睡。
+带着慵懒睡意用头槌\n猛击对手。会把对手\n的特性变为贪睡。
 
 #org @DESC_METEORFALL
 第1回合降低对手的\n防御，第2回合攻击\n对手。

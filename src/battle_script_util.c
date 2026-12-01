@@ -1766,7 +1766,7 @@ void TrySetRainbowFeather(void) //虹羽：攻击命中后己方场上架起彩�
 	gBattleCommunication[MULTISTRING_CHOOSER] = 1;
 }
 
-void GrumpySnoozeChangeFunc(void) //狂暴起床气：攻击命中后把对手特性变为贪睡#365（不可换时只保留伤害，MULTISTRING_CHOOSER=0 供脚本跳过弹窗）
+void GrumpySnoozeChangeFunc(void) //慵懒头槌：攻击命中后把对手特性变为贪睡#365（不可换时只保留伤害，MULTISTRING_CHOOSER=0 供脚本跳过弹窗）
 {
 	if (gBattleExecBuffer)
 	{

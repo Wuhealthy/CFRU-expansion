@@ -6768,7 +6768,7 @@ BS_252_GrumpySnooze:
 	setbyte CMD49_STATE 0x0
 	cmd49 0x0 0x0
 	jumpiffainted BANK_ATTACKER GrumpySnoozeEnd
-	callasm GrumpySnoozeChangeFunc @;狂暴起床气：命中后把对手特性变为贪睡(不可换时只保留伤害, MULTISTRING_CHOOSER=0)
+	callasm GrumpySnoozeChangeFunc @;慵懒头槌：命中后把对手特性变为贪睡(不可换时只保留伤害, MULTISTRING_CHOOSER=0)
 	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x0 GrumpySnoozeEnd
 	copyarray BATTLE_SCRIPTING_BANK TARGET_BANK 0x1
 	playanimation BANK_SCRIPTING ANIM_LOAD_ABILITY_POP_UP 0x0
