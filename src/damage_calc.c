@@ -4030,7 +4030,7 @@ static u16 GetBasePower(struct DamageCalc* data)
 				power *= 2;
 			break;
 
-		case MOVE_FRENZYBITE: //狂鲨噬咬：自身HP低于一半时威力翻倍
+		case MOVE_FRENZYBITE: //潮汐撕咬：自身HP低于一半时威力翻倍
 			if (data->atkHP < data->atkMaxHP / 2)
 				power *= 2;
 			break;

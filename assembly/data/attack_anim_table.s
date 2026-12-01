@@ -1106,6 +1106,7 @@ gMoveAnimations:
 .word ANIM_SHADOWCLAW	@MOVE_SHADOWHUNT @复用原版暗影爪(SHADOW_CLAW)动画
 .word ANIM_NIGHTSLASH	@MOVE_DISASTERBLADE @复用原版暗袭要害(NIGHT_SLASH)动画
 .word 0x81c74d0		@MOVE_PUREIMPACT @复用原版泰山压顶(BODY_SLAM)动画
+.word ANIM_DRAGONBREATH	@MOVE_DOUBLESOUNDWAVE @复用原版龙息(DRAGON_BREATH)动画
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool

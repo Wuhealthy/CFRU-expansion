@@ -2889,16 +2889,19 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 若自身的防御高于对\n手的攻击，会使用自\n身的防御代替攻击来\n计算伤害。
 
 #org @DESC_FRENZYBITE
-在绝境中激发狂鲨的\n本能撕咬对手。自身\nHP低于一半时，威力\n会翻倍。
+伴随着潮汐般的汹涌\n水势撕咬对手。自身\nHP低于一半时，威力\n会翻倍。
 
 #org @DESC_LAVASURGE
 从背上向四周喷发滚\n烫的岩浆，攻击全体\n对手。有时会让对手\n陷入灼伤状态。
 
 #org @DESC_SHADOWHUNT
-从暗巷中发起的致命\n一击。若上一回合自\n身使用过变化招式，\n则必定能先制攻击。
+束缚对手的灵魂并施\n以痛击。若上一回合\n自身使用过变化招式，\n则必定能先制攻击。
 
 #org @DESC_DISASTERBLADE
 根据对手防御和特防\n中较低的一项，会变\n为物理或特殊伤害，\n但仍按攻击计算伤害。
 
 #org @DESC_PUREIMPACT
 释放出最纯粹的物理\n冲击。即使原本能抵\n抗的对手也会受到全\n额伤害。
+
+#org @DESC_DOUBLESOUNDWAVE
+挥动巨大的翅膀，发\n出毁灭性的龙之音波\n攻击对手。连续攻击\n2次。

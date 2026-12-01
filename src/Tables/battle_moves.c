@@ -16788,7 +16788,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//无我：使用后本回合自身失去超能力属性（EFFECT_BURN_UP 效果脚本 + FormlessFunc 处理）
 	[MOVE_SELFLESS] =
 	{
 		.effect = EFFECT_BURN_UP,
@@ -16805,7 +16804,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//名刀斩：固定攻击2次 + 高暴击率（gHighCriticalChanceMoves）；暴击后下次攻击威力翻倍（damage_calc + end_turn 转正处理）
 	[MOVE_MASTERBLADE] =
 	{
 		.effect = EFFECT_DOUBLE_HIT,
@@ -16822,7 +16820,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//沼泥重锤：Mega巨沼怪专属。泥沼包裹巨拳重击并吸取体力（EFFECT_ABSORB=BS_003_DrainHP，atk88_negativedamage默认回复50%）
 	[MOVE_SWAMPMUDHAMMER] =
 	{
 		.effect = EFFECT_ABSORB,
@@ -16839,7 +16836,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//狂暴起床气：Mega请假王专属。攻击命中后把对手特性变为贪睡#365（GrumpySnoozeChangeFunc 处理；特性不可换/替身/极巨化时只保留伤害）
 	[MOVE_GRUMPYSNOOZE] =
 	{
 		.effect = EFFECT_GRUMPY_SNOOZE,
@@ -16856,7 +16852,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//流星坠：龙属性接触两回合招式。第一回合蓄力并击碎对手的防御（-1级），第二回合发动攻击（Mega快龙Z的逆鳞使用时即为此招式，BS_145_SkullBash 的 BS_MeteorFall 分支处理）
 	[MOVE_METEORFALL] =
 	{
 		.effect = EFFECT_SKULL_BASH,
@@ -16873,7 +16868,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//咒诅宝石：Mega勾魂眼专属（mega进化后看穿变为此招式）。先制+5的变化招式，使用后到自身下次行动前，受到招式伤害时把伤害的一半返还给攻击者（ATK49_ADVERSE_PROTECTION / FAINT_ADVERSE_PROTECTION 结算）
 	[MOVE_CURSEGEM] =
 	{
 		.effect = EFFECT_CURSE_GEM,
@@ -16890,8 +16884,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//超级和声：Mega七夕青鸟专属（mega进化后月亮之力变为此招式）。一般属性特殊声音招式，
-	//威力加上自身未濒死的同伴数量×30（自身不算），面板威力随队伍存活数实时变化
 	[MOVE_SUPERHARMONY] =
 	{
 		.effect = EFFECT_HIT,
@@ -16908,8 +16900,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//温馨闪耀：Mega差不多娃娃专属（mega进化后生命水滴变为此招式）。我方全体回复最大HP的一半，
-	//复用 EFFECT_RESTORE_HP 槽（BS_032_Recover 内 jumpifmove 分流到 LifeDewBS），零 C 改动
 	[MOVE_WARMSHINE] =
 	{
 		.effect = EFFECT_RESTORE_HP,
@@ -16926,8 +16916,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = Z_EFFECT_RESET_STATS
 	},
 
-	//共鸣刃：Mega艾路雷朵专属（mega进化后精神利刃变为此招式）。超能力物理接触切割招式，
-	//命中后自身下次使用的切割类招式威力提升50%（per-mon 状态，end_turn 按 lastMove 消费）
 	[MOVE_RESONANCEBLADE] =
 	{
 		.effect = EFFECT_HIT_CUSTOM,
@@ -16944,8 +16932,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//浪里寻花：Mega超梦Z专属（mega进化后精神利刃变为此招式）。火属性物理攻击招式；
-	//自身上一次使出的招式属性不是火属性时必定击中要害（atk04_critcalc / CalcPossibleCritChance 按招式ID判定，首招/上次失败无记录则不加成）
 	[MOVE_WAVEBLOSSOM] =
 	{
 		.effect = EFFECT_HIT,
@@ -16962,8 +16948,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//天雷：Mega雷公专属（mega进化后放电变为此招式）。电属性特殊攻击招式，攻击对手全体，
-	//30%几率使目标陷入畏缩状态（EFFECT_FLINCH_HIT 走 secondaryEffectChance 通用判定）
 	[MOVE_SKYTHUNDER] =
 	{
 		.effect = EFFECT_FLINCH_HIT,
@@ -16980,8 +16964,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//火山爆发：Mega炎帝专属（mega进化后喷火变为此招式）。物攻版喷火：攻击对手全体，威力随自身HP比例下降
-	//（GetBasePower 中与 MOVE_ERUPTION 同一分支；满血威力150）
 	[MOVE_VOLCANOBURST] =
 	{
 		.effect = EFFECT_HIT,
@@ -16998,9 +16980,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//北风急流：Mega水君专属（mega进化后神速变为此招式）。先制+2水属性特殊攻击招式，
-	//命中后我方场上刮起顺风，持续4回合（EFFECT_SET_SIDE_FIELD 共用脚本 BS_224_SetSideField 按
-	//招式ID分流至 TrySetNorthGaleTailwind；未命中、无效或我方已有顺风则不触发）
 	[MOVE_NORTHGALE] =
 	{
 		.effect = EFFECT_SET_SIDE_FIELD,
@@ -17017,9 +16996,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//无垠：Mega洛奇亚专属（mega进化后水炮变为此招式）。将全部水之能量化作毁灭性冲击；
-	//水属性版无我（MOVE_SELFLESS）：使用后本回合自身失去水属性（EFFECT_BURN_UP 效果脚本 jumpiftype TYPE_WATER
-	//分流至 DoBoundless + BoundlessFunc 处理，回合末恢复；使用者无水属性时招式失败，与无我一致）
 	[MOVE_BOUNDLESS] =
 	{
 		.effect = EFFECT_BURN_UP,
@@ -17036,9 +17012,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//虹羽：Mega凤王专属（mega进化后神鸟猛击变为此招式）。飞行属性接触攻击招式；
-	//命中后己方场上架起彩虹，持续4回合（EFFECT_SET_SIDE_FIELD 共用脚本 BS_224_SetSideField 按
-	//招式ID分流至 TrySetRainbowFeather；未命中、无效或己方已有彩虹则不触发）
 	[MOVE_RAINBOWFEATHER] =
 	{
 		.effect = EFFECT_SET_SIDE_FIELD,
@@ -17055,9 +17028,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//钢铁山崩：Mega波士可多拉专属（mega进化后舍身冲撞变为此招式）。钢属性接触攻击招式；
-	//若自身防御高于对手攻击，用自身防御代替攻击计算伤害（damage_calc.c 按 MOVE_STEELAVALANCHE
-	//分支处理，标准命中脚本，不占效果位）
 	[MOVE_STEELAVALANCHE] =
 	{
 		.effect = 0,
@@ -17074,8 +17044,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//狂鲨噬咬：Mega巨牙鲨专属（mega进化后水流裂破变为此招式）。水属性接触咬类攻击招式；
-	//自身HP低于一半时威力翻倍（damage_calc.c 按 MOVE_FRENZYBITE 分支，标准命中脚本，不占效果位）
 	[MOVE_FRENZYBITE] =
 	{
 		.effect = EFFECT_HIT,
@@ -17092,8 +17060,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//熔岩喷涌：Mega喷火驼专属（mega进化后岩崩变为此招式）。地面特殊攻击招式，攻击对手全体；
-	//30%概率使目标灼伤（EFFECT_BURN_HIT 通用脚本，不占效果位）
 	[MOVE_LAVASURGE] =
 	{
 		.effect = EFFECT_BURN_HIT,
@@ -17110,9 +17076,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//暗影猎杀：Mega诅咒娃娃专属（mega进化后缝影变为此招式）。幽灵属性接触攻击招式；
-	//上一回合自身使用过变化招式则先制度+1（PriorityCalc 按 MOVE_SHADOWHUNT 分支，
-	//标准命中脚本，不占效果位）
 	[MOVE_SHADOWHUNT] =
 	{
 		.effect = EFFECT_HIT,
@@ -17129,9 +17092,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//破灾之刃：Mega阿勃梭鲁专属（mega进化后暗袭要害变为此招式）。恶属性接触攻击招式；
-	//按对手防御/特防中较低一项决定物理或特殊伤害，但始终用自身攻击计算
-	//（CalcMoveSplit 按 MOVE_DISASTERBLADE 分流；damage_calc.c 攻击端固定用攻击能力值，不占效果位）
 	[MOVE_DISASTERBLADE] =
 	{
 		.effect = EFFECT_HIT,
@@ -17148,9 +17108,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//纯粹冲击：Mega冰鬼护专属（mega进化后头锤变为此招式）。一般属性非接触攻击招式（可受冰冻皮肤等
-	//特性改变属性）；若招式属性被对手抵抗则威力翻倍（damage_calc.c 按 MOVE_PUREIMPACT 分支，
-	//免疫仍无效；标准命中脚本，不占效果位）
 	[MOVE_PUREIMPACT] =
 	{
 		.effect = EFFECT_HIT,
@@ -17163,6 +17120,22 @@ const struct BattleMove gBattleMoves[] =
 		.priority = 0,
 		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
 		.z_move_power = 190,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
+	},
+
+	[MOVE_DOUBLESOUNDWAVE] =
+	{
+		.effect = EFFECT_DOUBLE_HIT,
+		.power = 75,
+		.type = TYPE_DRAGON,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 140,
 		.split = SPLIT_PHYSICAL,
 		.z_move_effect = 0
 	}
@@ -17819,5 +17792,6 @@ const u8 gDynamaxMovePowers[MOVES_COUNT] =
 	[MOVE_SHADOWHUNT] = 130,
 	[MOVE_DISASTERBLADE] = 140,
 	[MOVE_PUREIMPACT] = 140,
+	[MOVE_DOUBLESOUNDWAVE] = 130,
 };
 #endif

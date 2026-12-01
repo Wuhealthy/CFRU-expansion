@@ -2434,7 +2434,7 @@ s8 PriorityCalc(u8 bank, u8 action, u16 move)
 		if (move == MOVE_GRASSYGLIDE && gTerrainType == GRASSY_TERRAIN && CheckGrounding(bank))
 			++priority;
 
-		//暗影猎杀：上一回合自身使用过变化招式则先制度+1
+		//暗影咒文：上一回合自身使用过变化招式则先制度+1
 		if (move == MOVE_SHADOWHUNT
 		&& gLastResultingMoves[bank] != MOVE_NONE
 		&& gBattleMoves[gLastResultingMoves[bank]].split == SPLIT_STATUS)
