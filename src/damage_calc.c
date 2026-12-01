@@ -2740,6 +2740,28 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 					spAttack = monAtk->spDefense;
 				}
 				break;
+			case MOVE_STEELAVALANCHE: //钢铁山崩：自身防御高于对手攻击时，用防御代替攻击计算伤害（AI/队伍计算同规则）
+				{
+					u16 defenderAttack = useMonDef ? data->monDef->attack : gBattleMons[bankDef].attack;
+					u16 atkDefense = data->atkImposter ? gBattleMons[imposterBank].defense : monAtk->defense;
+
+					if (atkDefense > defenderAttack)
+					{
+						if (data->atkImposter)
+						{
+							attack = gBattleMons[imposterBank].defense;
+							spAttack = gBattleMons[imposterBank].spDefense;
+						}
+						else
+						{
+							attack = monAtk->defense;
+							spAttack = monAtk->spDefense;
+						}
+						break;
+					}
+					//条件不满足时按普通攻击计算（落入下方 default）
+				}
+				// fall through
 			default:
 				if (data->atkImposter)
 				{
@@ -2810,6 +2832,21 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 					data->atkBuff = STAT_STAGE(bankAtk, STAT_STAGE_DEF);
 					data->spAtkBuff = STAT_STAGE(bankAtk, STAT_STAGE_SPDEF);
 				}
+				break;
+			case MOVE_STEELAVALANCHE: //钢铁山崩：自身防御高于对手攻击时，用防御代替攻击计算伤害（防御的阶段随攻击阶段计入）
+				if (gBattleMons[bankAtk].defense > gBattleMons[bankDef].attack)
+				{
+					attack = gBattleMons[bankAtk].defense;
+					spAttack = gBattleMons[bankAtk].spDefense;
+					data->atkBuff = STAT_STAGE(bankAtk, STAT_STAGE_DEF);
+					data->spAtkBuff = STAT_STAGE(bankAtk, STAT_STAGE_SPDEF);
+					break;
+				}
+				//条件不满足时按普通攻击计算
+				attack = gBattleMons[bankAtk].attack;
+				spAttack = gBattleMons[bankAtk].spAttack;
+				data->atkBuff = STAT_STAGE(bankAtk, STAT_STAGE_ATK);
+				data->spAtkBuff = STAT_STAGE(bankAtk, STAT_STAGE_SPATK);
 				break;
 			default:
 				attack = gBattleMons[bankAtk].attack;
@@ -3969,6 +4006,11 @@ static u16 GetBasePower(struct DamageCalc* data)
 		case MOVE_BRINE:
 			if (!(data->specialFlags & FLAG_IGNORE_TARGET)
 			&& data->defHP < data->defMaxHP / 2)
+				power *= 2;
+			break;
+
+		case MOVE_FRENZYBITE: //狂鲨噬咬：自身HP低于一半时威力翻倍
+			if (data->atkHP < data->atkMaxHP / 2)
 				power *= 2;
 			break;
 

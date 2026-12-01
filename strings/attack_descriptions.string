@@ -2884,3 +2884,12 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 
 #org @DESC_RAINBOWFEATHER
 挥动闪耀七彩光芒的\n羽翼撞击对手。攻击\n后，场上会架起一道\n美丽的彩虹。
+
+#org @DESC_STEELAVALANCHE
+若自身的防御高于对\n手的攻击，会使用自\n身的防御代替攻击来\n计算伤害。
+
+#org @DESC_FRENZYBITE
+在绝境中激发狂鲨的\n本能撕咬对手。自身\nHP低于一半时，威力\n会翻倍。
+
+#org @DESC_LAVASURGE
+从背上向四周喷发滚\n烫的岩浆，攻击全体\n对手。有时会让对手\n陷入灼伤状态。

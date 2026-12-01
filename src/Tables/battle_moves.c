@@ -17053,6 +17053,61 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_power = 200,
 		.split = SPLIT_PHYSICAL,
 		.z_move_effect = 0
+	},
+
+	//钢铁山崩：Mega波士可多拉专属（mega进化后舍身冲撞变为此招式）。钢属性接触攻击招式；
+	//若自身防御高于对手攻击，用自身防御代替攻击计算伤害（damage_calc.c 按 MOVE_STEELAVALANCHE
+	//分支处理，标准命中脚本，不占效果位）
+	[MOVE_STEELAVALANCHE] =
+	{
+		.effect = 0,
+		.power = 100,
+		.type = TYPE_STEEL,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 180,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
+	},
+
+	//狂鲨噬咬：Mega巨牙鲨专属（mega进化后水流裂破变为此招式）。水属性接触咬类攻击招式；
+	//自身HP低于一半时威力翻倍（damage_calc.c 按 MOVE_FRENZYBITE 分支，标准命中脚本，不占效果位）
+	[MOVE_FRENZYBITE] =
+	{
+		.effect = EFFECT_HIT,
+		.power = 75,
+		.type = TYPE_WATER,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 140,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
+	},
+
+	//熔岩喷涌：Mega喷火驼专属（mega进化后岩崩变为此招式）。地面特殊攻击招式，攻击对手全体；
+	//30%概率使目标灼伤（EFFECT_BURN_HIT 通用脚本，不占效果位）
+	[MOVE_LAVASURGE] =
+	{
+		.effect = EFFECT_BURN_HIT,
+		.power = 100,
+		.type = TYPE_GROUND,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 30,
+		.target = MOVE_TARGET_BOTH,
+		.priority = 0,
+		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 180,
+		.split = SPLIT_SPECIAL,
+		.z_move_effect = 0
 	}
 };
 
@@ -17701,5 +17756,8 @@ const u8 gDynamaxMovePowers[MOVES_COUNT] =
 	[MOVE_NORTHGALE] = 130,
 	[MOVE_BOUNDLESS] = 130,
 	[MOVE_RAINBOWFEATHER] = 150,
+	[MOVE_STEELAVALANCHE] = 130,
+	[MOVE_FRENZYBITE] = 130,
+	[MOVE_LAVASURGE] = 130,
 };
 #endif
