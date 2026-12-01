@@ -2905,3 +2905,9 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 
 #org @DESC_DOUBLESOUNDWAVE
 挥动巨大的翅膀，发\n出毁灭性的龙之音波\n攻击对手。连续攻击\n2次。
+
+#org @DESC_SOLARBLAZE
+必定会使对手陷入灼\n伤状态。自身也会受\n到造成伤害的1/3。
+
+#org @DESC_SYNCHROHAMMER
+用汇集了超能力量的\n钢铁巨臂砸向对手。\n巨大的反作用力会导\n致无法连续使出。

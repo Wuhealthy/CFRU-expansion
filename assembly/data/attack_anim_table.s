@@ -1107,6 +1107,8 @@ gMoveAnimations:
 .word ANIM_NIGHTSLASH	@MOVE_DISASTERBLADE @复用原版暗袭要害(NIGHT_SLASH)动画
 .word 0x81c74d0		@MOVE_PUREIMPACT @复用原版泰山压顶(BODY_SLAM)动画
 .word ANIM_DRAGONBREATH	@MOVE_DOUBLESOUNDWAVE @复用原版龙息(DRAGON_BREATH)动画
+.word ANIM_FLAREBLITZ	@MOVE_SOLARBLAZE @复用原版闪焰冲锋(FLARE_BLITZ)动画
+.word ANIM_GIGATONHAMMER	@MOVE_SYNCHROHAMMER @复用原版巨力锤(GIGATON_HAMMER)动画
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool

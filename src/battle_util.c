@@ -835,6 +835,8 @@ bool8 IsUnusableMove(u16 move, u8 bank, u8 check, u8 pp, ability_t ability, u8 h
         return TRUE; //per-bank记录：双打中同伴出招不会误解锁；麻痹/睡眠未使出则保持禁选
 	else if (move == MOVE_BLOODMOON && gLastResultingMoves[bank] == MOVE_BLOODMOON)
         return TRUE;
+	else if (move == MOVE_SYNCHROHAMMER && gLastResultingMoves[bank] == MOVE_SYNCHROHAMMER)
+        return TRUE;
 
 	return FALSE;
 }

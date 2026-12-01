@@ -6500,6 +6500,7 @@ BS_241_FlameBurst:
 BS_242_LastResort:
 	jumpifmove MOVE_GIGATONHAMMER GigatonHammerBS
 	jumpifmove MOVE_BLOODMOON GigatonHammerBS
+	jumpifmove MOVE_SYNCHROHAMMER GigatonHammerBS
 	jumpifmove MOVE_LASTRESORT LastResortBS
 
 LastResortBS:

@@ -1974,6 +1974,9 @@ void GigatonHammerFunc(void)
 
 	else if (gLastResultingMoves[gBankAttacker] == MOVE_BLOODMOON)
         gBattlescriptCurrInstr = BattleScript_ButItFailed - 2 - 5;
+
+	else if (gLastResultingMoves[gBankAttacker] == MOVE_SYNCHROHAMMER)
+        gBattlescriptCurrInstr = BattleScript_ButItFailed - 2 - 5;
 }
 
 void SynchronoiseFunc(void)

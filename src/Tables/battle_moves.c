@@ -17138,6 +17138,38 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_power = 140,
 		.split = SPLIT_PHYSICAL,
 		.z_move_effect = 0
+	},
+
+	[MOVE_SOLARBLAZE] =
+	{
+		.effect = EFFECT_BURN_HIT,
+		.power = 140,
+		.type = TYPE_FAIRY,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 100,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 200,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
+	},
+
+	[MOVE_SYNCHROHAMMER] =
+	{
+		.effect = EFFECT_LAST_RESORT,
+		.power = 150,
+		.type = TYPE_PSYCHIC,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 200,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
 	}
 };
 
@@ -17793,5 +17825,7 @@ const u8 gDynamaxMovePowers[MOVES_COUNT] =
 	[MOVE_DISASTERBLADE] = 140,
 	[MOVE_PUREIMPACT] = 140,
 	[MOVE_DOUBLESOUNDWAVE] = 130,
+	[MOVE_SOLARBLAZE] = 150,
+	[MOVE_SYNCHROHAMMER] = 150,
 };
 #endif
