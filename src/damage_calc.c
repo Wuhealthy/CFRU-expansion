@@ -3945,6 +3945,11 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 	 || (useMonDef && IsMonAffectedByShadowShieldBattle(data->monDef))))
 		damage /= 2;
 
+	//咒诅宝石：生效期间受到的招式伤害减半（配合全额伤害返还，即与攻击者平分伤害）
+	if (!useMonDef
+	&& (gNewBS->CurseGemActiveMask & gBitTable[bankDef]))
+		damage /= 2;
+
 	if (damage == 0)
 		damage = 1;
 	else if (damage > 0x7FFFFFFF) //Prevent overflow
