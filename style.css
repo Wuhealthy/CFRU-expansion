@@ -586,6 +586,13 @@ button.hero-card-btn { font-family: inherit; }
 .ab-mons img, .ab-mons canvas { width: 44px; height: 44px; }
 .ab-mons .nm { font-size: 11px; font-weight: 700; text-align: center; }
 
+/* 特色页天气文本中的招式/特性名 */
+.term-link {
+  color: var(--blue); font-weight: 700; cursor: pointer;
+  text-decoration: underline dotted; text-underline-offset: 3px;
+}
+.term-link:hover { color: var(--accent); }
+
 /* ---------- 属性相性 ---------- */
 .chart-wrap { overflow: auto; padding: 4px; }
 .chart { border-collapse: collapse; font-size: 12px; }

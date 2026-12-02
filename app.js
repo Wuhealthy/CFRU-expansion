@@ -609,6 +609,48 @@ function showAbilityPopup(aid) {
 }
 window.showAbilityPopup = showAbilityPopup;
 
+/* ---------------- 特色页术语链接: 天气系统文本中的招式/特性名可点击开详情弹窗 ----------------
+   名称来自 data.js 的简体数据 (繁体由 MutationObserver 在插入后统一转换, 匹配不受影响);
+   名称按长度降序匹配, 保证「暴风雪」优先于「暴风」。 */
+const MOVE_NAME2ID = {}, ABIL_NAME2ID = {};
+D.moves.forEach(m => { if (m.zh && m.zh.length > 1 && !(m.zh in MOVE_NAME2ID)) MOVE_NAME2ID[m.zh] = m.id; });
+D.abilities.forEach(a => { if (a.zh && a.zh.length > 1 && !(a.zh in ABIL_NAME2ID)) ABIL_NAME2ID[a.zh] = a.id; });
+const TERM_NAMES = Object.keys(MOVE_NAME2ID).map(n => [n, "move", MOVE_NAME2ID[n]])
+  .concat(Object.keys(ABIL_NAME2ID).map(n => [n, "abil", ABIL_NAME2ID[n]]))
+  .sort((a, b) => b[0].length - a[0].length);
+
+function matchTerm(text) {
+  for (let i = 0; i < text.length; i++) {
+    if (!/[\u4e00-\u9fff]/.test(text[i])) continue;
+    for (const [name, kind, id] of TERM_NAMES)
+      if (text.startsWith(name, i)) return { start: i, end: i + name.length, kind, id };
+  }
+  return null;
+}
+
+function linkifyTerms(root) {
+  if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    let cur = node, guard = 0;
+    while (guard++ < 80) {
+      const m = matchTerm(cur.nodeValue);
+      if (!m) break;
+      const tail = m.end < cur.nodeValue.length ? cur.splitText(m.end) : null;
+      const mid = m.start > 0 ? cur.splitText(m.start) : cur;
+      const span = document.createElement("span");
+      span.className = "term-link";
+      span.textContent = mid.nodeValue;
+      span.onclick = () => m.kind === "move" ? showMovePopup(m.id) : showAbilityPopup(m.id);
+      mid.parentNode.replaceChild(span, mid);
+      if (!tail) break;
+      cur = tail;
+    }
+  }
+}
+
 /* ---------------- 路由 ---------------- */
 const app = $("#app");
 $("#back-to-top").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
@@ -2729,13 +2771,40 @@ function renderFeatures() {
         </div>
       </div>
     </div>
-    <div class="feature-card">
+    <div class="feature-card" id="weather-card">
       <div class="feature-header">
         <span class="feature-icon">⛈</span>
         <h2>天气系统</h2>
       </div>
-      <p class="feature-intro">战斗中的天气型状态包含雨天、大晴天、沙暴、冰雹（下雪）与起雾。本作在原版基础上补全并强化了全部天气效果，天气会同时影响伤害倍率、速度、命中率、回复量与众多特性。</p>
-      <p class="feature-note">持有道具「万能伞」的宝可梦不受雨天与大晴天中标注的相应效果影响。以下每个词条均按「属性 → 状态 → 招式 → 特性」的顺序整理。</p>
+      <p class="feature-intro">战斗中的天气型状态包含大晴天、雨天、沙暴、冰雹（下雪）、起雾、大日照、大雨与乱流。本作在原版基础上补全并强化了全部天气效果，天气会同时影响伤害倍率、速度、命中率、回复量与众多特性。</p>
+      <p class="feature-note">持有道具「万能伞」的宝可梦不受大晴天与雨天中标注的相应效果影响。以下每个词条均按「属性 → 状态 → 招式 → 特性」的顺序整理。</p>
+
+      <div class="feature-section">
+        <h3>☀ 大晴天</h3>
+        <div class="feature-item">
+          <span class="feature-label">属性</span>
+          <p>火属性招式的伤害 ×1.5；水属性招式的伤害 ×0.5（水蒸气除外）（防御方持有万能伞时无效）。草属性宝可梦速度 ×4/3。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">状态</span>
+          <p>所有宝可梦不会陷入冻伤状态；已经陷入冻伤状态的宝可梦不会因此解除冻伤状态。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">招式</span>
+          <p>气象球的属性变为火属性，威力 ×2；危险预知特性不会有反应。<br>
+          日光束与日光刃无需 1 回合的蓄力可以直接发动；打雷与暴风招式命中率降低为 50%（攻击方持有万能伞时无效）。<br>
+          光合作用、晨光、月光回复的 HP 值提升为最大 HP 的 2/3。<br>
+          大晴天使用失败；生长可以额外提高 1 级效果；水蒸气的威力 ×1.5。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">特性</span>
+          <p>阴晴不定特性的飘浮泡泡的属性变为火属性，形态变为太阳的样子；花之礼特性的樱花儿以及同伴的攻击和特防 ×1.5，樱花儿的形态变为晴天形态。<br>
+          叶子防守特性的宝可梦不会陷入异常状态（大晴天出现之前陷入的异常状态不回复）；睡觉、火焰宝珠、剧毒宝珠没有效果。<br>
+          干燥皮肤特性的宝可梦每回合结束时损失 1/8 的最大 HP；太阳之力特性的宝可梦特攻 ×1.5、每回合结束时损失 1/8 的最大 HP（以上两个特性，处于地下或水中状态的宝可梦不受伤害；处于替身状态的宝可梦由本体受到伤害）。<br>
+          叶绿素特性的宝可梦速度 ×2；收获特性的宝可梦收获果实的成功率提升为 100%。<br>
+          绯红脉动特性的宝可梦攻击提高 33%；古代活性特性的宝可梦除 HP 以外最高的能力提高 30%，若该项能力为速度则会提高 50%。</p>
+        </div>
+      </div>
 
       <div class="feature-section">
         <h3>☂ 雨天</h3>
@@ -2757,33 +2826,6 @@ function renderFeatures() {
           <p>阴晴不定特性的飘浮泡泡的属性变为水属性，形态变为雨水的样子。<br>
           雨盘特性的宝可梦，每回合结束时恢复 1/16 的最大 HP；干燥皮肤特性的宝可梦，每回合结束时恢复 1/8 的最大 HP。<br>
           湿润之躯特性的宝可梦的异常状态消除；悠游自如特性的宝可梦的速度 ×2。</p>
-        </div>
-      </div>
-
-      <div class="feature-section">
-        <h3>☀ 大晴天</h3>
-        <div class="feature-item">
-          <span class="feature-label">属性</span>
-          <p>火属性招式的伤害 ×1.5；水属性招式的伤害 ×0.5（水蒸气除外）（防御方持有万能伞时无效）。草属性宝可梦速度 ×4/3。</p>
-        </div>
-        <div class="feature-item">
-          <span class="feature-label">状态</span>
-          <p>所有宝可梦不会陷入冰冻状态；已经陷入冰冻状态的宝可梦不会因此解除冰冻状态。</p>
-        </div>
-        <div class="feature-item">
-          <span class="feature-label">招式</span>
-          <p>气象球的属性变为火属性，威力 ×2；危险预知特性不会有反应。<br>
-          日光束与日光刃无需 1 回合的蓄力可以直接发动；打雷与暴风招式命中率降低为 50%（攻击方持有万能伞时无效）。<br>
-          光合作用、晨光、月光回复的 HP 值提升为最大 HP 的 2/3。<br>
-          大晴天使用失败；生长可以额外提高 1 级效果；水蒸气的威力 ×1.5。</p>
-        </div>
-        <div class="feature-item">
-          <span class="feature-label">特性</span>
-          <p>阴晴不定特性的飘浮泡泡的属性变为火属性，形态变为太阳的样子；花之礼特性的樱花儿以及同伴的攻击和特防 ×1.5，樱花儿的形态变为晴天形态。<br>
-          叶子防守特性的宝可梦不会陷入异常状态（大晴天出现之前陷入的异常状态不回复）；睡觉、火焰宝珠、剧毒宝珠没有效果。<br>
-          干燥皮肤特性的宝可梦每回合结束时损失 1/8 的最大 HP；太阳之力特性的宝可梦特攻 ×1.5、每回合结束时损失 1/8 的最大 HP（以上两个特性，处于地下或水中状态的宝可梦不受伤害；处于替身状态的宝可梦由本体受到伤害）。<br>
-          叶绿素特性的宝可梦速度 ×2；收获特性的宝可梦收获果实的成功率提升为 100%。<br>
-          绯红脉动特性的宝可梦攻击提高 33%；古代活性特性的宝可梦除 HP 以外最高的能力提高 30%，若该项能力为速度则会提高 50%。</p>
         </div>
       </div>
 
@@ -2820,7 +2862,7 @@ function renderFeatures() {
           <p>日光束与日光刃的威力 ×0.5；气象球的属性变为冰属性，威力 ×2；危险预知特性不会有反应。<br>
           暴风雪必定命中，除非目标处于空中、水中、地下或潜伏状态；神鸟猛击、极寒冷焰与冰冻伏特无需 1 回合的蓄力可以直接发动。<br>
           光合作用、晨光、月光恢复的 HP 值降低到最大 HP 的 1/4；羽栖恢复的 HP 值增加到最大 HP 的 2/3。<br>
-          雪景和冷笑话使用失败；可以使用极光幕。</p>
+          冰雹与雪景使用失败；冷笑话招式无效，但使用者仍会与后备宝可梦替换；可以使用极光幕。</p>
         </div>
         <div class="feature-item">
           <span class="feature-label">特性</span>
@@ -2847,7 +2889,84 @@ function renderFeatures() {
           <p>发光、锐利目光、心眼特性的宝可梦不受起雾的命中率 ×0.6 影响；察觉特性的宝可梦速度 ×2，并不受起雾的命中率 ×0.6 影响。</p>
         </div>
       </div>
+
+      <div class="feature-section">
+        <h3>🔆 大日照</h3>
+        <div class="feature-item">
+          <span class="feature-label">属性</span>
+          <p>火属性招式的伤害 ×1.5（防御方持有万能伞时无效）；草属性宝可梦速度 ×4/3。<br>
+          水属性攻击招式使用失败（水蒸气除外），包括根据不同情况而改变属性的招式，例如：水属性觉醒之舞。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">状态</span>
+          <p>所有宝可梦不会陷入冻伤状态；已经陷入冻伤状态的宝可梦不会因此解除冻伤状态。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">招式</span>
+          <p>气象球的属性变为火属性，威力 ×2；危险预知特性不会有反应。<br>
+          日光束与日光刃无需 1 回合的蓄力可以直接发动；打雷与暴风招式命中率降低为 50%（攻击方持有万能伞时无效）。<br>
+          光合作用、晨光、月光回复的 HP 值提升为最大 HP 的 2/3。<br>
+          生长可以额外提高 1 级效果；水蒸气的威力 ×1.5。<br>
+          求雨、沙暴、冰雹、雪景、大晴天使用失败，冷笑话招式无效但使用者仍会与后备宝可梦替换，幻影迷障的起雾效果无效，包括在无关天气或气闸特性作用期间。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">特性</span>
+          <p>阴晴不定特性的飘浮泡泡的属性变为火属性，形态变为太阳的样子；花之礼特性的樱花儿以及同伴的攻击和特防 ×1.5，樱花儿的形态变为晴天形态。<br>
+          叶子防守特性的宝可梦不会陷入异常状态（大日照出现之前陷入的异常状态不回复）；睡觉、火焰宝珠、剧毒宝珠没有效果。<br>
+          干燥皮肤特性的宝可梦每回合结束时损失 1/8 的最大 HP；太阳之力特性的宝可梦特攻 ×1.5、每回合结束时损失 1/8 的最大 HP（以上两个特性，处于地下或水中状态的宝可梦不受伤害；处于替身状态的宝可梦由本体受到伤害）。<br>
+          叶绿素特性的宝可梦速度 ×2；收获特性的宝可梦收获果实的成功率提升为 100%。<br>
+          绯红脉动特性的宝可梦攻击提高 33%；古代活性特性的宝可梦除 HP 以外最高的能力提高 30%，若该项能力为速度则会提高 50%。<br>
+          降雨、日照、扬沙、降雪、雾幕、吐沙、向阳、绯红脉动无法改变天气，包括在无关天气或气闸特性作用期间。</p>
+        </div>
+      </div>
+
+      <div class="feature-section">
+        <h3>☔ 大雨</h3>
+        <div class="feature-item">
+          <span class="feature-label">属性</span>
+          <p>水属性招式的伤害 ×1.5（防御方持有万能伞时无效）；电属性宝可梦速度 ×4/3。<br>
+          火属性攻击招式使用失败，包括根据不同情况而改变属性的招式，例如：火属性觉醒之舞。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">招式</span>
+          <p>气象球的属性变为水属性，威力 ×2；危险预知特性不会有反应。<br>
+          日光束与日光刃的威力 ×0.5；打雷与暴风招式变为必定命中，除非目标处于地下、水中、潜伏状态。<br>
+          以上三个效果，攻击方持有万能伞时都会被无效。<br>
+          枯叶风暴、鸣雷风暴、热沙风暴一定会命中，除非目标正在使用蓄力的招式并不在场地上。<br>
+          电光束无需 1 回合的蓄力可以直接发动。<br>
+          光合作用、晨光、月光恢复的 HP 值降低到最大 HP 的 1/4；生命水滴恢复的 HP 值增加到最大 HP 的 1/3。<br>
+          求雨、沙暴、冰雹、雪景、大晴天使用失败，冷笑话招式无效但使用者仍会与后备宝可梦替换，幻影迷障的起雾效果无效，包括在无关天气或气闸特性作用期间。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">特性</span>
+          <p>阴晴不定特性的飘浮泡泡的属性变为水属性，形态变为雨水的样子。<br>
+          雨盘特性的宝可梦，每回合结束时恢复 1/16 的最大 HP；干燥皮肤特性的宝可梦，每回合结束时恢复 1/8 的最大 HP。<br>
+          湿润之躯特性的宝可梦的异常状态消除；悠游自如特性的宝可梦的速度 ×2。<br>
+          降雨、日照、扬沙、降雪、雾幕、吐沙、向阳、绯红脉动无法改变天气，包括在无关天气或气闸特性作用期间。</p>
+        </div>
+      </div>
+
+      <div class="feature-section">
+        <h3>🌪 乱流</h3>
+        <div class="feature-item">
+          <span class="feature-label">属性</span>
+          <p>持续期间，电属性、冰属性和岩石属性不再克制飞行属性。<br>
+          双属性宝可梦的最终属性相性正常计算。以凤王的属性相性为例，电属性为效果一般（×1），冰属性为效果不佳（×1/2），岩石属性为效果绝佳（×2）。<br>
+          与此同时，与属性相性相关的特性、道具（神奇守护、脑核之力、棱镜装甲、弱点保险、达人带、谜芝果以及所有十七种减弱效果绝佳招式威力的树果等），以新的相性进行判断是否生效；危险预知的效果不受影响。<br>
+          隐形岩的伤害不受影响，以原本的相性计算。<br>
+          反转对战中，持续期间，草属性、虫属性、地面属性和格斗属性不再克制飞行属性。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">招式</span>
+          <p>求雨、沙暴、冰雹、雪景、大晴天使用失败，冷笑话招式无效但使用者仍会与后备宝可梦替换，幻影迷障的起雾效果无效，包括在无关天气或气闸特性作用期间。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">特性</span>
+          <p>降雨、日照、扬沙、降雪、雾幕、吐沙、向阳、绯红脉动无法改变天气，包括在无关天气或气闸特性作用期间。</p>
+        </div>
+      </div>
     </div>`;
+  linkifyTerms(document.getElementById("weather-card"));
 }
 
 /* SYNC_PREFIX 需在启动块之前声明: PWA 刷新可直接落在 #/sync 深链, route() 同步调用 renderSync */
