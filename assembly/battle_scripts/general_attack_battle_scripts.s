@@ -2567,6 +2567,23 @@ BattleScript_ViciousSandstormRefusesToLetUpRetSkipPause:
 	waitmessage DELAY_1SECOND
 	return
 
+@;冷笑话专用: 被原始天气拦截时, 提示后仍与后备替换 (官方行为: 招式没有效果, 但使用者自身仍退场)
+BattleScript_ExtremelyHarshSunlightWasNotLessenedCR:
+	call BattleScript_ExtremelyHarshSunlightWasNotLessenedRet
+	goto BattleScript_TeleportSwitch
+
+BattleScript_NoReliefFromHeavyRainCR:
+	call BattleScript_NoReliefFromHeavyRainRet
+	goto BattleScript_TeleportSwitch
+
+BattleScript_MysteriousAirCurrentBlowsOnCR:
+	call BattleScript_MysteriousAirCurrentBlowsOnRet
+	goto BattleScript_TeleportSwitch
+
+BattleScript_ViciousSandstormRefusesToLetUpCR:
+	call BattleScript_ViciousSandstormRefusesToLetUpRet
+	goto BattleScript_TeleportSwitch
+
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 .global BattleScript_EnduredMsg
@@ -3856,6 +3873,7 @@ BS_164_SetHail:
 	attackcanceler
 	attackstringnoprotean
 	ppreduce
+	jumpifmove MOVE_CHILLYRECEPTION ChillyReceptionSetWeather
 	jumpifweather WEATHER_HAIL_ANY, HailSkipPrimalWeatherCheck @;Fails normally
 	tryblockweatherwithprimalweather
 HailSkipPrimalWeatherCheck:
@@ -3867,8 +3885,24 @@ HailSkipPrimalWeatherCheck:
 	waitmessage DELAY_1SECOND
 	jumpifmovehadnoeffect BS_MOVE_END @;Prevents Ice Face from activatig on fail
 	call BS_WEATHER_FORM_CHANGES
-	jumpifmove MOVE_CHILLYRECEPTION BattleScript_TeleportSwitch
 	goto BS_MOVE_END
+
+@;冷笑话(官方行为): 已下雪或被原始天气拦截时招式无效果, 但使用者仍与后备替换;
+@;替换不受扎根/束缚/无法逃走/踩影/沙穴/磁力影响(jumpifcannotswitch 带 ATK4F_DONT_CHECK_STATUSES);
+@;同行无可用后备则不退场(HasMonToSwitchTo 检查, 打印"但是失败了")
+ChillyReceptionSetWeather:
+	jumpifweather WEATHER_HAIL_ANY, ChillyReceptionAfterWeather
+	tryblockweatherwithprimalweather CR
+ChillyReceptionAfterWeather:
+	sethail
+	tryactivateprotean
+	attackanimation
+	waitanimation
+	printfromtable 0x83FE528 @;gMoveWeatherChangeStringIds
+	waitmessage DELAY_1SECOND
+	jumpifmovehadnoeffect BattleScript_TeleportSwitch @;招式无效果(已下雪): 跳过形态变化(防冰砌鹅), 直接替换
+	call BS_WEATHER_FORM_CHANGES
+	goto BattleScript_TeleportSwitch
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
