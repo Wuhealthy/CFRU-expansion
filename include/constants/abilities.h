@@ -380,5 +380,6 @@
 #define ABILITY_OVERCLOCK                            374 // 核频超限
 #define ABILITY_FRIGIDBODY                           375 // 极寒之躯
 #define ABILITY_PSYCHOCALC                           376 // 超能演算
+#define ABILITY_SPECIALORDER                         377 // 特级
 
-#define ABILITIES_COUNT (ABILITY_PSYCHOCALC + 1)
+#define ABILITIES_COUNT (ABILITY_SPECIALORDER + 1)

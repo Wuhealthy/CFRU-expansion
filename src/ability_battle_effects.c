@@ -457,6 +457,7 @@ const s8 gAbilityRatings[ABILITIES_COUNT] =
 	[ABILITY_LEYLINEGUARD] = 7,
 	[ABILITY_HIGHVOLTAGE] = 5,
 	[ABILITY_FRIGIDBODY] = 5,
+	[ABILITY_SPECIALORDER] = 3, //特级: 同不挠之剑(出场上升)
 };
 
 const u16 gWeatherContinuesStringIds[] =
@@ -1933,9 +1934,10 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 		case ABILITY_EMBODYASPECTCORNERSTONEMASK:
 		case ABILITY_INTREPIDSWORD:
 		case ABILITY_DAUNTLESSSHIELD:
+		case ABILITY_SPECIALORDER:
 		{
 			u8 statToRaise = STAT_STAGE_ATK;
-        
+
         	if (ABILITY(bank) == ABILITY_EMBODYASPECTTEALMASK)               //  → 速度
             	statToRaise = STAT_STAGE_SPEED;
         	else if (ABILITY(bank) == ABILITY_EMBODYASPECTWELLSPRINGMASK)    //  → 特防
@@ -1943,6 +1945,8 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
         	else if (ABILITY(bank) == ABILITY_EMBODYASPECTCORNERSTONEMASK
 				|| ABILITY(bank) == ABILITY_DAUNTLESSSHIELD)   				 //  → 防御
             	statToRaise = STAT_STAGE_DEF;
+        	else if (ABILITY(bank) == ABILITY_SPECIALORDER)                  //  → 特攻
+            	statToRaise = STAT_STAGE_SPATK;
 
 			if (STAT_STAGE(bank, statToRaise) < STAT_STAGE_MAX)
         	{

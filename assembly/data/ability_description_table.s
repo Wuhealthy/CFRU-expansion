@@ -385,3 +385,4 @@ gAbilityDescriptions:
 .word DESC_OVERCLOCK                             @ 374 ABILITY_OVERCLOCK
 .word DESC_FRIGIDBODY                            @ 375 ABILITY_FRIGIDBODY
 .word DESC_PSYCHOCALC                            @ 376 ABILITY_PSYCHOCALC
+.word DESC_SPECIALORDER                          @ 377 ABILITY_SPECIALORDER
