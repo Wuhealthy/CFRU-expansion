@@ -619,9 +619,18 @@ const TERM_NAMES = Object.keys(MOVE_NAME2ID).map(n => [n, "move", MOVE_NAME2ID[n
   .concat(Object.keys(ABIL_NAME2ID).map(n => [n, "abil", ABIL_NAME2ID[n]]))
   .sort((a, b) => b[0].length - a[0].length);
 
+/* 不纳入链接的字眼: 天气类型名、宝可梦/道具/状态名、以及只作普通词使用的同名字。
+   命中后整段跳过 (长词优先), 避免其中的招式/特性名被误链; 同一名字在别处仍正常链接。 */
+const TERM_SKIP_PHRASES = [
+  "飘浮泡泡", "剧毒宝珠", "防尘护目镜", "收获果实", "替身状态", "守住状态",
+  "沙暴伤害", "大日照", "蓄力",
+];
+
 function matchTerm(text) {
   for (let i = 0; i < text.length; i++) {
     if (!/[\u4e00-\u9fff]/.test(text[i])) continue;
+    const skip = TERM_SKIP_PHRASES.find(p => text.startsWith(p, i));
+    if (skip) { i += skip.length - 1; continue; }
     for (const [name, kind, id] of TERM_NAMES)
       if (text.startsWith(name, i)) return { start: i, end: i + name.length, kind, id };
   }
@@ -630,9 +639,12 @@ function matchTerm(text) {
 
 function linkifyTerms(root) {
   if (!root) return;
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  /* 只处理词条正文: 标题、简介、说明行里的天气类型名不纳入链接 */
   const nodes = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode);
+  root.querySelectorAll(".feature-item > p").forEach(p => {
+    const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+  });
   for (const node of nodes) {
     let cur = node, guard = 0;
     while (guard++ < 80) {
@@ -753,6 +765,59 @@ window.toggleToc = function () {
   document.querySelector(".toc").classList.toggle("folded", tocHidden);
   document.querySelector(".toc-toggle").textContent = tocHidden ? "显示" : "隐藏";
   if (LANG === "hant") localize(document.querySelector(".toc-toggle"));
+};
+
+/* ---------------- 版本特色页: 左侧固定抽屉目录 ----------------
+   只在 renderFeatures 渲染; position: fixed 跟随页面滚动; 点「隐藏」或边缘把手向左收起 / 向右弹出。
+   两级分支: 系统(可跳到卡片) → 小节; 分支可单独折叠, 收起状态记忆到 localStorage。 */
+let ftocFolded = localStorage.getItem("pkdx_ftoc_folded") === "1";
+const FEATURE_TOC = [
+  { id: "fsec-awaken", label: "觉醒形态系统", children: [
+    { id: "fsec-awaken-trigger", label: "触发与属性变化" },
+    { id: "fsec-awaken-stats", label: "种族值分配规则" },
+    { id: "fsec-awaken-move", label: "专属招式强化" },
+  ]},
+  { id: "fsec-weather", label: "天气系统", children: [
+    { id: "fsec-w-sunny", label: "晴天" },
+    { id: "fsec-w-rain", label: "雨天" },
+    { id: "fsec-w-sand", label: "沙暴" },
+    { id: "fsec-w-snow", label: "下雪" },
+    { id: "fsec-w-fog", label: "起雾" },
+    { id: "fsec-w-harshsun", label: "大日照" },
+    { id: "fsec-w-heavyrain", label: "大雨" },
+    { id: "fsec-w-aircurrent", label: "乱流" },
+  ]},
+];
+function featureTocHTML() {
+  return `<aside class="ftoc${ftocFolded ? " folded" : ""}" id="ftoc">
+    <div class="ftoc-head"><b>目录</b><button type="button" class="ftoc-toggle" onclick="toggleFeatureToc()">${ftocFolded ? "显示" : "隐藏"}</button></div>
+    <div class="ftoc-body">
+      <ul class="ftoc-list">
+        <li><a onclick="jumpTo('')">（首段）</a></li>
+        ${FEATURE_TOC.map(g => `<li class="ftoc-group">
+          <div class="ftoc-group-head"><a onclick="jumpTo('${g.id}')">${g.label}</a><button type="button" class="ftoc-caret" onclick="toggleFtocGroup(this)" aria-label="展开或收起分支">▾</button></div>
+          <ul class="ftoc-sub">${g.children.map(c => `<li><a onclick="jumpTo('${c.id}')">${c.label}</a></li>`).join("")}</ul>
+        </li>`).join("")}
+      </ul>
+    </div>
+    <button type="button" class="ftoc-handle" onclick="toggleFeatureToc()" aria-label="收起或弹出目录">${ftocFolded ? "›" : "‹"}</button>
+  </aside>`;
+}
+window.toggleFeatureToc = function () {
+  ftocFolded = !ftocFolded;
+  localStorage.setItem("pkdx_ftoc_folded", ftocFolded ? "1" : "0");
+  const el = document.getElementById("ftoc");
+  if (!el) return;
+  el.classList.toggle("folded", ftocFolded);
+  const t = el.querySelector(".ftoc-toggle");
+  t.textContent = ftocFolded ? "显示" : "隐藏";
+  if (LANG === "hant") localize(t);
+  el.querySelector(".ftoc-handle").textContent = ftocFolded ? "›" : "‹";
+};
+window.toggleFtocGroup = function (btn) {
+  const g = btn.closest(".ftoc-group");
+  const collapsed = g.classList.toggle("collapsed");
+  btn.textContent = collapsed ? "▸" : "▾";
 };
 /* 宝可梦世代: 按全国图鉴编号 (各世代最后一个编号) */
 const GEN_DEX_END = [0, 151, 251, 386, 493, 649, 721, 809, 905, 1025];
@@ -2716,15 +2781,17 @@ function renderTypes() {
 
 function renderFeatures() {
   app.innerHTML = `
+    ${featureTocHTML()}
+    <div class="feature-content">
     <div class="page-title">版本特色</div>
     <div class="page-sub">火红物语独有系统</div>
     <div class="feature-card">
-      <div class="feature-header">
+      <div class="feature-header" id="fsec-awaken">
         <span class="feature-icon">✦</span>
         <h2>觉醒形态系统</h2>
       </div>
       <p class="feature-intro">在宝可梦对战中，部分携带特殊道具或招式的宝可梦，在出场时会触发特殊的形态变化。</p>
-      <div class="feature-section">
+      <div class="feature-section" id="fsec-awaken-trigger">
         <h3>触发与属性变化</h3>
         <div class="feature-item">
           <span class="feature-label">触发条件</span>
@@ -2750,7 +2817,7 @@ function renderFeatures() {
           <span>觉醒后</span>
         </div>
       </div>
-      <div class="feature-section">
+      <div class="feature-section" id="fsec-awaken-stats">
         <h3>种族值分配规则</h3>
         <p class="feature-note">觉醒形态并非单纯的数值膨胀，而是对体内力量的重新分配：</p>
         <div class="feature-item">
@@ -2762,7 +2829,7 @@ function renderFeatures() {
           <p>除 HP 外，攻击、防御、特攻、特防、速度这五项种族值合计固定为 <strong>485</strong>。</p>
         </div>
       </div>
-      <div class="feature-section">
+      <div class="feature-section" id="fsec-awaken-move">
         <h3>专属招式强化</h3>
         <p>处于觉醒形态时，宝可梦对觉醒力量的掌握将发生质变，携带的「觉醒力量」的威力固定提升至 <strong>90</strong>。</p>
         <div class="feature-item">
@@ -2772,15 +2839,15 @@ function renderFeatures() {
       </div>
     </div>
     <div class="feature-card" id="weather-card">
-      <div class="feature-header">
+      <div class="feature-header" id="fsec-weather">
         <span class="feature-icon">⛈</span>
         <h2>天气系统</h2>
       </div>
-      <p class="feature-intro">战斗中的天气型状态包含大晴天、雨天、沙暴、冰雹（下雪）、起雾、大日照、大雨与乱流。本作在原版基础上补全并强化了全部天气效果，天气会同时影响伤害倍率、速度、命中率、回复量与众多特性。</p>
-      <p class="feature-note">持有道具「万能伞」的宝可梦不受大晴天与雨天中标注的相应效果影响。以下每个词条均按「属性 → 状态 → 招式 → 特性」的顺序整理。</p>
+      <p class="feature-intro">战斗中的天气型状态包含晴天、雨天、沙暴、冰雹（下雪）、起雾、大日照、大雨与乱流。本作在原版基础上补全并强化了全部天气效果，天气会同时影响伤害倍率、速度、命中率、回复量与众多特性。</p>
+      <p class="feature-note">持有道具「万能伞」的宝可梦不受晴天与雨天中标注的相应效果影响。以下每个词条均按「属性 → 状态 → 招式 → 特性」的顺序整理。</p>
 
-      <div class="feature-section">
-        <h3>☀ 大晴天</h3>
+      <div class="feature-section" id="fsec-w-sunny">
+        <h3>☀ 晴天</h3>
         <div class="feature-item">
           <span class="feature-label">属性</span>
           <p>火属性招式的伤害 ×1.5；水属性招式的伤害 ×0.5（水蒸气除外）（防御方持有万能伞时无效）。草属性宝可梦速度 ×4/3。</p>
@@ -2799,14 +2866,14 @@ function renderFeatures() {
         <div class="feature-item">
           <span class="feature-label">特性</span>
           <p>阴晴不定特性的飘浮泡泡的属性变为火属性，形态变为太阳的样子；花之礼特性的樱花儿以及同伴的攻击和特防 ×1.5，樱花儿的形态变为晴天形态。<br>
-          叶子防守特性的宝可梦不会陷入异常状态（大晴天出现之前陷入的异常状态不回复）；睡觉、火焰宝珠、剧毒宝珠没有效果。<br>
+          叶子防守特性的宝可梦不会陷入异常状态（晴天出现之前陷入的异常状态不回复）；睡觉、火焰宝珠、剧毒宝珠没有效果。<br>
           干燥皮肤特性的宝可梦每回合结束时损失 1/8 的最大 HP；太阳之力特性的宝可梦特攻 ×1.5、每回合结束时损失 1/8 的最大 HP（以上两个特性，处于地下或水中状态的宝可梦不受伤害；处于替身状态的宝可梦由本体受到伤害）。<br>
           叶绿素特性的宝可梦速度 ×2；收获特性的宝可梦收获果实的成功率提升为 100%。<br>
           绯红脉动特性的宝可梦攻击提高 33%；古代活性特性的宝可梦除 HP 以外最高的能力提高 30%，若该项能力为速度则会提高 50%。</p>
         </div>
       </div>
 
-      <div class="feature-section">
+      <div class="feature-section" id="fsec-w-rain">
         <h3>☂ 雨天</h3>
         <div class="feature-item">
           <span class="feature-label">属性</span>
@@ -2829,7 +2896,7 @@ function renderFeatures() {
         </div>
       </div>
 
-      <div class="feature-section">
+      <div class="feature-section" id="fsec-w-sand">
         <h3>🏜 沙暴</h3>
         <div class="feature-item">
           <span class="feature-label">属性</span>
@@ -2850,9 +2917,8 @@ function renderFeatures() {
         </div>
       </div>
 
-      <div class="feature-section">
-        <h3>❄ 冰雹 / 下雪</h3>
-        <p class="feature-note">冰雹是一种天气型状态，自《朱／紫》起被替换为下雪。二者共用以下效果。</p>
+      <div class="feature-section" id="fsec-w-snow">
+        <h3>❄ 下雪</h3>
         <div class="feature-item">
           <span class="feature-label">属性</span>
           <p>冰属性宝可梦的防御 ×1.5；飞行属性宝可梦速度 ×4/3。</p>
@@ -2871,7 +2937,7 @@ function renderFeatures() {
         </div>
       </div>
 
-      <div class="feature-section">
+      <div class="feature-section" id="fsec-w-fog">
         <h3>🌫 起雾</h3>
         <div class="feature-item">
           <span class="feature-label">属性</span>
@@ -2890,7 +2956,7 @@ function renderFeatures() {
         </div>
       </div>
 
-      <div class="feature-section">
+      <div class="feature-section" id="fsec-w-harshsun">
         <h3>🔆 大日照</h3>
         <div class="feature-item">
           <span class="feature-label">属性</span>
@@ -2920,7 +2986,7 @@ function renderFeatures() {
         </div>
       </div>
 
-      <div class="feature-section">
+      <div class="feature-section" id="fsec-w-heavyrain">
         <h3>☔ 大雨</h3>
         <div class="feature-item">
           <span class="feature-label">属性</span>
@@ -2946,7 +3012,7 @@ function renderFeatures() {
         </div>
       </div>
 
-      <div class="feature-section">
+      <div class="feature-section" id="fsec-w-aircurrent">
         <h3>🌪 乱流</h3>
         <div class="feature-item">
           <span class="feature-label">属性</span>
@@ -2965,6 +3031,7 @@ function renderFeatures() {
           <p>降雨、日照、扬沙、降雪、雾幕、吐沙、向阳、绯红脉动无法改变天气，包括在无关天气或气闸特性作用期间。</p>
         </div>
       </div>
+    </div>
     </div>`;
   linkifyTerms(document.getElementById("weather-card"));
 }
