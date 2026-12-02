@@ -936,6 +936,19 @@ static u8 AtkCanceller_UnableToUseMove(void)
 					effect = 1;
 				}
 			}
+
+			//乱流：狂风使风类招式与羽栖无法使用（气闸/云盖下乱流无效）
+			if (effect == 0
+			&& WEATHER_HAS_EFFECT
+			&& gBattleWeather & WEATHER_AIR_CURRENT_PRIMAL
+			&& (gSpecialMoveFlags[gCurrentMove].gWindMoves || gCurrentMove == MOVE_ROOST))
+			{
+				gBattleScripting.bank = gBankAttacker;
+				CancelMultiTurnMoves(gBankAttacker);
+				gBattlescriptCurrInstr = BattleScript_MoveUsedAirCurrentPrevents;
+				gHitMarker |= HITMARKER_UNABLE_TO_USE_MOVE;
+				effect = 1;
+			}
 			gBattleStruct->atkCancellerTracker++;
 			break;
 

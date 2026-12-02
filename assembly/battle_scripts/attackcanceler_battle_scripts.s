@@ -24,6 +24,7 @@ attackcanceler_battle_scripts.s
 .global BattleScript_MoveUsedFailedPrimalWeather
 .global BattleScript_MoveUsedPsychicTerrainPrevents
 .global BattleScript_MoveUsedPowderPrevents
+.global BattleScript_MoveUsedAirCurrentPrevents
 .global BattleScript_StanceChangeToBlade
 .global BattleScript_StanceChangeToShield
 .global BattleScript_ZMoveActivateStatus
@@ -202,6 +203,18 @@ BattleScript_MoveUsedPsychicTerrainPrevents:
 	ppreduce
 	pause DELAY_HALFSECOND
 	setword BATTLE_STRING_LOADER PsychicTerrainAttackCancelString
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	goto BS_MOVE_END
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+BattleScript_MoveUsedAirCurrentPrevents:
+	orbyte OUTCOME OUTCOME_FAILED
+	attackstring
+	ppreduce
+	pause DELAY_HALFSECOND
+	setword BATTLE_STRING_LOADER gText_AirCurrentBlowsAwayMoves
 	printstring 0x184
 	waitmessage DELAY_1SECOND
 	goto BS_MOVE_END

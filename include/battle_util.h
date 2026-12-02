@@ -40,6 +40,7 @@
 
 extern bool8 WeatherHasEffect(void);
 #define WEATHER_HAS_EFFECT WeatherHasEffect()
+extern bool8 AirCurrentActive(void); //乱流(德尔塔气流)是否有效: 原始乱流存在且未被气闸/云盖压制
 
 #define MON_CAN_BATTLE(mon) (((GetMonData(mon, MON_DATA_SPECIES, NULL) != SPECIES_NONE && !GetMonData(mon, MON_DATA_IS_EGG, NULL) && GetMonData(mon, MON_DATA_HP, NULL) != 0)))
 #define SPECIES_CANT_BATTLE(species) (species == SPECIES_NONE || species == SPECIES_EGG)

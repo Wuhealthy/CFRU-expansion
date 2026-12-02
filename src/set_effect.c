@@ -1125,8 +1125,11 @@ bool8 SetMoveEffect2(void)
 			}
 
 			if (IsOfType(gEffectBank, TYPE_FLYING)
-			||  ABILITY(gEffectBank) == ABILITY_LEVITATE
-			||  ABILITY(gEffectBank) == ABILITY_EELEVATE
+			||  (ABILITY(gEffectBank) == ABILITY_LEVITATE && !AirCurrentActive()) //乱流下飘浮失效
+			||  (ABILITY(gEffectBank) == ABILITY_EELEVATE && !AirCurrentActive()) //鳗鳗高升: 同乱流飘浮失效
+			||  (ABILITY(gEffectBank) == ABILITY_CRESCENTSLUMBER
+				&& (gBattleMons[gEffectBank].status1 & STATUS1_SLEEP)
+				&& !AirCurrentActive()) //新月祈眠: 睡眠中真飘浮, 乱流下同样失效
 			|| (gStatuses3[gEffectBank] & (STATUS3_IN_AIR | STATUS3_LEVITATING | STATUS3_TELEKINESIS))
 			|| (ITEM_EFFECT(gEffectBank) == ITEM_EFFECT_AIR_BALLOON)
 			||  IsFloatingWithMagnetism(gEffectBank))

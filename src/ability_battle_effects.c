@@ -1107,12 +1107,30 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 		case ABILITY_DELTASTREAM:
 			if (!(gBattleWeather & (WEATHER_AIR_CURRENT_PRIMAL | WEATHER_CIRCUS)))
 			{
+				bool8 tailwindCleared = FALSE;
+				u8 i;
+
 				gBattleWeather = (WEATHER_AIR_CURRENT_PRIMAL);
 				gWishFutureKnock.weatherDuration = 0;
 				gBattleScripting.animArg1 = B_ANIM_STRONG_WINDS_CONTINUE;
 				gBattleStringLoader = gText_DeltaStream;
 				gBattleCommunication[MULTISTRING_CHOOSER] = 4;
-				BattleScriptPushCursorAndCallback(BattleScript_NewWeatherAbilityActivates);
+
+				//乱流刮起时吹散双方的顺风（乘风借顺风强化的标记一并复位）
+				for (i = 0; i < NUM_BATTLE_SIDES; i++)
+				{
+					if (gNewBS->TailwindTimers[i])
+					{
+						gNewBS->TailwindTimers[i] = 0;
+						tailwindCleared = TRUE;
+					}
+				}
+				for (i = 0; i < MAX_BATTLERS_COUNT; i++)
+					gNewBS->windRiderTailwindBoosted[i] = FALSE;
+
+				BattleScriptPushCursorAndCallback(tailwindCleared
+					? BattleScript_DeltaStreamClearsTailwind
+					: BattleScript_NewWeatherAbilityActivates);
 				effect++;
 			}
 
@@ -2615,7 +2633,7 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 					break;
 
 				case ABILITY_WINDRIDER:
-					if (gSpecialMoveFlags[move].gWindMoves)
+					if (gSpecialMoveFlags[move].gWindMoves && !AirCurrentActive()) //乱流下失效
 						effect = 2, statId = STAT_ATK;
 					break;
 
@@ -3315,7 +3333,8 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 				if (MOVE_HAD_EFFECT
 				&& TOOK_DAMAGE(bank)
 				&& BATTLER_ALIVE(bank)
-				&& gSpecialMoveFlags[move].gWindMoves)
+				&& gSpecialMoveFlags[move].gWindMoves
+				&& !AirCurrentActive()) //乱流下充电失效
 				{
 					gStatuses3[bank] |= STATUS3_CHARGED_UP;
 					BattleScriptPushCursor();

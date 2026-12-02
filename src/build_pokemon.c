@@ -3285,7 +3285,8 @@ static void UpdateBuilderAfterSpread(struct TeamBuilder* builder, const struct B
 
 			case ABILITY_EELEVATE:
 			case ABILITY_LEVITATE:
-				if (itemEffect != ITEM_EFFECT_IRON_BALL)
+				if (itemEffect != ITEM_EFFECT_IRON_BALL
+				&& !AirCurrentActive()) //乱流下飘浮失效 (本分支只可能是这两个特性)
 					builder->partyIndex[GROUND_IMMUNITY] = partyId;
 				break;
 
@@ -3341,7 +3342,8 @@ static bool8 IsSpreadWeakToType(u8 moveType, u8 defType1, u8 defType2, ability_t
 	{
 		case ABILITY_EELEVATE:
 		case ABILITY_LEVITATE:
-			if (moveType == TYPE_GROUND)
+			if (moveType == TYPE_GROUND
+			&& !AirCurrentActive()) //乱流下飘浮失效 (本分支只可能是这两个特性)
 				typeDmg = 0; //This assumes there's no Iron Ball on the spread
 			break;
 		case ABILITY_THICKFAT:

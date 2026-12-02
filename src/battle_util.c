@@ -298,6 +298,11 @@ bool8 CanHitSemiInvulnerableTarget(u8 bankAtk, u8 bankDef, u16 move)
 	return gStatuses3[bankDef] & STATUS3_ALWAYS_HITS && gDisableStructs[bankDef].bankWithSureHit == bankAtk;
 }
 
+bool8 AirCurrentActive(void)
+{
+	return WEATHER_HAS_EFFECT && (gBattleWeather & WEATHER_AIR_CURRENT_PRIMAL);
+}
+
 bool8 CheckGrounding(u8 bank)
 {
 	if (BATTLER_SEMI_INVULNERABLE(bank)) //Apparently a thing
@@ -310,9 +315,9 @@ bool8 CheckGrounding(u8 bank)
 
 	else if ((gStatuses3[bank] & (STATUS3_LEVITATING | STATUS3_TELEKINESIS | STATUS3_IN_AIR))
 	|| ITEM_EFFECT(bank) == ITEM_EFFECT_AIR_BALLOON
-	|| ABILITY(bank) == ABILITY_LEVITATE
-	|| ABILITY(bank) == ABILITY_EELEVATE
-	|| (ABILITY(bank) == ABILITY_CRESCENTSLUMBER && (gBattleMons[bank].status1 & STATUS1_SLEEP)) //新月祈眠：睡眠中真飘浮
+	|| (ABILITY(bank) == ABILITY_LEVITATE && !AirCurrentActive()) //乱流下飘浮失效, 强风把飘浮者吹落
+	|| (ABILITY(bank) == ABILITY_EELEVATE && !AirCurrentActive()) //鳗鳗高升: 同乱流飘浮失效
+	|| ((ABILITY(bank) == ABILITY_CRESCENTSLUMBER && (gBattleMons[bank].status1 & STATUS1_SLEEP)) && !AirCurrentActive()) //新月祈眠：睡眠中真飘浮, 乱流下同样失效
 	|| IsFloatingWithMagnetism(bank)
 	|| gBattleMons[bank].type3 == TYPE_FLYING
 	|| gBattleMons[bank].type1 == TYPE_FLYING
@@ -335,9 +340,9 @@ bool8 NonInvasiveCheckGrounding(u8 bank, ability_t defAbility, u8 defType1, u8 d
 	else if ((gStatuses3[bank] & (STATUS3_LEVITATING | STATUS3_TELEKINESIS | STATUS3_IN_AIR))
    || GetRecordedItemEffect(bank) == ITEM_EFFECT_AIR_BALLOON
    || IsFloatingWithMagnetism(bank)
-   || defAbility == ABILITY_LEVITATE
-   || defAbility == ABILITY_EELEVATE
-   || (defAbility == ABILITY_CRESCENTSLUMBER && (gBattleMons[bank].status1 & STATUS1_SLEEP)) //新月祈眠：睡眠中真飘浮
+   || (defAbility == ABILITY_LEVITATE && !AirCurrentActive()) //乱流下飘浮失效
+   || (defAbility == ABILITY_EELEVATE && !AirCurrentActive()) //鳗鳗高升: 同乱流飘浮失效
+   || ((defAbility == ABILITY_CRESCENTSLUMBER && (gBattleMons[bank].status1 & STATUS1_SLEEP)) && !AirCurrentActive()) //新月祈眠: 乱流下同样失效
    || defType1 == TYPE_FLYING
    || defType2 == TYPE_FLYING
    || defType3 == TYPE_FLYING)
@@ -355,9 +360,9 @@ bool8 CheckMonGrounding(struct Pokemon* mon)
 	|| (ItemId_GetHoldEffect(item) == ITEM_EFFECT_IRON_BALL && GetMonAbility(mon) != ABILITY_KLUTZ))
 		return GROUNDED;
 
-	else if (GetMonAbility(mon) == ABILITY_LEVITATE
-	|| GetMonAbility(mon) == ABILITY_EELEVATE
-	|| (GetMonAbility(mon) == ABILITY_CRESCENTSLUMBER && (GetMonData(mon, MON_DATA_STATUS, NULL) & STATUS1_SLEEP)) //新月祈眠：睡眠中真飘浮
+	else if ((GetMonAbility(mon) == ABILITY_LEVITATE && !AirCurrentActive()) //乱流下飘浮失效
+	|| (GetMonAbility(mon) == ABILITY_EELEVATE && !AirCurrentActive()) //鳗鳗高升: 同乱流飘浮失效
+	|| ((GetMonAbility(mon) == ABILITY_CRESCENTSLUMBER && (GetMonData(mon, MON_DATA_STATUS, NULL) & STATUS1_SLEEP)) && !AirCurrentActive()) //新月祈眠: 乱流下同样失效
 	|| IsMonFloatingWithMagnetism(mon)
 	|| gBaseStats[species].type1 == TYPE_FLYING
 	|| gBaseStats[species].type2 == TYPE_FLYING)
@@ -370,8 +375,8 @@ bool8 CheckGroundingByDetails(u16 species, u16 item, ability_t ability)
 {
 	if (ability != ABILITY_KLUTZ && ItemId_GetHoldEffect(item) == ITEM_EFFECT_IRON_BALL)
 		return GROUNDED;
-	else if (ability == ABILITY_LEVITATE
-	|| ability == ABILITY_EELEVATE
+	else if ((ability == ABILITY_LEVITATE && !AirCurrentActive()) //乱流下飘浮失效
+	|| (ability == ABILITY_EELEVATE && !AirCurrentActive()) //鳗鳗高升: 同乱流飘浮失效
 	|| gBaseStats[species].type1 == TYPE_FLYING
 	|| gBaseStats[species].type2 == TYPE_FLYING)
 		return IN_AIR;

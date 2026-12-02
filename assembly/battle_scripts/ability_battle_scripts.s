@@ -138,6 +138,7 @@ ability_battle_scripts.s
 .global BattleScript_ProtosynthesisActivates
 .global BattleScript_ProtosynthesisActivates2
 .global BattleScript_BoosterEnergyActivates
+.global BattleScript_DeltaStreamClearsTailwind
 .global BattleScript_BrokenClawSubstitute
 .global BattleScript_SpikeClawActivates
 .global BattleScript_PhantomWallShattered
@@ -167,6 +168,19 @@ BattleScript_NewWeatherAbilityActivatesCall:
 	call BattleScript_AbilityPopUpRevert
 	call 0x81D92DC @;BattleScript_WeatherFormChanges
 	return
+
+@;乱流刮起时若吹散了顺风, 在天气提示后追加「顺风停止了」
+BattleScript_DeltaStreamClearsTailwind:
+	call BattleScript_AbilityPopUp
+	printfromtable gWeatherAbilityStrings
+	waitstateatk
+	playanimation2 BANK_SCRIPTING ANIM_ARG_1 0x0
+	call BattleScript_AbilityPopUpRevert
+	setword BATTLE_STRING_LOADER gText_TailwindWoreOff
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	call 0x81D92DC @;BattleScript_WeatherFormChanges
+	end3
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

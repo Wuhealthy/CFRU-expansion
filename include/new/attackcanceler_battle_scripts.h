@@ -33,6 +33,7 @@ extern const u8 BattleScript_HoopaCantUseHyperspaceFury[];
 extern const u8 BattleScript_MoveUsedDynamaxPrevents[];
 extern const u8 BattleScript_MoveUsedRaidBattlePrevents[];
 extern const u8 BattleScript_MoveUsedRaidShieldPrevents[];
+extern const u8 BattleScript_MoveUsedAirCurrentPrevents[]; //乱流使风类招式/羽栖失败
 extern const u8 BattleScript_DampStopsExplosion[];
 extern const u8 BattleScript_TookAttack[];
 extern const u8 BattleScript_RaidBattleStatNullification[];

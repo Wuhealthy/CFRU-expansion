@@ -2598,7 +2598,8 @@ u8 AIScript_Positives(const u8 bankAtk, const u8 bankDef, const u16 originalMove
 					{
 						if (SleepMoveInMovesetWithLowAccuracy(bankAtk, bankDef)) //Has Gravity for a move like Hypnosis
 							IncreaseSleepViability(&viability, class, bankAtk, bankDef, move);
-						else if (atkAbility != ABILITY_LEVITATE && atkAbility != ABILITY_EELEVATE && !IsFloatingWithMagnetism(bankAtk)) //Would have Gravity to revert the Gravity
+						else if (atkAbility != ABILITY_LEVITATE && atkAbility != ABILITY_EELEVATE && !IsFloatingWithMagnetism(bankAtk)
+					&& !(atkAbility == ABILITY_CRESCENTSLUMBER && data->atkStatus1 & STATUS1_SLEEP)) //新月祈眠睡眠中真飘浮, 重力会把自己拉下来
 						{
 							if (MoveInMovesetWithAccuracyLessThan(bankAtk, bankDef, 90, FALSE))
 								INCREASE_STATUS_VIABILITY(2);
@@ -2608,7 +2609,8 @@ u8 AIScript_Positives(const u8 bankAtk, const u8 bankDef, const u16 originalMove
 					}
 					else //Gravity active
 					{
-						if (atkAbility == ABILITY_LEVITATE || atkAbility == ABILITY_EELEVATE || IsFloatingWithMagnetism(bankAtk))
+						if (atkAbility == ABILITY_LEVITATE || atkAbility == ABILITY_EELEVATE || IsFloatingWithMagnetism(bankAtk)
+						|| (atkAbility == ABILITY_CRESCENTSLUMBER && data->atkStatus1 & STATUS1_SLEEP)) //新月祈眠: 睡眠中真飘浮
 							INCREASE_STATUS_VIABILITY(2); //Undo the Gravity
 					}
 					break;

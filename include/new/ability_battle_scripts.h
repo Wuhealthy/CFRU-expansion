@@ -10,6 +10,7 @@
 extern const u8 BattleScript_OverworldWeatherStarts[];
 extern const u8 BattleScript_NewWeatherAbilityActivates[];
 extern const u8 BattleScript_NewWeatherAbilityActivatesCall[];
+extern const u8 BattleScript_DeltaStreamClearsTailwind[];
 extern const u8 BattleScript_AirLock[];
 extern const u8 BattleScript_WeatherAbilityBlockedByPrimalWeather[];
 extern const u8 BattleScript_WeatherAbilityBlockedByPrimalWeatherRet[];
