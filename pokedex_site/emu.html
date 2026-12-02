@@ -99,7 +99,7 @@
       <b>关于内核</b>：本页使用网页版 mGBA 核心，与「悠GBA」为同一模拟内核，兼容性接近。悠GBA 是 Android 原生应用，无法直接嵌入网页；需要联机、GLSL 滤镜、存档同步等原生功能请使用悠GBA App。<br>
       <b>关于 ROM</b>：本页不提供任何游戏 ROM，请选择你自己合法拥有的游戏备份；文件由浏览器本地读取，不会上传到本站。选择过的游戏会保存在浏览器本地记录中，下次打开自动继续，也可以随时在下方列表手动切换。<br>
       <b>关于存档</b>：游戏存档保存在当前浏览器中，清除浏览器数据会同时丢失游戏记录与存档。首次加载模拟器内核需联网（约数 MB），之后由浏览器缓存。<br>
-      <b>关于转移</b>：「存档同步」页导出的备份已包含模拟器的游戏记录与存档快照（不含 ROM 文件）；导入备份后点击游戏，按提示重新选择 ROM 即可带着存档继续玩。
+      <b>关于转移</b>：「浏览器数据导出导入」页导出的备份已包含模拟器的游戏记录与存档快照（不含 ROM 文件）；导入备份后点击游戏，按提示重新选择 ROM 即可带着存档继续玩。
     </div>
   </div>
 
@@ -232,7 +232,7 @@
     }).catch(function () {});
   }
 
-  /* 游戏启动后: 每 5s 备份一次 sav 快照 (供 HOME / 存档分析 / 存档同步读取) */
+  /* 游戏启动后: 每 5s 备份一次 sav 快照 (供 HOME / 存档分析 / 浏览器数据导出导入读取) */
   function startSavWatcher() {
     if (savTimer) return;
     savTimer = setInterval(function () {
@@ -240,7 +240,7 @@
     }, 5000);
   }
 
-  /* 从「存档同步」备份导入的 sav 快照恢复: 仅当本机 IDBFS 里没有这个游戏的存档时写入
+  /* 从「浏览器数据导出导入」备份导入的 sav 快照恢复: 仅当本机 IDBFS 里没有这个游戏的存档时写入
      (本机已有则以本机为准, 避免把最新进度回退成旧快照) */
   function restoreSavIfNeeded() {
     var ejs = window.EJS_emulator;
@@ -318,7 +318,7 @@
     record.lastPlayed = Date.now();
     dbPut(record).catch(function () {});
     if (!record.blob) {
-      // 来自「存档同步」备份的记录: 只有 sav 快照没有 ROM, 引导用户补选
+      // 来自「浏览器数据导出导入」备份的记录: 只有 sav 快照没有 ROM, 引导用户补选
       pendingPlay = record;
       setStatus("「" + record.name + "」来自备份，ROM 文件不随备份转移，请重新选择该 ROM 文件（游戏存档已随备份恢复）");
       fileInput.click();

@@ -609,6 +609,60 @@ function showAbilityPopup(aid) {
 }
 window.showAbilityPopup = showAbilityPopup;
 
+/* ---------------- 特色页术语链接: 天气系统文本中的招式/特性名可点击开详情弹窗 ----------------
+   名称来自 data.js 的简体数据 (繁体由 MutationObserver 在插入后统一转换, 匹配不受影响);
+   名称按长度降序匹配, 保证「暴风雪」优先于「暴风」。 */
+const MOVE_NAME2ID = {}, ABIL_NAME2ID = {};
+D.moves.forEach(m => { if (m.zh && m.zh.length > 1 && !(m.zh in MOVE_NAME2ID)) MOVE_NAME2ID[m.zh] = m.id; });
+D.abilities.forEach(a => { if (a.zh && a.zh.length > 1 && !(a.zh in ABIL_NAME2ID)) ABIL_NAME2ID[a.zh] = a.id; });
+const TERM_NAMES = Object.keys(MOVE_NAME2ID).map(n => [n, "move", MOVE_NAME2ID[n]])
+  .concat(Object.keys(ABIL_NAME2ID).map(n => [n, "abil", ABIL_NAME2ID[n]]))
+  .sort((a, b) => b[0].length - a[0].length);
+
+/* 不纳入链接的字眼: 天气类型名、宝可梦/道具/状态名、以及只作普通词使用的同名字。
+   命中后整段跳过 (长词优先), 避免其中的招式/特性名被误链; 同一名字在别处仍正常链接。 */
+const TERM_SKIP_PHRASES = [
+  "飘浮泡泡", "剧毒宝珠", "防尘护目镜", "收获果实", "替身状态", "守住状态", "顺风状态", "充电状态",
+  "沙暴伤害", "大日照", "蓄力",
+];
+
+function matchTerm(text) {
+  for (let i = 0; i < text.length; i++) {
+    if (!/[\u4e00-\u9fff]/.test(text[i])) continue;
+    const skip = TERM_SKIP_PHRASES.find(p => text.startsWith(p, i));
+    if (skip) { i += skip.length - 1; continue; }
+    for (const [name, kind, id] of TERM_NAMES)
+      if (text.startsWith(name, i)) return { start: i, end: i + name.length, kind, id };
+  }
+  return null;
+}
+
+function linkifyTerms(root) {
+  if (!root) return;
+  /* 只处理词条正文: 标题、简介、说明行里的天气类型名不纳入链接 */
+  const nodes = [];
+  root.querySelectorAll(".feature-item > p").forEach(p => {
+    const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+  });
+  for (const node of nodes) {
+    let cur = node, guard = 0;
+    while (guard++ < 80) {
+      const m = matchTerm(cur.nodeValue);
+      if (!m) break;
+      const tail = m.end < cur.nodeValue.length ? cur.splitText(m.end) : null;
+      const mid = m.start > 0 ? cur.splitText(m.start) : cur;
+      const span = document.createElement("span");
+      span.className = "term-link";
+      span.textContent = mid.nodeValue;
+      span.onclick = () => m.kind === "move" ? showMovePopup(m.id) : showAbilityPopup(m.id);
+      mid.parentNode.replaceChild(span, mid);
+      if (!tail) break;
+      cur = tail;
+    }
+  }
+}
+
 /* ---------------- 路由 ---------------- */
 const app = $("#app");
 $("#back-to-top").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
@@ -674,17 +728,19 @@ function route() {
 window.addEventListener("hashchange", route);
 
 /* ---------------- 左侧目录 (图鉴 / 招式 / 特性 / 道具四页共用) ----------------
-   items: [{ id: 分节元素 id, label }]; 「（首段）」回到顶部; 隐藏状态四页共用并记住 */
-let tocHidden = localStorage.getItem("pkdx_toc_hidden") === "1";
+   items: [{ id: 分节元素 id, label }]; 「（首段）」回到顶部; 隐藏状态全站共用并记住 (声明在下方抽屉区块) */
 const GEN_NAMES = ["", "第一世代", "第二世代", "第三世代", "第四世代", "第五世代", "第六世代", "第七世代", "第八世代", "第九世代"];
 function tocHTML(items) {
-  return `<aside class="toc${tocHidden ? " folded" : ""}">
-    <div class="toc-head"><b>目录</b><button type="button" class="toc-toggle" onclick="toggleToc()">${tocHidden ? "显示" : "隐藏"}</button></div>
-    <ul class="toc-list">
-      <li><a onclick="jumpTo('')">（首段）</a></li>
-      ${items.map(it => `<li><a data-sec="${it.id}" onclick="jumpTo('${it.id}')">${it.label}</a></li>`).join("")}
-    </ul>
-    <div class="toc-note hidden" id="toc-note"></div>
+  return `<aside class="ftoc${tocHidden ? " folded" : ""}">
+    <div class="ftoc-head"><b>目录</b><button type="button" class="ftoc-toggle" onclick="toggleToc()">${tocHidden ? "显示" : "隐藏"}</button></div>
+    <div class="ftoc-body">
+      <ul class="toc-list">
+        <li><a onclick="jumpTo('')">（首段）</a></li>
+        ${items.map(it => `<li><a data-sec="${it.id}" onclick="jumpTo('${it.id}')">${it.label}</a></li>`).join("")}
+      </ul>
+      <div class="toc-note hidden" id="toc-note"></div>
+    </div>
+    <button type="button" class="ftoc-handle" onclick="toggleToc()" aria-label="收起或弹出目录">${tocHidden ? "›" : "‹"}</button>
   </aside>`;
 }
 /* 筛选后没有内容的分节在目录里置灰; note 非空时在目录下方显示说明 */
@@ -708,9 +764,55 @@ window.jumpTo = function (id) {
 window.toggleToc = function () {
   tocHidden = !tocHidden;
   localStorage.setItem("pkdx_toc_hidden", tocHidden ? "1" : "0");
-  document.querySelector(".toc").classList.toggle("folded", tocHidden);
-  document.querySelector(".toc-toggle").textContent = tocHidden ? "显示" : "隐藏";
-  if (LANG === "hant") localize(document.querySelector(".toc-toggle"));
+  const el = document.querySelector(".ftoc");
+  if (!el) return;
+  el.classList.toggle("folded", tocHidden);
+  const t = el.querySelector(".ftoc-toggle");
+  t.textContent = tocHidden ? "显示" : "隐藏";
+  if (LANG === "hant") localize(t);
+  el.querySelector(".ftoc-handle").textContent = tocHidden ? "›" : "‹";
+};
+
+/* ---------------- 左侧固定抽屉目录 (图鉴/招式/特性/道具/版本特色五页共用) ----------------
+   position: fixed 跟随页面滚动; 点「隐藏」或边缘把手向左收起 / 向右弹出, 状态全站统一记忆。
+   特色页为两级分支: 系统(可跳到卡片) → 小节; 分支可单独折叠。 */
+let tocHidden = localStorage.getItem("pkdx_toc_hidden") === "1";
+const FEATURE_TOC = [
+  { id: "fsec-awaken", label: "觉醒形态系统", children: [
+    { id: "fsec-awaken-trigger", label: "触发与属性变化" },
+    { id: "fsec-awaken-stats", label: "种族值分配规则" },
+    { id: "fsec-awaken-move", label: "专属招式强化" },
+  ]},
+  { id: "fsec-weather", label: "天气系统", children: [
+    { id: "fsec-w-sunny", label: "晴天" },
+    { id: "fsec-w-rain", label: "雨天" },
+    { id: "fsec-w-sand", label: "沙暴" },
+    { id: "fsec-w-snow", label: "下雪" },
+    { id: "fsec-w-fog", label: "起雾" },
+    { id: "fsec-w-harshsun", label: "大日照" },
+    { id: "fsec-w-heavyrain", label: "大雨" },
+    { id: "fsec-w-aircurrent", label: "乱流" },
+  ]},
+];
+function featureTocHTML() {
+  return `<aside class="ftoc${tocHidden ? " folded" : ""}">
+    <div class="ftoc-head"><b>目录</b><button type="button" class="ftoc-toggle" onclick="toggleToc()">${tocHidden ? "显示" : "隐藏"}</button></div>
+    <div class="ftoc-body">
+      <ul class="ftoc-list">
+        <li><a onclick="jumpTo('')">（首段）</a></li>
+        ${FEATURE_TOC.map(g => `<li class="ftoc-group">
+          <div class="ftoc-group-head"><a onclick="jumpTo('${g.id}')">${g.label}</a><button type="button" class="ftoc-caret" onclick="toggleFtocGroup(this)" aria-label="展开或收起分支">▾</button></div>
+          <ul class="ftoc-sub">${g.children.map(c => `<li><a onclick="jumpTo('${c.id}')">${c.label}</a></li>`).join("")}</ul>
+        </li>`).join("")}
+      </ul>
+    </div>
+    <button type="button" class="ftoc-handle" onclick="toggleToc()" aria-label="收起或弹出目录">${tocHidden ? "›" : "‹"}</button>
+  </aside>`;
+}
+window.toggleFtocGroup = function (btn) {
+  const g = btn.closest(".ftoc-group");
+  const collapsed = g.classList.toggle("collapsed");
+  btn.textContent = collapsed ? "▸" : "▾";
 };
 /* 宝可梦世代: 按全国图鉴编号 (各世代最后一个编号) */
 const GEN_DEX_END = [0, 151, 251, 386, 493, 649, 721, 809, 905, 1025];
@@ -2674,15 +2776,17 @@ function renderTypes() {
 
 function renderFeatures() {
   app.innerHTML = `
+    ${featureTocHTML()}
+    <div class="feature-content">
     <div class="page-title">版本特色</div>
     <div class="page-sub">火红物语独有系统</div>
     <div class="feature-card">
-      <div class="feature-header">
+      <div class="feature-header" id="fsec-awaken">
         <span class="feature-icon">✦</span>
         <h2>觉醒形态系统</h2>
       </div>
       <p class="feature-intro">在宝可梦对战中，部分携带特殊道具或招式的宝可梦，在出场时会触发特殊的形态变化。</p>
-      <div class="feature-section">
+      <div class="feature-section" id="fsec-awaken-trigger">
         <h3>触发与属性变化</h3>
         <div class="feature-item">
           <span class="feature-label">触发条件</span>
@@ -2708,7 +2812,7 @@ function renderFeatures() {
           <span>觉醒后</span>
         </div>
       </div>
-      <div class="feature-section">
+      <div class="feature-section" id="fsec-awaken-stats">
         <h3>种族值分配规则</h3>
         <p class="feature-note">觉醒形态并非单纯的数值膨胀，而是对体内力量的重新分配：</p>
         <div class="feature-item">
@@ -2720,7 +2824,7 @@ function renderFeatures() {
           <p>除 HP 外，攻击、防御、特攻、特防、速度这五项种族值合计固定为 <strong>485</strong>。</p>
         </div>
       </div>
-      <div class="feature-section">
+      <div class="feature-section" id="fsec-awaken-move">
         <h3>专属招式强化</h3>
         <p>处于觉醒形态时，宝可梦对觉醒力量的掌握将发生质变，携带的「觉醒力量」的威力固定提升至 <strong>90</strong>。</p>
         <div class="feature-item">
@@ -2729,15 +2833,42 @@ function renderFeatures() {
         </div>
       </div>
     </div>
-    <div class="feature-card">
-      <div class="feature-header">
+    <div class="feature-card" id="weather-card">
+      <div class="feature-header" id="fsec-weather">
         <span class="feature-icon">⛈</span>
         <h2>天气系统</h2>
       </div>
-      <p class="feature-intro">战斗中的天气型状态包含雨天、大晴天、沙暴、冰雹（下雪）与起雾。本作在原版基础上补全并强化了全部天气效果，天气会同时影响伤害倍率、速度、命中率、回复量与众多特性。</p>
-      <p class="feature-note">持有道具「万能伞」的宝可梦不受雨天与大晴天中标注的相应效果影响。以下每个词条均按「属性 → 状态 → 招式 → 特性」的顺序整理。</p>
+      <p class="feature-intro">战斗中的天气型状态包含晴天、雨天、沙暴、冰雹（下雪）、起雾、大日照、大雨与乱流。本作在原版基础上补全并强化了全部天气效果，天气会同时影响伤害倍率、速度、命中率、回复量与众多特性。</p>
+      <p class="feature-note">持有道具「万能伞」的宝可梦不受晴天与雨天中标注的相应效果影响。以下每个词条均按「属性 → 状态 → 招式 → 特性」的顺序整理。</p>
 
-      <div class="feature-section">
+      <div class="feature-section" id="fsec-w-sunny">
+        <h3>☀ 晴天</h3>
+        <div class="feature-item">
+          <span class="feature-label">属性</span>
+          <p>火属性招式的伤害 ×1.5；水属性招式的伤害 ×0.5（水蒸气除外）（防御方持有万能伞时无效）。草属性宝可梦速度 ×4/3。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">状态</span>
+          <p>所有宝可梦不会陷入冻伤状态；已经陷入冻伤状态的宝可梦不会因此解除冻伤状态。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">招式</span>
+          <p>气象球的属性变为火属性，威力 ×2；危险预知特性不会有反应。<br>
+          日光束与日光刃无需 1 回合的蓄力可以直接发动；打雷与暴风招式命中率降低为 50%（攻击方持有万能伞时无效）。<br>
+          光合作用、晨光、月光回复的 HP 值提升为最大 HP 的 2/3。<br>
+          大晴天使用失败；生长可以额外提高 1 级效果；水蒸气的威力 ×1.5。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">特性</span>
+          <p>阴晴不定特性的飘浮泡泡的属性变为火属性，形态变为太阳的样子；花之礼特性的樱花儿以及同伴的攻击和特防 ×1.5，樱花儿的形态变为晴天形态。<br>
+          叶子防守特性的宝可梦不会陷入异常状态（晴天出现之前陷入的异常状态不回复）；睡觉、火焰宝珠、剧毒宝珠没有效果。<br>
+          干燥皮肤特性的宝可梦每回合结束时损失 1/8 的最大 HP；太阳之力特性的宝可梦特攻 ×1.5、每回合结束时损失 1/8 的最大 HP（以上两个特性，处于地下或水中状态的宝可梦不受伤害；处于替身状态的宝可梦由本体受到伤害）。<br>
+          叶绿素特性的宝可梦速度 ×2；收获特性的宝可梦收获果实的成功率提升为 100%。<br>
+          绯红脉动特性的宝可梦攻击提高 33%；古代活性特性的宝可梦除 HP 以外最高的能力提高 30%，若该项能力为速度则会提高 50%。</p>
+        </div>
+      </div>
+
+      <div class="feature-section" id="fsec-w-rain">
         <h3>☂ 雨天</h3>
         <div class="feature-item">
           <span class="feature-label">属性</span>
@@ -2760,34 +2891,7 @@ function renderFeatures() {
         </div>
       </div>
 
-      <div class="feature-section">
-        <h3>☀ 大晴天</h3>
-        <div class="feature-item">
-          <span class="feature-label">属性</span>
-          <p>火属性招式的伤害 ×1.5；水属性招式的伤害 ×0.5（水蒸气除外）（防御方持有万能伞时无效）。草属性宝可梦速度 ×4/3。</p>
-        </div>
-        <div class="feature-item">
-          <span class="feature-label">状态</span>
-          <p>所有宝可梦不会陷入冰冻状态；已经陷入冰冻状态的宝可梦不会因此解除冰冻状态。</p>
-        </div>
-        <div class="feature-item">
-          <span class="feature-label">招式</span>
-          <p>气象球的属性变为火属性，威力 ×2；危险预知特性不会有反应。<br>
-          日光束与日光刃无需 1 回合的蓄力可以直接发动；打雷与暴风招式命中率降低为 50%（攻击方持有万能伞时无效）。<br>
-          光合作用、晨光、月光回复的 HP 值提升为最大 HP 的 2/3。<br>
-          大晴天使用失败；生长可以额外提高 1 级效果；水蒸气的威力 ×1.5。</p>
-        </div>
-        <div class="feature-item">
-          <span class="feature-label">特性</span>
-          <p>阴晴不定特性的飘浮泡泡的属性变为火属性，形态变为太阳的样子；花之礼特性的樱花儿以及同伴的攻击和特防 ×1.5，樱花儿的形态变为晴天形态。<br>
-          叶子防守特性的宝可梦不会陷入异常状态（大晴天出现之前陷入的异常状态不回复）；睡觉、火焰宝珠、剧毒宝珠没有效果。<br>
-          干燥皮肤特性的宝可梦每回合结束时损失 1/8 的最大 HP；太阳之力特性的宝可梦特攻 ×1.5、每回合结束时损失 1/8 的最大 HP（以上两个特性，处于地下或水中状态的宝可梦不受伤害；处于替身状态的宝可梦由本体受到伤害）。<br>
-          叶绿素特性的宝可梦速度 ×2；收获特性的宝可梦收获果实的成功率提升为 100%。<br>
-          绯红脉动特性的宝可梦攻击提高 33%；古代活性特性的宝可梦除 HP 以外最高的能力提高 30%，若该项能力为速度则会提高 50%。</p>
-        </div>
-      </div>
-
-      <div class="feature-section">
+      <div class="feature-section" id="fsec-w-sand">
         <h3>🏜 沙暴</h3>
         <div class="feature-item">
           <span class="feature-label">属性</span>
@@ -2808,9 +2912,8 @@ function renderFeatures() {
         </div>
       </div>
 
-      <div class="feature-section">
-        <h3>❄ 冰雹 / 下雪</h3>
-        <p class="feature-note">冰雹是一种天气型状态，自《朱／紫》起被替换为下雪。二者共用以下效果。</p>
+      <div class="feature-section" id="fsec-w-snow">
+        <h3>❄ 下雪</h3>
         <div class="feature-item">
           <span class="feature-label">属性</span>
           <p>冰属性宝可梦的防御 ×1.5；飞行属性宝可梦速度 ×4/3。</p>
@@ -2820,7 +2923,7 @@ function renderFeatures() {
           <p>日光束与日光刃的威力 ×0.5；气象球的属性变为冰属性，威力 ×2；危险预知特性不会有反应。<br>
           暴风雪必定命中，除非目标处于空中、水中、地下或潜伏状态；神鸟猛击、极寒冷焰与冰冻伏特无需 1 回合的蓄力可以直接发动。<br>
           光合作用、晨光、月光恢复的 HP 值降低到最大 HP 的 1/4；羽栖恢复的 HP 值增加到最大 HP 的 2/3。<br>
-          雪景和冷笑话使用失败；可以使用极光幕。</p>
+          冰雹与雪景使用失败；冷笑话招式无效，但使用者仍会与后备宝可梦替换；可以使用极光幕。</p>
         </div>
         <div class="feature-item">
           <span class="feature-label">特性</span>
@@ -2829,7 +2932,7 @@ function renderFeatures() {
         </div>
       </div>
 
-      <div class="feature-section">
+      <div class="feature-section" id="fsec-w-fog">
         <h3>🌫 起雾</h3>
         <div class="feature-item">
           <span class="feature-label">属性</span>
@@ -2847,7 +2950,88 @@ function renderFeatures() {
           <p>发光、锐利目光、心眼特性的宝可梦不受起雾的命中率 ×0.6 影响；察觉特性的宝可梦速度 ×2，并不受起雾的命中率 ×0.6 影响。</p>
         </div>
       </div>
+
+      <div class="feature-section" id="fsec-w-harshsun">
+        <h3>🔆 大日照</h3>
+        <div class="feature-item">
+          <span class="feature-label">属性</span>
+          <p>火属性招式的伤害 ×1.5（防御方持有万能伞时无效）；草属性宝可梦速度 ×4/3。<br>
+          水属性攻击招式使用失败（水蒸气除外），包括根据不同情况而改变属性的招式，例如：水属性觉醒之舞。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">状态</span>
+          <p>所有宝可梦不会陷入冻伤状态；已经陷入冻伤状态的宝可梦不会因此解除冻伤状态。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">招式</span>
+          <p>气象球的属性变为火属性，威力 ×2；危险预知特性不会有反应。<br>
+          日光束与日光刃无需 1 回合的蓄力可以直接发动；打雷与暴风招式命中率降低为 50%（攻击方持有万能伞时无效）。<br>
+          光合作用、晨光、月光回复的 HP 值提升为最大 HP 的 2/3。<br>
+          生长可以额外提高 1 级效果；水蒸气的威力 ×1.5。<br>
+          求雨、沙暴、冰雹、雪景、大晴天使用失败，冷笑话招式无效但使用者仍会与后备宝可梦替换，幻影迷障的起雾效果无效，包括在无关天气或气闸特性作用期间。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">特性</span>
+          <p>阴晴不定特性的飘浮泡泡的属性变为火属性，形态变为太阳的样子；花之礼特性的樱花儿以及同伴的攻击和特防 ×1.5，樱花儿的形态变为晴天形态。<br>
+          叶子防守特性的宝可梦不会陷入异常状态（大日照出现之前陷入的异常状态不回复）；睡觉、火焰宝珠、剧毒宝珠没有效果。<br>
+          干燥皮肤特性的宝可梦每回合结束时损失 1/8 的最大 HP；太阳之力特性的宝可梦特攻 ×1.5、每回合结束时损失 1/8 的最大 HP（以上两个特性，处于地下或水中状态的宝可梦不受伤害；处于替身状态的宝可梦由本体受到伤害）。<br>
+          叶绿素特性的宝可梦速度 ×2；收获特性的宝可梦收获果实的成功率提升为 100%。<br>
+          绯红脉动特性的宝可梦攻击提高 33%；古代活性特性的宝可梦除 HP 以外最高的能力提高 30%，若该项能力为速度则会提高 50%。<br>
+          降雨、日照、扬沙、降雪、雾幕、吐沙、向阳、绯红脉动无法改变天气，包括在无关天气或气闸特性作用期间。</p>
+        </div>
+      </div>
+
+      <div class="feature-section" id="fsec-w-heavyrain">
+        <h3>☔ 大雨</h3>
+        <div class="feature-item">
+          <span class="feature-label">属性</span>
+          <p>水属性招式的伤害 ×1.5（防御方持有万能伞时无效）；电属性宝可梦速度 ×4/3。<br>
+          火属性攻击招式使用失败，包括根据不同情况而改变属性的招式，例如：火属性觉醒之舞。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">招式</span>
+          <p>气象球的属性变为水属性，威力 ×2；危险预知特性不会有反应。<br>
+          日光束与日光刃的威力 ×0.5；打雷与暴风招式变为必定命中，除非目标处于地下、水中、潜伏状态。<br>
+          以上三个效果，攻击方持有万能伞时都会被无效。<br>
+          枯叶风暴、鸣雷风暴、热沙风暴一定会命中，除非目标正在使用蓄力的招式并不在场地上。<br>
+          电光束无需 1 回合的蓄力可以直接发动。<br>
+          光合作用、晨光、月光恢复的 HP 值降低到最大 HP 的 1/4；生命水滴恢复的 HP 值增加到最大 HP 的 1/3。<br>
+          求雨、沙暴、冰雹、雪景、大晴天使用失败，冷笑话招式无效但使用者仍会与后备宝可梦替换，幻影迷障的起雾效果无效，包括在无关天气或气闸特性作用期间。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">特性</span>
+          <p>阴晴不定特性的飘浮泡泡的属性变为水属性，形态变为雨水的样子。<br>
+          雨盘特性的宝可梦，每回合结束时恢复 1/16 的最大 HP；干燥皮肤特性的宝可梦，每回合结束时恢复 1/8 的最大 HP。<br>
+          湿润之躯特性的宝可梦的异常状态消除；悠游自如特性的宝可梦的速度 ×2。<br>
+          降雨、日照、扬沙、降雪、雾幕、吐沙、向阳、绯红脉动无法改变天气，包括在无关天气或气闸特性作用期间。</p>
+        </div>
+      </div>
+
+      <div class="feature-section" id="fsec-w-aircurrent">
+        <h3>🌪 乱流</h3>
+        <div class="feature-item">
+          <span class="feature-label">属性</span>
+          <p>持续期间，电属性、冰属性和岩石属性不再克制飞行属性。<br>
+          双属性宝可梦的最终属性相性正常计算。以凤王的属性相性为例，电属性为效果一般（×1），冰属性为效果不佳（×1/2），岩石属性为效果绝佳（×2）。<br>
+          与此同时，与属性相性相关的特性、道具（神奇守护、脑核之力、棱镜装甲、弱点保险、达人带、谜芝果以及所有十七种减弱效果绝佳招式威力的树果等），以新的相性进行判断是否生效；危险预知的效果不受影响。<br>
+          隐形岩的伤害不受影响，以原本的相性计算。<br>
+          反转对战中，持续期间，草属性、虫属性、地面属性和格斗属性不再克制飞行属性。<br>
+          德尔塔气流刮起时，会清除场上的顺风状态。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">招式</span>
+          <p>求雨、沙暴、冰雹、雪景、大晴天使用失败，冷笑话招式无效但使用者仍会与后备宝可梦替换，幻影迷障的起雾效果无效，包括在无关天气或气闸特性作用期间。<br>
+          乱流期间，使用风类招式与羽栖会失败。</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-label">特性</span>
+          <p>          降雨、日照、扬沙、降雪、雾幕、吐沙、向阳、绯红脉动无法改变天气，包括在无关天气或气闸特性作用期间。<br>
+          乱流期间，飘浮失效，地面属性招式可以命中飘浮的宝可梦，鳗鳗高升的飘浮效果以及新月祈眠处于睡眠状态时的飘浮效果同样失效；乘风、风力发电和雷厉风行部分效果也会失效。</p>
+        </div>
+      </div>
+    </div>
     </div>`;
+  linkifyTerms(document.getElementById("weather-card"));
 }
 
 /* SYNC_PREFIX 需在启动块之前声明: PWA 刷新可直接落在 #/sync 深链, route() 同步调用 renderSync */
@@ -3051,7 +3235,7 @@ function homeParseSave(buf) {
     player: { name: homeCnStr(u8.subarray(sb2, sb2 + 8)).trim(), gender: u8[sb2 + 8], tid },
   };
 }
-/* ---------------- HOME 本地存储 (localStorage, 会被「存档同步」一并备份) ---------------- */
+/* ---------------- HOME 本地存储 (localStorage, 会被「浏览器数据导出导入」一并备份) ---------------- */
 const HOME_KEY = "pkdx_home_boxes";
 function homeLoadBoxes() {
   try {
@@ -3148,7 +3332,7 @@ window.homeDeselect = function () { homeUI.sel = null; renderPkHome(); };
 window.homeClearHomeAsk = function () {
   const n = homeBoxes.flat().filter(Boolean).length;
   if (!n) return homeShowMsg("HOME 盒子本来就是空的", "ok");
-  showPopup(`<h2>清空 HOME 盒子</h2><div class="mv-desc">将删除浏览器里存放的 ${n} 只宝可梦，且无法恢复（除非先用「存档同步」导出过备份）。确定？</div>
+  showPopup(`<h2>清空 HOME 盒子</h2><div class="mv-desc">将删除浏览器里存放的 ${n} 只宝可梦，且无法恢复（除非先用「浏览器数据导出导入」导出过备份）。确定？</div>
     <div class="home-popup-actions"><button type="button" class="cm-btn" onclick="hidePopup()">取消</button>
     <button type="button" class="cm-btn ghost" onclick="homeClearHome()">确认清空</button></div>`);
 };
@@ -3223,7 +3407,7 @@ window.homeDeleteAsk = function () {
   if (!sel || sel.side !== "home") return;
   const info = homeMonInfo(homeGetMon(sel.side, sel.box, sel.slot));
   if (!info) return;
-  showPopup(`<h2>删除 HOME 宝可梦</h2><div class="mv-desc">将从 HOME 盒子 ${sel.box + 1} 第 ${sel.slot + 1} 格删除「${esc(info.name)}」，删除后无法恢复（除非先用「存档同步」备份过）。确定？</div>
+  showPopup(`<h2>删除 HOME 宝可梦</h2><div class="mv-desc">将从 HOME 盒子 ${sel.box + 1} 第 ${sel.slot + 1} 格删除「${esc(info.name)}」，删除后无法恢复（除非先用「浏览器数据导出导入」备份过）。确定？</div>
     <div class="home-popup-actions"><button type="button" class="cm-btn" onclick="hidePopup()">取消</button>
     <button type="button" class="cm-btn ghost home-danger" onclick="homeDelete()">确认删除</button></div>`);
 };
@@ -3276,7 +3460,7 @@ window.emuLoadSav = async function (scope) {
   if (scope === "home") homeUploadFile(fake);
   else anaUploadFile(fake);
 };
-/* ---- 模拟器数据并入「存档同步」----
+/* ---- 模拟器数据并入「浏览器数据导出导入」----
    备份携带游戏记录 (名称/时间) 与 sav 快照 (base64); ROM blob 体积大不随备份转移,
    导入端补选同名 ROM 后即可带存档游玩 (emu.html: matchPendingRom / restoreSavIfNeeded) */
 function emuU8ToB64(u8) {
@@ -3471,7 +3655,7 @@ function homePanelHtml(side) {
 const HOME_STATUS_ZH = st => st & 0x7 ? "睡眠" : st & 0x80 ? "剧毒" : st & 0x40 ? "麻痹" : st & 0x20 ? "冰冻" : st & 0x10 ? "灼伤" : st & 0x8 ? "中毒" : "";
 function homeDetailHtml() {
   const sel = homeUI.sel;
-  if (!sel) return `<div class="home-detail empty">点格子选中宝可梦，再点另一格即移动 / 交换（也支持拖拽）。放入 HOME 的宝可梦保存在此浏览器里，换设备请先用「存档同步」备份。</div>`;
+  if (!sel) return `<div class="home-detail empty">点格子选中宝可梦，再点另一格即移动 / 交换（也支持拖拽）。放入 HOME 的宝可梦保存在此浏览器里，换设备请先用「浏览器数据导出导入」备份。</div>`;
   const info = homeMonInfo(homeGetMon(sel.side, sel.box, sel.slot));
   if (!info) return "";
   const s = info.s;
@@ -3540,7 +3724,7 @@ function renderPkHome() {
   }
   app.innerHTML = `<div class="home-page">
     <div class="page-title">宝可梦HOME</div>
-    <div class="page-sub">点「🎮 读入模拟器存档」即可在 PC 盒子与浏览器 HOME 盒子之间自由传送宝可梦（25 盒 × 30 只），也可上传模拟器导出的 .sav。HOME 数据保存在此浏览器里，「存档同步」会一并备份；游戏存档仅在本地内存中修改，不会上传服务器。</div>
+    <div class="page-sub">点「🎮 读入模拟器存档」即可在 PC 盒子与浏览器 HOME 盒子之间自由传送宝可梦（25 盒 × 30 只），也可上传模拟器导出的 .sav。HOME 数据保存在此浏览器里，「浏览器数据导出导入」会一并备份；游戏存档仅在本地内存中修改，不会上传服务器。</div>
     <div class="sync-section">
       <div class="sync-section-title">游戏存档</div>
       <div class="sync-actions">
@@ -5533,7 +5717,7 @@ async function syncExportB64() {
 }
 /* 统一导入入口: 写回 localStorage (pkdx_ 前缀) + 恢复模拟器游戏记录/sav 快照到 IndexedDB */
 async function syncImportPayload(obj) {
-  if (!obj || !obj.data || typeof obj.data !== "object") throw new Error("存档格式无效");
+  if (!obj || !obj.data || typeof obj.data !== "object") throw new Error("数据格式无效");
   let cnt = 0;
   for (const [k, v] of Object.entries(obj.data)) {
     if (k.startsWith(SYNC_PREFIX)) { localStorage.setItem(k, v); cnt++; }
@@ -5579,29 +5763,29 @@ function renderSync() {
   const guessKeys = keys.filter(k => k.startsWith("pkdx_guess_"));
   const gachaKeys = keys.filter(k => k.startsWith("pkdx_gacha_") && k !== "pkdx_gacha_album");
   app.innerHTML = `<div class="sync-page">
-    <div class="page-title">存档同步</div>
+    <div class="page-title">浏览器数据导出导入</div>
     <div class="page-sub">导出收藏、抽卡收集册、主题、HOME 盒子等所有本地数据，内置模拟器的游戏记录与存档快照也一并打包（ROM 文件除外），发给朋友或在另一台设备导入即可同步。数据仅存于浏览器本地，不会上传服务器。</div>
     <div class="sync-section">
-      <div class="sync-section-title">当前存档内容</div>
+      <div class="sync-section-title">当前数据内容</div>
       <div class="sync-summary">${sumHtml}</div>
       <div class="sync-extra">猜猜记录: ${guessKeys.length} 天 · 抽卡次数记录: ${gachaKeys.length} 天 · 共 ${keys.length} 项</div>
     </div>
     <div class="sync-section">
-      <div class="sync-section-title">导出存档</div>
+      <div class="sync-section-title">导出数据</div>
       <div class="sync-actions">
         <button type="button" class="cm-btn" onclick="syncDownload()">⬇ 下载 .json 文件</button>
         <button type="button" class="cm-btn ghost" onclick="syncCopyB64()">📋 复制 Base64 码</button>
       </div>
-      <textarea id="sync-export-box" class="sync-textarea" readonly rows="4" placeholder="点击上方按钮生成存档码…"></textarea>
+      <textarea id="sync-export-box" class="sync-textarea" readonly rows="4" placeholder="点击上方按钮生成数据码…"></textarea>
     </div>
     <div class="sync-section">
-      <div class="sync-section-title">导入存档</div>
+      <div class="sync-section-title">导入数据</div>
       <div class="sync-actions">
         <label class="cm-btn ghost" for="sync-file-input">📁 选择 .json 文件</label>
         <input id="sync-file-input" type="file" accept=".json,application/json" class="hidden" onchange="syncUploadFile(event)">
         <button type="button" class="cm-btn" onclick="syncImportFromBox()">从文本框导入</button>
       </div>
-      <textarea id="sync-import-box" class="sync-textarea" rows="4" placeholder="粘贴 Base64 存档码或 JSON 文本…"></textarea>
+      <textarea id="sync-import-box" class="sync-textarea" rows="4" placeholder="粘贴 Base64 数据码或 JSON 文本…"></textarea>
       <div id="sync-msg" class="sync-msg"></div>
     </div>
   </div>`;
@@ -5616,7 +5800,7 @@ window.syncDownload = async function () {
   a.download = `pokedex_save_${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-  syncShowMsg(obj.emu ? `已下载存档文件（含 ${obj.emu.games.length} 个模拟器游戏记录，ROM 需在导入设备重新选择）` : "已下载存档文件", "ok");
+  syncShowMsg(obj.emu ? `已下载数据文件（含 ${obj.emu.games.length} 个模拟器游戏记录，ROM 需在导入设备重新选择）` : "已下载数据文件", "ok");
 };
 window.syncCopyB64 = async function () {
   const b64 = await syncExportB64();
@@ -5626,7 +5810,7 @@ window.syncCopyB64 = async function () {
 };
 window.syncImportFromBox = async function () {
   const box = $("#sync-import-box");
-  if (!box || !box.value.trim()) return syncShowMsg("请先粘贴存档码", "err");
+  if (!box || !box.value.trim()) return syncShowMsg("请先粘贴数据码", "err");
   try {
     const raw = box.value.trim();
     const r = raw.startsWith("{") ? await syncImportPayload(JSON.parse(raw)) : await syncImportB64(raw);
