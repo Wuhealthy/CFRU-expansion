@@ -605,27 +605,13 @@ button.hero-card-btn { font-family: inherit; }
 .legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); margin: 10px 2px 2px; }
 .legend i { display: inline-block; width: 13px; height: 13px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
 
-/* ---------- 招式页: 左侧目录 + 按世代分组 ---------- */
+/* ---------- 左侧目录容器 (图鉴/招式/特性/道具四页) ---------- */
 .toc-layout { display: flex; align-items: flex-start; gap: 22px; }
-.toc-main { flex: 1; min-width: 0; }
-.toc {
-  position: sticky; top: 76px; flex: none; width: 138px;
-  background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 12px;
-}
-.toc-head { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-.toc-toggle {
-  border: 1px solid var(--line); background: var(--nav-hover); border-radius: 6px;
-  padding: 1px 8px; font-size: 12px; color: var(--muted); cursor: pointer;
-}
-.toc-list { list-style: none; margin: 8px 0 0; padding: 0; }
-.toc-list li { margin: 2px 0; }
-.toc-list a { display: block; padding: 4px 6px; border-radius: 6px; font-size: 14px; color: var(--blue); cursor: pointer; }
-.toc-list a:hover { background: var(--nav-hover); }
+.toc-main { flex: 1; min-width: 0; transition: padding-left .25s ease; }
 .toc-list a.empty { color: var(--muted); pointer-events: none; }
-.toc.folded .toc-list { display: none; }
 .toc-note { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.5; }
 
-/* ---------- 版本特色页: 左侧固定抽屉目录 ----------
+/* ---------- 固定抽屉目录 (五页共用, 目录 HTML 由 tocHTML / featureTocHTML 生成) ----------
    position: fixed 跟随页面滚动; 点「隐藏」向左滑出、点边缘把手向右弹出;
    展开时把正文推开, 折叠后正文归位。 */
 .ftoc {
@@ -662,13 +648,13 @@ button.hero-card-btn { font-family: inherit; }
   font-size: 18px; cursor: pointer;
 }
 .ftoc-handle:hover { background: var(--nav-active-bg); }
-.ftoc-list, .ftoc-sub { list-style: none; margin: 0; padding: 0; }
-.ftoc-list > li { margin: 2px 0; }
-.ftoc-list a {
+.ftoc-list, .ftoc-sub, .toc-list { list-style: none; margin: 0; padding: 0; }
+.ftoc-list > li, .toc-list > li { margin: 2px 0; }
+.ftoc-list a, .toc-list a {
   display: block; padding: 4px 6px; border-radius: 6px;
   font-size: 13.5px; color: var(--blue); cursor: pointer;
 }
-.ftoc-list a:hover { background: var(--nav-hover); }
+.ftoc-list a:hover, .toc-list a:hover { background: var(--nav-hover); }
 .ftoc-group-head { display: flex; align-items: center; gap: 2px; }
 .ftoc-group-head > a { flex: 1; min-width: 0; font-weight: 700; }
 .ftoc-caret {
@@ -685,10 +671,12 @@ button.hero-card-btn { font-family: inherit; }
 /* 中窄屏抽屉贴视口左侧, 展开时把正文推开避免遮挡; 宽屏抽屉已在内容区外侧, 无需留白 */
 @media (max-width: 1500px) {
   .ftoc:not(.folded) ~ .feature-content { padding-left: 200px; }
+  .ftoc:not(.folded) ~ .toc-main { padding-left: 200px; }
 }
 @media (max-width: 900px) {
   .ftoc { --ftoc-w: 164px; --ftoc-left: 8px; top: 92px; box-shadow: 0 8px 24px var(--shadow-strong); }
   .ftoc:not(.folded) ~ .feature-content { padding-left: 0; }
+  .ftoc:not(.folded) ~ .toc-main { padding-left: 0; }
 }
 .gen-sec { scroll-margin-top: 76px; margin-top: 28px; }
 .gen-h { display: flex; align-items: baseline; gap: 10px; font-size: 17px; font-weight: 800; margin: 0 0 12px; }
@@ -696,11 +684,6 @@ button.hero-card-btn { font-family: inherit; }
 .gen-cnt { font-size: 12.5px; font-weight: 600; color: var(--muted); }
 
 @media (max-width: 860px) {
-  .toc-layout { flex-direction: column; align-items: stretch; gap: 10px; }
-  .toc-main { width: 100%; }
-  .toc { position: static; width: auto; }
-  .toc-list { display: flex; flex-wrap: wrap; gap: 4px 6px; }
-  .toc-list li { margin: 0; }
   .gen-sec > .card { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
   .detail-grid { grid-template-columns: minmax(0, 1fr); }
   .topbar { padding: 8px 12px; gap: 10px; }
@@ -1131,7 +1114,7 @@ textarea.cm-input { resize: vertical; min-height: 36px; font-family: inherit; }
   background: linear-gradient(135deg, var(--card), #e0f2fe08);
 }
 
-/* ---------------- 存档同步 ---------------- */
+/* ---------------- 浏览器数据导出导入 ---------------- */
 .sync-page { max-width: 720px; margin: 0 auto; padding: 8px 0 40px; }
 .sync-page .page-sub { line-height: 1.8; margin-bottom: 20px; }
 .sync-section { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; margin-bottom: 16px; }
@@ -1393,7 +1376,7 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 4
 }
 
 /* 顶栏导航 / 页签 / 目录的统一过渡 */
-.nav a, .menu-nav a, .tabs button, .toc-toggle, .menu-toggle, .gsp-btn, .toc-list a,
+.nav a, .menu-nav a, .tabs button, .ftoc-toggle, .menu-toggle, .gsp-btn, .toc-list a, .ftoc-list a,
 .home-box-nav button, .theme-switch button, .lang-switch button {
   transition: background .15s, color .15s, border-color .15s, box-shadow .15s;
 }

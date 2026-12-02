@@ -728,17 +728,19 @@ function route() {
 window.addEventListener("hashchange", route);
 
 /* ---------------- 左侧目录 (图鉴 / 招式 / 特性 / 道具四页共用) ----------------
-   items: [{ id: 分节元素 id, label }]; 「（首段）」回到顶部; 隐藏状态四页共用并记住 */
-let tocHidden = localStorage.getItem("pkdx_toc_hidden") === "1";
+   items: [{ id: 分节元素 id, label }]; 「（首段）」回到顶部; 隐藏状态全站共用并记住 (声明在下方抽屉区块) */
 const GEN_NAMES = ["", "第一世代", "第二世代", "第三世代", "第四世代", "第五世代", "第六世代", "第七世代", "第八世代", "第九世代"];
 function tocHTML(items) {
-  return `<aside class="toc${tocHidden ? " folded" : ""}">
-    <div class="toc-head"><b>目录</b><button type="button" class="toc-toggle" onclick="toggleToc()">${tocHidden ? "显示" : "隐藏"}</button></div>
-    <ul class="toc-list">
-      <li><a onclick="jumpTo('')">（首段）</a></li>
-      ${items.map(it => `<li><a data-sec="${it.id}" onclick="jumpTo('${it.id}')">${it.label}</a></li>`).join("")}
-    </ul>
-    <div class="toc-note hidden" id="toc-note"></div>
+  return `<aside class="ftoc${tocHidden ? " folded" : ""}">
+    <div class="ftoc-head"><b>目录</b><button type="button" class="ftoc-toggle" onclick="toggleToc()">${tocHidden ? "显示" : "隐藏"}</button></div>
+    <div class="ftoc-body">
+      <ul class="toc-list">
+        <li><a onclick="jumpTo('')">（首段）</a></li>
+        ${items.map(it => `<li><a data-sec="${it.id}" onclick="jumpTo('${it.id}')">${it.label}</a></li>`).join("")}
+      </ul>
+      <div class="toc-note hidden" id="toc-note"></div>
+    </div>
+    <button type="button" class="ftoc-handle" onclick="toggleToc()" aria-label="收起或弹出目录">${tocHidden ? "›" : "‹"}</button>
   </aside>`;
 }
 /* 筛选后没有内容的分节在目录里置灰; note 非空时在目录下方显示说明 */
@@ -762,15 +764,19 @@ window.jumpTo = function (id) {
 window.toggleToc = function () {
   tocHidden = !tocHidden;
   localStorage.setItem("pkdx_toc_hidden", tocHidden ? "1" : "0");
-  document.querySelector(".toc").classList.toggle("folded", tocHidden);
-  document.querySelector(".toc-toggle").textContent = tocHidden ? "显示" : "隐藏";
-  if (LANG === "hant") localize(document.querySelector(".toc-toggle"));
+  const el = document.querySelector(".ftoc");
+  if (!el) return;
+  el.classList.toggle("folded", tocHidden);
+  const t = el.querySelector(".ftoc-toggle");
+  t.textContent = tocHidden ? "显示" : "隐藏";
+  if (LANG === "hant") localize(t);
+  el.querySelector(".ftoc-handle").textContent = tocHidden ? "›" : "‹";
 };
 
-/* ---------------- 版本特色页: 左侧固定抽屉目录 ----------------
-   只在 renderFeatures 渲染; position: fixed 跟随页面滚动; 点「隐藏」或边缘把手向左收起 / 向右弹出。
-   两级分支: 系统(可跳到卡片) → 小节; 分支可单独折叠, 收起状态记忆到 localStorage。 */
-let ftocFolded = localStorage.getItem("pkdx_ftoc_folded") === "1";
+/* ---------------- 左侧固定抽屉目录 (图鉴/招式/特性/道具/版本特色五页共用) ----------------
+   position: fixed 跟随页面滚动; 点「隐藏」或边缘把手向左收起 / 向右弹出, 状态全站统一记忆。
+   特色页为两级分支: 系统(可跳到卡片) → 小节; 分支可单独折叠。 */
+let tocHidden = localStorage.getItem("pkdx_toc_hidden") === "1";
 const FEATURE_TOC = [
   { id: "fsec-awaken", label: "觉醒形态系统", children: [
     { id: "fsec-awaken-trigger", label: "触发与属性变化" },
@@ -789,8 +795,8 @@ const FEATURE_TOC = [
   ]},
 ];
 function featureTocHTML() {
-  return `<aside class="ftoc${ftocFolded ? " folded" : ""}" id="ftoc">
-    <div class="ftoc-head"><b>目录</b><button type="button" class="ftoc-toggle" onclick="toggleFeatureToc()">${ftocFolded ? "显示" : "隐藏"}</button></div>
+  return `<aside class="ftoc${tocHidden ? " folded" : ""}">
+    <div class="ftoc-head"><b>目录</b><button type="button" class="ftoc-toggle" onclick="toggleToc()">${tocHidden ? "显示" : "隐藏"}</button></div>
     <div class="ftoc-body">
       <ul class="ftoc-list">
         <li><a onclick="jumpTo('')">（首段）</a></li>
@@ -800,20 +806,9 @@ function featureTocHTML() {
         </li>`).join("")}
       </ul>
     </div>
-    <button type="button" class="ftoc-handle" onclick="toggleFeatureToc()" aria-label="收起或弹出目录">${ftocFolded ? "›" : "‹"}</button>
+    <button type="button" class="ftoc-handle" onclick="toggleToc()" aria-label="收起或弹出目录">${tocHidden ? "›" : "‹"}</button>
   </aside>`;
 }
-window.toggleFeatureToc = function () {
-  ftocFolded = !ftocFolded;
-  localStorage.setItem("pkdx_ftoc_folded", ftocFolded ? "1" : "0");
-  const el = document.getElementById("ftoc");
-  if (!el) return;
-  el.classList.toggle("folded", ftocFolded);
-  const t = el.querySelector(".ftoc-toggle");
-  t.textContent = ftocFolded ? "显示" : "隐藏";
-  if (LANG === "hant") localize(t);
-  el.querySelector(".ftoc-handle").textContent = ftocFolded ? "›" : "‹";
-};
 window.toggleFtocGroup = function (btn) {
   const g = btn.closest(".ftoc-group");
   const collapsed = g.classList.toggle("collapsed");
@@ -3237,7 +3232,7 @@ function homeParseSave(buf) {
     player: { name: homeCnStr(u8.subarray(sb2, sb2 + 8)).trim(), gender: u8[sb2 + 8], tid },
   };
 }
-/* ---------------- HOME 本地存储 (localStorage, 会被「存档同步」一并备份) ---------------- */
+/* ---------------- HOME 本地存储 (localStorage, 会被「浏览器数据导出导入」一并备份) ---------------- */
 const HOME_KEY = "pkdx_home_boxes";
 function homeLoadBoxes() {
   try {
@@ -3334,7 +3329,7 @@ window.homeDeselect = function () { homeUI.sel = null; renderPkHome(); };
 window.homeClearHomeAsk = function () {
   const n = homeBoxes.flat().filter(Boolean).length;
   if (!n) return homeShowMsg("HOME 盒子本来就是空的", "ok");
-  showPopup(`<h2>清空 HOME 盒子</h2><div class="mv-desc">将删除浏览器里存放的 ${n} 只宝可梦，且无法恢复（除非先用「存档同步」导出过备份）。确定？</div>
+  showPopup(`<h2>清空 HOME 盒子</h2><div class="mv-desc">将删除浏览器里存放的 ${n} 只宝可梦，且无法恢复（除非先用「浏览器数据导出导入」导出过备份）。确定？</div>
     <div class="home-popup-actions"><button type="button" class="cm-btn" onclick="hidePopup()">取消</button>
     <button type="button" class="cm-btn ghost" onclick="homeClearHome()">确认清空</button></div>`);
 };
@@ -3409,7 +3404,7 @@ window.homeDeleteAsk = function () {
   if (!sel || sel.side !== "home") return;
   const info = homeMonInfo(homeGetMon(sel.side, sel.box, sel.slot));
   if (!info) return;
-  showPopup(`<h2>删除 HOME 宝可梦</h2><div class="mv-desc">将从 HOME 盒子 ${sel.box + 1} 第 ${sel.slot + 1} 格删除「${esc(info.name)}」，删除后无法恢复（除非先用「存档同步」备份过）。确定？</div>
+  showPopup(`<h2>删除 HOME 宝可梦</h2><div class="mv-desc">将从 HOME 盒子 ${sel.box + 1} 第 ${sel.slot + 1} 格删除「${esc(info.name)}」，删除后无法恢复（除非先用「浏览器数据导出导入」备份过）。确定？</div>
     <div class="home-popup-actions"><button type="button" class="cm-btn" onclick="hidePopup()">取消</button>
     <button type="button" class="cm-btn ghost home-danger" onclick="homeDelete()">确认删除</button></div>`);
 };
@@ -3462,7 +3457,7 @@ window.emuLoadSav = async function (scope) {
   if (scope === "home") homeUploadFile(fake);
   else anaUploadFile(fake);
 };
-/* ---- 模拟器数据并入「存档同步」----
+/* ---- 模拟器数据并入「浏览器数据导出导入」----
    备份携带游戏记录 (名称/时间) 与 sav 快照 (base64); ROM blob 体积大不随备份转移,
    导入端补选同名 ROM 后即可带存档游玩 (emu.html: matchPendingRom / restoreSavIfNeeded) */
 function emuU8ToB64(u8) {
@@ -3657,7 +3652,7 @@ function homePanelHtml(side) {
 const HOME_STATUS_ZH = st => st & 0x7 ? "睡眠" : st & 0x80 ? "剧毒" : st & 0x40 ? "麻痹" : st & 0x20 ? "冰冻" : st & 0x10 ? "灼伤" : st & 0x8 ? "中毒" : "";
 function homeDetailHtml() {
   const sel = homeUI.sel;
-  if (!sel) return `<div class="home-detail empty">点格子选中宝可梦，再点另一格即移动 / 交换（也支持拖拽）。放入 HOME 的宝可梦保存在此浏览器里，换设备请先用「存档同步」备份。</div>`;
+  if (!sel) return `<div class="home-detail empty">点格子选中宝可梦，再点另一格即移动 / 交换（也支持拖拽）。放入 HOME 的宝可梦保存在此浏览器里，换设备请先用「浏览器数据导出导入」备份。</div>`;
   const info = homeMonInfo(homeGetMon(sel.side, sel.box, sel.slot));
   if (!info) return "";
   const s = info.s;
@@ -3726,7 +3721,7 @@ function renderPkHome() {
   }
   app.innerHTML = `<div class="home-page">
     <div class="page-title">宝可梦HOME</div>
-    <div class="page-sub">点「🎮 读入模拟器存档」即可在 PC 盒子与浏览器 HOME 盒子之间自由传送宝可梦（25 盒 × 30 只），也可上传模拟器导出的 .sav。HOME 数据保存在此浏览器里，「存档同步」会一并备份；游戏存档仅在本地内存中修改，不会上传服务器。</div>
+    <div class="page-sub">点「🎮 读入模拟器存档」即可在 PC 盒子与浏览器 HOME 盒子之间自由传送宝可梦（25 盒 × 30 只），也可上传模拟器导出的 .sav。HOME 数据保存在此浏览器里，「浏览器数据导出导入」会一并备份；游戏存档仅在本地内存中修改，不会上传服务器。</div>
     <div class="sync-section">
       <div class="sync-section-title">游戏存档</div>
       <div class="sync-actions">
@@ -5719,7 +5714,7 @@ async function syncExportB64() {
 }
 /* 统一导入入口: 写回 localStorage (pkdx_ 前缀) + 恢复模拟器游戏记录/sav 快照到 IndexedDB */
 async function syncImportPayload(obj) {
-  if (!obj || !obj.data || typeof obj.data !== "object") throw new Error("存档格式无效");
+  if (!obj || !obj.data || typeof obj.data !== "object") throw new Error("数据格式无效");
   let cnt = 0;
   for (const [k, v] of Object.entries(obj.data)) {
     if (k.startsWith(SYNC_PREFIX)) { localStorage.setItem(k, v); cnt++; }
@@ -5765,29 +5760,29 @@ function renderSync() {
   const guessKeys = keys.filter(k => k.startsWith("pkdx_guess_"));
   const gachaKeys = keys.filter(k => k.startsWith("pkdx_gacha_") && k !== "pkdx_gacha_album");
   app.innerHTML = `<div class="sync-page">
-    <div class="page-title">存档同步</div>
+    <div class="page-title">浏览器数据导出导入</div>
     <div class="page-sub">导出收藏、抽卡收集册、主题、HOME 盒子等所有本地数据，内置模拟器的游戏记录与存档快照也一并打包（ROM 文件除外），发给朋友或在另一台设备导入即可同步。数据仅存于浏览器本地，不会上传服务器。</div>
     <div class="sync-section">
-      <div class="sync-section-title">当前存档内容</div>
+      <div class="sync-section-title">当前数据内容</div>
       <div class="sync-summary">${sumHtml}</div>
       <div class="sync-extra">猜猜记录: ${guessKeys.length} 天 · 抽卡次数记录: ${gachaKeys.length} 天 · 共 ${keys.length} 项</div>
     </div>
     <div class="sync-section">
-      <div class="sync-section-title">导出存档</div>
+      <div class="sync-section-title">导出数据</div>
       <div class="sync-actions">
         <button type="button" class="cm-btn" onclick="syncDownload()">⬇ 下载 .json 文件</button>
         <button type="button" class="cm-btn ghost" onclick="syncCopyB64()">📋 复制 Base64 码</button>
       </div>
-      <textarea id="sync-export-box" class="sync-textarea" readonly rows="4" placeholder="点击上方按钮生成存档码…"></textarea>
+      <textarea id="sync-export-box" class="sync-textarea" readonly rows="4" placeholder="点击上方按钮生成数据码…"></textarea>
     </div>
     <div class="sync-section">
-      <div class="sync-section-title">导入存档</div>
+      <div class="sync-section-title">导入数据</div>
       <div class="sync-actions">
         <label class="cm-btn ghost" for="sync-file-input">📁 选择 .json 文件</label>
         <input id="sync-file-input" type="file" accept=".json,application/json" class="hidden" onchange="syncUploadFile(event)">
         <button type="button" class="cm-btn" onclick="syncImportFromBox()">从文本框导入</button>
       </div>
-      <textarea id="sync-import-box" class="sync-textarea" rows="4" placeholder="粘贴 Base64 存档码或 JSON 文本…"></textarea>
+      <textarea id="sync-import-box" class="sync-textarea" rows="4" placeholder="粘贴 Base64 数据码或 JSON 文本…"></textarea>
       <div id="sync-msg" class="sync-msg"></div>
     </div>
   </div>`;
@@ -5802,7 +5797,7 @@ window.syncDownload = async function () {
   a.download = `pokedex_save_${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-  syncShowMsg(obj.emu ? `已下载存档文件（含 ${obj.emu.games.length} 个模拟器游戏记录，ROM 需在导入设备重新选择）` : "已下载存档文件", "ok");
+  syncShowMsg(obj.emu ? `已下载数据文件（含 ${obj.emu.games.length} 个模拟器游戏记录，ROM 需在导入设备重新选择）` : "已下载数据文件", "ok");
 };
 window.syncCopyB64 = async function () {
   const b64 = await syncExportB64();
@@ -5812,7 +5807,7 @@ window.syncCopyB64 = async function () {
 };
 window.syncImportFromBox = async function () {
   const box = $("#sync-import-box");
-  if (!box || !box.value.trim()) return syncShowMsg("请先粘贴存档码", "err");
+  if (!box || !box.value.trim()) return syncShowMsg("请先粘贴数据码", "err");
   try {
     const raw = box.value.trim();
     const r = raw.startsWith("{") ? await syncImportPayload(JSON.parse(raw)) : await syncImportB64(raw);
