@@ -2435,7 +2435,27 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 					break;
 
 				case ABILITY_PICKUP: ;
-					u8 itemBank = GetTopOfPickupStackNotIncludingBank(bank);
+					//官方: 同回合内对手与同伴均消耗了道具时, 优先捡对手的道具
+					u8 itemBank = 0xFF;
+
+					for (int i = gBattlersCount - 1; i >= 0; --i) //从堆栈顶(最新消耗)往下找
+					{
+						u8 stackBank = gNewBS->pickupStack[i];
+						if (stackBank == 0xFF)
+							continue;
+						if ((stackBank == FOE(bank) || (IS_DOUBLE_BATTLE && stackBank == FOE(PARTNER(bank))))
+						&& CONSUMED_ITEMS(stackBank))
+						{
+							itemBank = stackBank;
+							break;
+						}
+					}
+
+					if (itemBank == 0xFF) //对手本回合未消耗道具, 按消耗顺序取最新的
+						itemBank = GetTopOfPickupStackNotIncludingBank(bank);
+
+					if (itemBank != 0xFF && !BATTLER_ALIVE(itemBank)) //同回合昏厥的宝可梦用掉的道具无法捡拾(离场者换入时已清空CONSUMED_ITEMS)
+						itemBank = 0xFF;
 
 					if (itemBank != 0xFF)
 					{
