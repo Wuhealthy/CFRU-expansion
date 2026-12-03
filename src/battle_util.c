@@ -1568,7 +1568,11 @@ bool8 IsMonAffectedByFocusSash(struct Pokemon* mon)
 
 bool8 CanBeTrapped(u8 bank)
 {
-	return !IsOfType(bank, TYPE_GHOST) && ITEM_EFFECT(bank) != ITEM_EFFECT_SHED_SHELL;
+	//Run Away can always switch out: immune to any switch-prevention effect
+	//(wrap, Mean Look/Block/Octolock/No Retreat, Ingrain, Fairy Lock, trapping abilities, etc.)
+	return !IsOfType(bank, TYPE_GHOST)
+		&& ITEM_EFFECT(bank) != ITEM_EFFECT_SHED_SHELL
+		&& ABILITY(bank) != ABILITY_RUNAWAY;
 }
 
 bool8 IsAffectedByPowder(u8 bank)
