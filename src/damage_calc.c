@@ -4809,9 +4809,9 @@ static u16 AdjustBasePower(struct DamageCalc* data, u16 power)
 			break;
 
 		case ABILITY_FLAREBOOST:
-		//1.5x Boost
+		//2x Boost
 			if (data->atkStatus1 & STATUS_BURN && data->moveSplit == SPLIT_SPECIAL)
-				power = (power * 15) / 10;
+				power = (power * 20) / 10;
 			break;
 
 		case ABILITY_SANDFORCE:
