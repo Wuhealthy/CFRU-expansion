@@ -861,67 +861,67 @@ HP一半时降低双防提升双攻和速度
 提高切割对手的招式的威力
 
 #org @DESC_SUPREMEOVERLORD
-出场时按照倒下同伴数量提高威力
+出场时，每有1只同行队伍中的宝可梦\n被打倒，招式威力提升10%，上限为50%。
 
 #org @DESC_COSTAR
-出场时，复制同伴的能力变化
+出场时，会复制同伴的能力变化。
 
 #org @DESC_TOXICDEBRIS
-受到物理伤害时，会给对手放毒菱
+受到物理招式的伤害时，\n会在对手脚下散布毒菱。
 
 #org @DESC_EARTHEATER
-受到地面属性的招式攻击会回复HP
+不受地面属性招式的影响，当被地面的\n招式击中时，回复最大HP的1/4。
 
 #org @DESC_MYCELIUMMIGHT
-慢出变化招式，但不受特性妨碍
+使出变化招式时，虽然行动必定会变慢，\n但能不受对手的特性妨碍。
 
 #org @DESC_HOSPITALITY
-出场时款待同伴，回复其少量HP
+出场时款待同伴，使其回复\n最大HP的1/4。
 
 #org @DESC_MINDSEYE
-同时拥有胆量和锐利目光
+一般和格斗属性招式可以击中幽灵宝可梦。\n无视对手闪避率变化，命中率不会被降低。
 
 #org @DESC_EMBODY_ASPECT_TEAL
-出场时，速度会提高
+出场时，自身的速度上升1级。
 
 #org @DESC_EMBODY_ASPECT_HEARTHFLAME
-出场时，攻击会提高
+出场时，自身的攻击上升1级。
 
 #org @DESC_EMBODY_ASPECT_WELLSPRING
-出场时，特防会提高
+出场时，自身的特防上升1级。
 
 #org @DESC_EMBODY_ASPECT_CORNERSTONE
-出场时，防御会提高
+出场时，自身的防御上升1级。
 
 #org @DESC_TOXICCHAIN
-攻击有时能让对手陷入剧毒状态
+攻击命中目标时，有30%的概率\n会令目标陷入剧毒状态。
 
 #org @DESC_SUPERSWEETSYRUP
-首次出场时，降低对手的闪避率
+首次出场时，令对手的闪避率下降1级。
 
 #org @DESC_TERASHIFT
-出场时，变为太晶形态
+出场时，会吸收周围的能量，\n变为太晶形态。
 
 #org @DESC_TERASHELL
-HP全满时受到的伤害变为效果不好
+会将自己HP全满时受到的伤害\n全都变为效果不好。
 
 #org @DESC_TERAFORMZERO
-首次出场会将天气和场地全部归零
+首次出场时，令场上所有的天气型状态\n和场地型状态消失。
 
 #org @DESC_POISONPUPPETEER
-对手陷入中毒状态的同时也会混乱
+因桃歹郎的招式而陷入中毒状态\n的对手同时也会陷入混乱状态。
 
 #org @DESC_DRAGONIZE
 一般属性的招式会变为龙属性，\n威力会变为1.2倍。
 
 #org @DESC_EELEVATE
-变为飘浮，且打倒对手时，\n自己最高的那项能力会提高1阶。
+会飘浮在场上。用攻击打倒对手时，\n自己最高的那项能力会提高1级。
 
 #org @DESC_MEGASOL
-即使天气不是大晴天状态，\n也能以大晴天状态使用招式。
+使用招式时，会被视为在\n大晴天状态使用招式。
 
 #org @DESC_NEEDLEGRUDGE
-首次受到攻击时，\n会使对手陷入诅咒状态。
+首次受到攻击时，\n会使攻击者陷入诅咒状态。
 
 #org @DESC_SILENTGRUDGE
 不受声音类招式的影响，\n当被声音击中时，提升1级特攻。
@@ -933,25 +933,25 @@ HP全满时受到的伤害变为效果不好
 受到招式伤害时，\n会使对手陷入灼伤状态。
 
 #org @DESC_FUJIN
-队伍里每有1只电属性宝可梦，\n招式的威力提高10%。
+队伍中每有1只电属性宝可梦，\n使出的招式威力会提升10%。
 
 #org @DESC_SONILATE
-全部招式都会变为声音类招式，\n威力会变为1.2倍。
+使出的全部招式会变为声音类招式，\n且威力会变为1.2倍。
 
 #org @DESC_IMPROVISE
-以五项能力中最高的一项计算伤害。
+使出攻击招式时，以攻击、防御、特攻、\n特防、速度中最高的一项计算伤害。
 
 #org @DESC_WAVEFIST
-格斗属性招式对火和地面属性\n的属性相性改为效果绝佳。
+格斗属性招式对火和地面属性宝可梦\n的伤害改为效果绝佳。
 
 #org @DESC_DESPERATESTRIKE
-禁用变化招式。低威力先制+1，\n中威力易要害，高威力必中。
+无法使用变化招式。低威力招式先制+1，\n中威力招式易要害，高威力招式必中。
 
 #org @DESC_PSYGRAVITY
 出场时，让对手3回合内\n进入意念移物状态。
 
 #org @DESC_VOLATILEEXPLOSION
-会炸伤首次接触到自己的对手，\n然后布下电气场地。
+首次受到接触类招式攻击时，使攻击者\n损失最大HP的1/4，随后布下电气场地。
 
 #org @DESC_PHOENIXGUARD
 我方使出与自身属性相同的招式时，\n威力会变为1.5倍。
