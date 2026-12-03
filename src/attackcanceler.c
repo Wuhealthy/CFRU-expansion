@@ -1037,12 +1037,6 @@ static u8 AtkCanceller_UnableToUseMove(void)
 				{
 					gMultiHitCounter = 5;
 				}
-				else if (ability == ABILITY_BATTLEBOND
-				&& gCurrentMove == MOVE_WATERSHURIKEN
-				&& SPECIES(gBankAttacker) == SPECIES_ASHGRENINJA)
-				{
-					gMultiHitCounter = 3;
-				}
 				else if (gCurrentMove == MOVE_POPULATIONBOMB)
 				{
 					if (ability == ABILITY_SKILLLINK)

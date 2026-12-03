@@ -465,8 +465,6 @@ static u8 GetNumHitsBasedOnMove(struct DamageCalc* damageData)
 	}
 	else if (move == MOVE_POPULATIONBOMB)
 		numHits = 10;
-	else if (move == MOVE_WATERSHURIKEN && damageData->atkSpecies == SPECIES_ASHGRENINJA)
-		numHits = 3;
 	else if (gSpecialMoveFlags[move].gTwoToFiveStrikesMoves)
 	{
 		if (damageData->atkAbility == ABILITY_SKILLLINK)
@@ -4406,13 +4404,6 @@ static u16 GetBasePower(struct DamageCalc* data)
 			else
 				power = 20;
 			break;
-
-		#ifdef SPECIES_ASHGRENINJA
-		case MOVE_WATERSHURIKEN:
-			if (data->atkSpecies == SPECIES_ASHGRENINJA && data->atkAbility == ABILITY_BATTLEBOND)
-				power = 20;
-			break;
-		#endif
 
 		case MOVE_CRUSHGRIP:
 		case MOVE_WRINGOUT:

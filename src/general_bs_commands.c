@@ -3046,16 +3046,7 @@ void atk8D_setmultihitcounter(void) {
 
 	if (ABILITY(gBankAttacker) == ABILITY_SKILLLINK)
 		gMultiHitCounter = 5;
-
-	#ifdef SPECIES_ASHGRENINJA
-	else if (ABILITY(gBankAttacker) == ABILITY_BATTLEBOND
-	&& gCurrentMove == MOVE_WATERSHURIKEN
-	&& gBattleMons[gBankAttacker].species == SPECIES_ASHGRENINJA)
-	{
-		gMultiHitCounter = 3;
-	}
 	else
-	#endif
 	{
 		gMultiHitCounter = Random() & 3;
 		if (gMultiHitCounter > 1)

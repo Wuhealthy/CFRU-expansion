@@ -1073,7 +1073,9 @@ void atk49_moveend(void) //All the effects that happen after a move is used
 					break;
 
 			case ABILITY_VALIANT:
-				//勇猛：首次击败对手时，攻击、特攻和速度提升1级
+			case ABILITY_BATTLEBOND:
+				//勇猛/羁绊变身：击败一只宝可梦后，攻击、特攻、速度上升1级；
+				//一场战斗只能发动一次；三项均已达最大等级时不发动
 				if ((arg1 != ARG_IN_FUTURE_ATTACK || gWishFutureKnock.futureSightPartyIndex[bankDef] == gBattlerPartyIndexes[gBankAttacker])
 				&& gBattleMons[bankDef].hp == 0
 				&& BATTLER_ALIVE(gBankAttacker)
@@ -1176,24 +1178,6 @@ void atk49_moveend(void) //All the effects that happen after a move is used
 					}
 					break;
 
-				#if (defined SPECIES_GRENINJA && defined SPECIES_ASHGRENINJA)
-				case ABILITY_BATTLEBOND:
-					if ((arg1 != ARG_IN_FUTURE_ATTACK || gWishFutureKnock.futureSightPartyIndex[bankDef] == gBattlerPartyIndexes[gBankAttacker])
-					&& SPECIES(gBankAttacker) == SPECIES_GRENINJA
-					&& gBattleMons[bankDef].hp == 0
-					&& BATTLER_ALIVE(gBankAttacker)
-					&& TOOK_DAMAGE(bankDef)
-					&& MOVE_HAD_EFFECT
-					&& ViableMonCountFromBank(FOE(gBankAttacker)) > 0 //Use FOE so as to not get boost when KOing partner last after enemy has no mons left
-					&& !IS_TRANSFORMED(gBankAttacker))
-					{
-						DoFormChange(gBankAttacker, SPECIES_ASHGRENINJA, TRUE, TRUE, FALSE);
-
-						BattleScriptPushCursor();
-						gBattlescriptCurrInstr = BattleScript_AbilityTransformed;
-						effect = 1;
-					}
-				#endif
 			}
 			*gSeedHelper = 0; //For Soul-Heart Loop
 			gBattleScripting.atk49_state++;
