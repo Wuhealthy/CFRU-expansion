@@ -13,6 +13,7 @@
 回合结束时，速度会提高1阶。\n在替换出场的回合，速度不会提高。
 
 #org @DESC_BATTLEARMOR
+#org @DESC_SHELLARMOR
 不会被对手的攻击击中要害。
 
 #org @DESC_STURDY
@@ -40,12 +41,14 @@ HP全满时，不会被一击打倒。\n一击必杀的招式也将无效。
 不会陷入着迷、挑衅状态。\n威吓也将无效。
 
 #org @DESC_CLOUDNINE
+#org @DESC_AIRLOCK
 任何天气的影响都会消失。
 
 #org @DESC_COMPOUNDEYES
 招式的命中率会变为1.3倍。
 
 #org @DESC_INSOMNIA
+#org @DESC_VITALSPIRIT
 不会陷入睡眠、瞌睡状态。
 
 #org @DESC_COLORCHANGE
@@ -70,6 +73,7 @@ HP全满时，不会被一击打倒。\n一击必杀的招式也将无效。
 出场时，会让对手的攻击降低1阶。
 
 #org @DESC_SHADOWTAG
+#org @DESC_ARENATRAP
 对手无法进行替换。
 
 #org @DESC_ROUGHSKIN
@@ -106,12 +110,14 @@ HP全满时，不会被一击打倒。\n一击必杀的招式也将无效。
 大晴天状态时，速度会变为2倍。
 
 #org @DESC_ILLUMINATE
+#org @DESC_KEENEYE
 会无视对手的闪避率变化，\n且命中率也不会被降低。
 
 #org @DESC_TRACE
 出场时，会变为和对手相同的特性。
 
 #org @DESC_HUGEPOWER
+#org @DESC_PUREPOWER
 物理招式的威力会变为2倍。
 
 #org @DESC_POISONPOINT
@@ -157,9 +163,6 @@ HP全满时，不会被一击打倒。\n一击必杀的招式也将无效。
 #org @DESC_RUNAWAY
 能无视妨碍替换的效果，\n和同行队伍中的其他宝可梦进行替换。
 
-#org @DESC_KEENEYE
-会无视对手的闪避率变化，\n且命中率也不会被降低。
-
 #org @DESC_HYPERCUTTER
 不会被对手的招式或特性降低攻击。
 
@@ -176,8 +179,6 @@ HP全满时，不会被一击打倒。\n一击必杀的招式也将无效。
 受到异性的接触类招式影响时，\n有30%的机率会让对手陷入着迷状态。
 
 #org @DESC_PLUS
-拥有正电或负电特性的同伴在场上时，\n自己的特攻会变为1.5倍。
-
 #org @DESC_MINUS
 拥有正电或负电特性的同伴在场上时，\n自己的特攻会变为1.5倍。
 
@@ -216,21 +217,6 @@ HP变为最大HP的1/3以下时，\n虫属性招式的威力会变为1.5倍。
 
 #org @DESC_DROUGHT
 自出场时起，\n在5回合内会变为大晴天状态。
-
-#org @DESC_ARENATRAP
-对手无法进行替换。
-
-#org @DESC_VITALSPIRIT
-不会陷入睡眠、瞌睡状态。
-
-#org @DESC_PUREPOWER
-物理招式的威力会变为2倍。
-
-#org @DESC_SHELLARMOR
-不会被对手的攻击击中要害。
-
-#org @DESC_AIRLOCK
-所有天气的影响都会消失。
 
 #org @DESC_TANGLEDFEET
 混乱状态时，闪避率会变为2倍。
@@ -362,7 +348,7 @@ HP变为最大HP的1/3以下时，\n虫属性招式的威力会变为1.5倍。
 自己的属性会根据持有的石板而改变。
 
 #org @DESC_FLOWERGIFT
-晴朗天气时，己方所有宝可梦\n攻击与特防提升50%。
+大晴天时，己方所有宝可梦\n攻击与特防提升50%。
 
 #org @DESC_BADDREAMS
 每个回合结束时，所有处于睡眠状态的\n对手宝可梦损失最大HP的1/8。
@@ -452,6 +438,7 @@ HP减半时，攻击和特攻会减半。
 受到接触类招式影响时，\n会让对手的特性变为木乃伊。
 
 #org @DESC_MOXIE
+#org @DESC_CHILLINGNEIGH
 用攻击打倒对手时，攻击会提高1阶。
 
 #org @DESC_JUSTIFIED
@@ -669,9 +656,11 @@ HP全满时，受到的伤害会减半。
 使用的效果绝佳招式的威力提升25%。
 
 #org @DESC_INTREPIDSWORD
+#org @DESC_EMBODY_ASPECT_HEARTHFLAME
 出场时，攻击会提高1阶。
 
 #org @DESC_DAUNTLESSSHIELD
+#org @DESC_EMBODY_ASPECT_CORNERSTONE
 出场时，防御会提高1阶。
 
 #org @DESC_LIBERO
@@ -757,9 +746,6 @@ HP全满时，受到的伤害会减半。
 #org @DESC_DRAGONSMAW
 龙属性招式的威力会变为1.5倍。
 
-#org @DESC_CHILLINGNEIGH
-用攻击打倒对手时，攻击会提高1阶。
-
 #org @DESC_GRIMNEIGH
 用攻击打倒对手时，特攻会提高1阶。
 
@@ -809,7 +795,7 @@ HP全满时，受到的伤害会减半。
 受到招式的伤害时，\n会变为电属性威力提升状态。
 
 #org @DESC_PROTOSYNTHESIS
-携带着驱劲能量或天气为晴朗时，\n数值最高的能力会提高。
+携带着驱劲能量或天气为大晴天时，\n数值最高的能力会提高。
 
 #org @DESC_QUARKDRIVE
 携带着驱劲能量或在电气场地上时，\n数值最高的能力会提高。
@@ -868,14 +854,8 @@ HP全满时，受到的伤害会减半。
 #org @DESC_EMBODY_ASPECT_TEAL
 出场时，速度会提高1阶。
 
-#org @DESC_EMBODY_ASPECT_HEARTHFLAME
-出场时，攻击会提高1阶。
-
 #org @DESC_EMBODY_ASPECT_WELLSPRING
 出场时，特防会提高1阶。
-
-#org @DESC_EMBODY_ASPECT_CORNERSTONE
-出场时，防御会提高1阶。
 
 #org @DESC_TOXICCHAIN
 攻击命中目标时，有30%的概率\n会令目标陷入剧毒状态。
@@ -1022,7 +1002,7 @@ HP全满时，火属性招式的优先度\n会提高1阶。
 出场时，会布下持续5回合的戏法空间。
 
 #org @DESC_SUNNYDISPOSITION
-自受到招式的伤害时起，\n在5回合内会变为晴天状态。
+自受到招式的伤害时起，\n在5回合内会变为大晴天状态。
 
 #org @DESC_SELFMOTIVATION
 陷入异常状态时，\n攻击和防御会变为1.3倍。
@@ -1043,7 +1023,7 @@ HP全满时，火属性招式的优先度\n会提高1阶。
 出场时，同伴回复最大HP的1/4，\n并解除其异常状态。
 
 #org @DESC_BOUNTIFULFRUIT
-出场时，回复同伴最大HP的1/4。\n在晴天或青草场地下，回复量会变为1/3。
+出场时，回复同伴最大HP的1/4。\n在大晴天或青草场地下，回复量会变为1/3。
 
 #org @DESC_ICECRYSTALPURGE
 出场时，清除我方场上的撒菱、\n隐形岩、毒菱和黏黏网。
