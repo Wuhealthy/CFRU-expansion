@@ -1524,14 +1524,29 @@ body {
   #app { padding-bottom: 96px; }
   .back-to-top { bottom: 78px; }
 
-  /* 图鉴: 三列紧凑卡片 (编号 / 精灵图 / 名称 / 属性) */
-  .dex-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-  .mon-card { padding: 10px 4px 12px; border-radius: 12px; contain-intrinsic-size: 158px; }
-  .mon-card img, .mon-card canvas { width: 56px; height: 56px; }
-  .mon-card .no { font-size: 10.5px; }
-  .mon-card .nm { font-size: 13px; margin: 2px 0 5px; }
-  .mon-card .types { gap: 3px; }
-  .mon-card .types .pill { padding: 1px 6px; font-size: 10px; }
+  /* 顶部旧导航标签 (图鉴/招式/特性/道具) 手机端隐藏, 由底部导航承担 */
+  .nav { display: none; }
+
+  /* 图鉴: HOME 式单行列表 (精灵图 + 编号/名称/属性), 点击进详情页 */
+  .dex-grid { grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
+  .mon-card.drow {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 14px; text-align: left; border-radius: 14px;
+    contain-intrinsic-size: 84px;
+  }
+  .mon-card.drow:active { background: var(--nav-hover); }
+  .mon-card.drow img, .mon-card.drow canvas { width: 62px; height: 62px; flex: none; }
+  .mon-card.drow .drow-main { flex: 1; min-width: 0; }
+  .mon-card.drow .no {
+    display: inline-block; font-size: 11px; font-weight: 700; color: var(--muted);
+    background: var(--nav-hover); border-radius: 999px; padding: 1px 9px;
+  }
+  .mon-card.drow .nm { font-size: 16px; margin: 3px 0 5px; }
+  .mon-card.drow .types { justify-content: flex-start; gap: 4px; }
+  .mon-card.drow .types .pill { padding: 2px 8px; font-size: 11px; }
+  .mon-card.drow .fav-btn { top: 50%; transform: translateY(-50%); }
+  .mon-card.drow .stat-tag { margin-top: 2px; font-size: 12px; }
+  .mon-card.drow .form-badge { margin: 4px 0 0; }
 
   /* 招式 / 特性: 单行列表, 点击行进入独立详情页 */
   .mrow-list { overflow: hidden; }

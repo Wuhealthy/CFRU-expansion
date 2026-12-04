@@ -959,11 +959,27 @@ function maybeShowDailyPopup() {
 /* ---------------- 首页 ---------------- */
 function monCard(s, statKey) {
   const bestR = gachaBestRarity(s.id);
+  const fav = `<button type="button" class="fav-btn${favs.has(s.id) ? " on" : ""}" data-fav="${s.id}" title="收藏" onclick="event.stopPropagation();toggleFavUI(${s.id})"></button>`;
+  const nmCls = bestR === "EX" ? " nm-diamond" : bestR === "UR" ? " nm-rainbow" : "";
+  if (isMobile()) {
+    return `<div class="mon-card drow${bestR ? " mon-card-" + bestR : ""}" onclick="location.hash='#/p/${s.id}'">
+      ${fav}
+      ${spriteCanvas("front", s.id, "mon-spr", null, true)}
+      <div class="drow-main">
+        <div class="no">${fmtDex(s.dex)}</div>
+        <div class="nm${nmCls}">${esc(speciesName(s))}</div>
+        <div class="types">${typePills(s.types, true)}</div>
+        ${statKey ? `<div class="stat-tag">${STAT_ZH[statKey]} <b>${s.stats[statKey]}</b></div>` : ""}
+        ${s.formLabel ? `<div class="form-badge">${esc(s.formLabel)}</div>` : ""}
+      </div>
+      <span class="mrow-arrow">›</span>
+    </div>`;
+  }
   return `<div class="mon-card${bestR ? " mon-card-" + bestR : ""}" onclick="location.hash='#/p/${s.id}'">
-    <button type="button" class="fav-btn${favs.has(s.id) ? " on" : ""}" data-fav="${s.id}" title="收藏" onclick="event.stopPropagation();toggleFavUI(${s.id})"></button>
+    ${fav}
     ${spriteCanvas("front", s.id, "mon-spr", null, true)}
     <div class="no">${fmtDex(s.dex)}</div>
-    <div class="nm${bestR === "EX" ? " nm-diamond" : bestR === "UR" ? " nm-rainbow" : ""}">${esc(speciesName(s))}</div>
+    <div class="nm${nmCls}">${esc(speciesName(s))}</div>
     <div class="types">${typePills(s.types, true)}</div>
     ${statKey ? `<div class="stat-tag">${STAT_ZH[statKey]} <b>${s.stats[statKey]}</b></div>` : ""}
     ${s.formLabel ? `<div class="form-badge">${esc(s.formLabel)}</div>` : ""}
