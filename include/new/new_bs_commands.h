@@ -170,6 +170,7 @@ enum Counters
 	Counters_AuroraVeil, 		//16
 	Counters_TarShot,			//17
 	Counters_SyrupBomb,			//18
+	Counters_Dynamo,			//19
 };
 
 //atkFF37_jumpifhalftohp BANK FAIL_ADDRESS

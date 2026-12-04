@@ -854,12 +854,16 @@ u8 AIScript_Positives(const u8 bankAtk, const u8 bankDef, const u16 originalMove
 
 		case EFFECT_REFLECT:
 		case EFFECT_LIGHT_SCREEN:
-			if (move == MOVE_DYNAMOBARRIER
-			&& ((gSideStatuses[bankAtk] & (SIDE_STATUS_REFLECT | SIDE_STATUS_LIGHTSCREEN))
-			|| gNewBS->AuroraVeilTimers[SIDE(bankAtk)]))
+			if (move == MOVE_DYNAMOBARRIER)
 			{
-				INCREASE_STATUS_VIABILITY(2); //动力屏障：已有墙/极光幕时只提升速度,按普通强化评估
-				break;
+				if (gNewBS->dynamoTimers[bankAtk])
+					break; //动力屏障：已有动力状态时招式会失败,不再加成
+				if ((gSideStatuses[bankAtk] & (SIDE_STATUS_REFLECT | SIDE_STATUS_LIGHTSCREEN))
+				|| gNewBS->AuroraVeilTimers[SIDE(bankAtk)])
+				{
+					INCREASE_STATUS_VIABILITY(2); //已有墙/极光幕时只获得动力,按普通强化评估
+					break;
+				}
 			}
 
 			switch (move) {

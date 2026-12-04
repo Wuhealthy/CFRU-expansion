@@ -836,6 +836,7 @@ struct NewBattleStruct
 	u8 CudChewCounter[MAX_BATTLERS_COUNT];
 	u8 syrupBombTimers[MAX_BATTLERS_COUNT]; //Turns of Syrupy status remaining (speed dropped at each end of turn)
 	u8 syrupBombAttackers[MAX_BATTLERS_COUNT]; //Who applied Syrupy, for Mirror Armor
+	u8 dynamoTimers[MAX_BATTLERS_COUNT]; //动力屏障：剩余回合数（每回合结束速度+1，离场消失）
 	u8 teatimeBank;
 	bool8 ElectroCounter[MAX_BATTLERS_COUNT];
 	bool8 ignoreDefenderItems; //花刃：本次出招为草属性攻击时，出招窗口内无视目标道具

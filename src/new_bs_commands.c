@@ -476,6 +476,9 @@ void atkFF09_jumpifcounter(void)
 		case Counters_SyrupBomb:
 			counter = gNewBS->syrupBombTimers[bank];
 			break;
+		case Counters_Dynamo:
+			counter = gNewBS->dynamoTimers[bank];
+			break;
 		default:
 			counter = 0; //Shouldn't happen...
 	}
@@ -596,6 +599,9 @@ void atkFF0E_setcounter(void)
 			break;
 		case Counters_SyrupBomb:
 			gNewBS->syrupBombTimers[bank] = amount;
+			break;
+		case Counters_Dynamo:
+			gNewBS->dynamoTimers[bank] = amount;
 			break;
 	}
 

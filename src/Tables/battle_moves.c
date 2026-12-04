@@ -17144,7 +17144,7 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//动力屏障：Mega拉帝亚斯专属（祈愿使用时即为此招式）。先提升自身速度1级，再展开反射壁和光墙（各5回合，光泥8回合）；任一屏障或极光幕已存在时只提升速度后正常结束（BS_065_Reflect 的 DynamoBarrierBS 分支处理）
+	//动力屏障：Mega拉帝亚斯专属（祈愿使用时即为此招式）。先获得动力状态（3回合内每回合结束速度+1，end_turn.c 的 ET_DynamoBoost 处理），再展开反射壁和光墙（各5回合，光泥8回合）；已有墙或极光幕时只获得动力后正常结束（BS_065_Reflect 的 DynamoBarrierBS 分支处理）
 	[MOVE_DYNAMOBARRIER] =
 	{
 		.effect = EFFECT_REFLECT,

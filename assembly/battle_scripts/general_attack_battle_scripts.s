@@ -1094,6 +1094,21 @@ BattleScript_SyrupBombSpeedDrop:
 SyrupBombDropEnd:
 	end2
 
+@;动力状态: the user's Speed rises one stage at the end of each turn (DynamoBarrier).
+@;gBankTarget is the dynamo mon, set by ET_DynamoBoost in end_turn.c.
+.global BattleScript_DynamoSpeedUp
+BattleScript_DynamoSpeedUp:
+	setbyte STAT_ANIM_PLAYED 0x0
+	setstatchanger STAT_SPD | INCREASE_1
+	statbuffchange STAT_TARGET | STAT_NOT_PROTECT_AFFECTED | STAT_BS_PTR DynamoSpeedUpEnd
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 DynamoSpeedUpEnd @;Speed already at maximum
+	setgraphicalstatchangevalues
+	playanimation BANK_TARGET ANIM_STAT_BUFF ANIM_ARG_1
+	printfromtable gStatUpStringIds
+	waitmessage DELAY_1SECOND
+DynamoSpeedUpEnd:
+	end2
+
 BattleScript_HurtTarget_NoString:
 	orword gHitMarker, HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG
 	healthbarupdate BANK_TARGET
@@ -1458,26 +1473,25 @@ AuroraVeilBS:
 	callasm SetAuroraVeil
 	goto ReflectBS
 
-@;动力屏障：Mega拉帝亚斯专属。先提升自身速度+1级，再展开反射壁+光墙（SetDynamoBarrier 处理开墙判定）；已有墙/极光幕时只提升速度后正常结束
+@;动力屏障：Mega拉帝亚斯专属。先获得动力状态（3回合内每回合结束速度+1，糖浆炸弹同款计时器），再展开反射壁+光墙（SetDynamoBarrier 处理开墙判定）；已有墙/极光幕时只获得动力后正常结束；已有动力时招式失败
 DynamoBarrierBS:
 	attackstring
 	ppreduce
+	jumpifcounter BANK_ATTACKER DYNAMO_TIMERS NOTEQUALS 0 DynamoBarrierFailed @;已有动力→动画前直接失败
 	attackanimation
 	waitanimation
-	setstatchanger STAT_SPEED | INCREASE_1
-	statbuffchange STAT_ATTACKER | STAT_BS_PTR | STAT_CERTAIN DynamoBarrierNoSpeedUp
-	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 DynamoBarrierNoSpeedUp
-	setgraphicalstatchangevalues
-	playanimation BANK_ATTACKER ANIM_STAT_BUFF ANIM_ARG_1
-	printfromtable gStatUpStringIds
+	setcounter BANK_ATTACKER DYNAMO_TIMERS 3
+	setword BATTLE_STRING_LOADER gText_DynamoBoost
+	printstring 0x184
 	waitmessage DELAY_1SECOND
-DynamoBarrierNoSpeedUp:
 	callasm SetDynamoBarrier @;chooser=1开墙播报,chooser=0已有墙不开
 	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x0 DynamoBarrierDone
 	printfromtable gReflectLightScreenStringIds
 	waitmessage DELAY_1SECOND
 DynamoBarrierDone:
 	goto BS_MOVE_END
+DynamoBarrierFailed:
+	goto FAILED @;FAILED=显示"但是失败了"+moveend(attackstring/ppreduce已在前面做过)
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

@@ -107,6 +107,7 @@ enum EndTurnEffects
 	ET_SOS,
 	ET_Saltcure,
 	ET_SyrupBomb,
+	ET_DynamoBoost,
 	ET_Opportunist,
 	ET_MagQuake,
 	ET_Restore_TypeVanished,
@@ -1810,6 +1811,19 @@ u8 TurnBasedEffects(u16 move, u8 bank, struct Pokemon* monAtk)
 					gBattleScripting.statChanger = STAT_SPD | DECREASE_1;
 					BattleScriptExecute(BattleScript_SyrupBombSpeedDrop);
 					--gNewBS->syrupBombTimers[gActiveBattler];
+					effect++;
+				}
+				break;
+
+			case ET_DynamoBoost: //动力状态(DynamoBarrier) - Speed rises one stage at the end of each turn
+				if (gNewBS->dynamoTimers[gActiveBattler] > 0
+				&&  BATTLER_ALIVE(gActiveBattler))
+				{
+					gBankTarget = gActiveBattler; //statbuffchange acts on gBankTarget
+					gBattleScripting.bank = gActiveBattler;
+					gBattleScripting.statChanger = STAT_SPD | INCREASE_1;
+					BattleScriptExecute(BattleScript_DynamoSpeedUp);
+					--gNewBS->dynamoTimers[gActiveBattler];
 					effect++;
 				}
 				break;
