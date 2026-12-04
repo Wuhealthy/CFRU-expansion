@@ -317,11 +317,7 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_FLY] =
 	{
 		.effect = EFFECT_SEMI_INVULNERABLE,
-		#ifdef UNBOUND
-		.power = 100,
-		#else
 		.power = 90,
-		#endif
 		.type = TYPE_FLYING,
 		.accuracy = 95,
 		.pp = 15,
@@ -2015,11 +2011,7 @@ const struct BattleMove gBattleMoves[] =
 		.effect = EFFECT_POISON_HIT,
 		.power = 30,
 		.type = TYPE_POISON,
-		#ifdef UNBOUND
-		.accuracy = 100,
-		#else
 		.accuracy = 70,
-		#endif
 		.pp = 20,
 		.secondaryEffectChance = 40,
 		.target = MOVE_TARGET_SELECTED,
@@ -2833,11 +2825,7 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_SNORE] =
 	{
 		.effect = EFFECT_SNORE,
-		#ifdef UNBOUND
-		.power = 80,
-		#else
 		.power = 50,
-		#endif
 		.type = TYPE_NORMAL,
 		.accuracy = 100,
 		.pp = 15,
@@ -4057,11 +4045,7 @@ const struct BattleMove gBattleMoves[] =
 		.type = TYPE_FIGHTING,
 		.accuracy = 100,
 		.pp = 15,
-		#ifdef UNBOUND
-		.secondaryEffectChance = 100,
-		#else
 		.secondaryEffectChance = 50,
-		#endif
 		.target = MOVE_TARGET_SELECTED,
 		.priority = 0,
 		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
@@ -4797,7 +4781,7 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_LUSTERPURGE] =
 	{
 		.effect = EFFECT_SPECIAL_DEFENSE_DOWN_HIT,
-		.power = 70,
+		.power = 95,
 		.type = TYPE_PSYCHIC,
 		.accuracy = 100,
 		.pp = 5,
@@ -4813,7 +4797,7 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_MISTBALL] =
 	{
 		.effect = EFFECT_SPECIAL_ATTACK_DOWN_HIT,
-		.power = 70,
+		.power = 95,
 		.type = TYPE_PSYCHIC,
 		.accuracy = 100,
 		.pp = 5,
@@ -7925,11 +7909,7 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_FEINT] =
 	{
 		.effect = EFFECT_FEINT,
-		#ifndef UNBOUND
 		.power = 30,
-		#else //For Pokemon Unbound
-		.power = 50,
-		#endif
 		.type = TYPE_NORMAL,
 		.accuracy = 100,
 		.pp = 10,
@@ -8917,17 +8897,9 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_GLACIATE] =
 	{
 		.effect = EFFECT_SPEED_DOWN_HIT,
-		#ifdef UNBOUND
-		.power = 75,
-		#else
 		.power = 65,
-		#endif
 		.type = TYPE_ICE,
-		#ifdef UNBOUND
-		.accuracy = 100,
-		#else
 		.accuracy = 95,
-		#endif
 		.pp = 10,
 		.secondaryEffectChance = 100,
 		.target = MOVE_TARGET_BOTH,
