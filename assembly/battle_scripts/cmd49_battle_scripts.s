@@ -33,6 +33,7 @@ cmd49_battle_scripts.s
 .global BattleScript_LifeOrbDamage
 .global BattleScript_Pickpocket
 .global BattleScript_DancerActivated
+.global BattleScript_ConcordWaveFollowUp
 .global BattleScript_MultiHitPrintStrings
 .global BattleScript_MultiHitWaitAttackerSubstitute
 .global BattleScript_ScaleShotBuff
@@ -472,6 +473,13 @@ BattleScript_DancerActivated:
 	call BattleScript_AbilityPopUpRevert
 	jumptoattack 0xFF
 
+@;同心龙波同伴追击：播报后以同伴身份重入招式流程（无特性弹窗）
+BattleScript_ConcordWaveFollowUp:
+	setword BATTLE_STRING_LOADER gText_ConcordFollowUp
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	jumptoattack 0xFF
+	
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_MultiHitPrintStrings:

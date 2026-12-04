@@ -31,6 +31,7 @@ extern const u8 BattleScript_Moxie[];
 extern const u8 BattleScript_MindBlownDamage[];
 extern const u8 BattleScript_Pickpocket[];
 extern const u8 BattleScript_DancerActivated[];
+extern const u8 BattleScript_ConcordWaveFollowUp[];
 extern const u8 BattleScript_MultiHitPrintStrings[];
 extern const u8 BattleScript_MultiHitWaitAttackerSubstitute[];
 extern const u8 BattleScript_ScaleShotBuff[];

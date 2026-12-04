@@ -1180,7 +1180,6 @@ void atk49_moveend(void) //All the effects that happen after a move is used
 
 			}
 			*gSeedHelper = 0; //For Soul-Heart Loop
-			RestoreConcordWaveAttacker(); //同心龙波追击:击倒特性已按同伴结算完毕,恢复攻击方为本尊(后续Life Orb/锁招记录等按本尊)
 			gBattleScripting.atk49_state++;
 			break;
 
@@ -1793,10 +1792,12 @@ void atk49_moveend(void) //All the effects that happen after a move is used
 
 			if (!gNewBS->DancerInProgress
 			&& arg1 != ARG_IN_PURSUIT
-			&& ABILITY_ON_FIELD(ABILITY_DANCER)
 			&& gNewBS->attackAnimationPlayed
 			&& !gNewBS->moveWasBouncedThisTurn
-			&& gSpecialMoveFlags[gCurrentMove].gDanceMoves)
+			&& ((gSpecialMoveFlags[gCurrentMove].gDanceMoves && ABILITY_ON_FIELD(ABILITY_DANCER))
+			   || (gCurrentMove == MOVE_SYNCROWAVE //同心龙波：双打中同伴以舞者机制追击一次（威力减半）
+			      && gBattleTypeFlags & BATTLE_TYPE_DOUBLE
+			      && IsBattlerAlive(PARTNER(gBankAttacker)))))
 			{
 				gNewBS->DancerInProgress = TRUE;
 				gNewBS->CurrentTurnAttacker = gBankAttacker;
@@ -1817,7 +1818,9 @@ void atk49_moveend(void) //All the effects that happen after a move is used
 				break;
 			}
 
-			if (ABILITY(bank) == ABILITY_DANCER
+			if (((ABILITY(bank) == ABILITY_DANCER && gSpecialMoveFlags[gCurrentMove].gDanceMoves)
+			|| (gCurrentMove == MOVE_SYNCROWAVE //同心龙波：仅原使用者的同伴追击
+			   && bank == PARTNER(gNewBS->CurrentTurnAttacker)))
 			&& BATTLER_ALIVE(bank)
 			&& !(gAbsentBattlerFlags & gBitTable[bank])
 			&& bank != gNewBS->CurrentTurnAttacker)
@@ -1838,7 +1841,9 @@ void atk49_moveend(void) //All the effects that happen after a move is used
 				gNewBS->AttackerDidDamageAtLeastOnce = FALSE;
 				gCalledMove = gCurrentMove;
 				gBattleScripting.bank = gBankAttacker;
-				gBattlescriptCurrInstr = BattleScript_DancerActivated;
+				gBattlescriptCurrInstr = (gCurrentMove == MOVE_SYNCROWAVE)
+					? BattleScript_ConcordWaveFollowUp
+					: BattleScript_DancerActivated;
 				gHitMarker &= ~(HITMARKER_NO_ATTACKSTRING | HITMARKER_ATTACKSTRING_PRINTED);
 				++gNewBS->DancerBankCount;
 				return;

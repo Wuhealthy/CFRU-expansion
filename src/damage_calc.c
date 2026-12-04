@@ -443,59 +443,6 @@ u32 SplintersDamageCalc(u8 bankAtk, u8 bankDef, u16 move)
 	return gBattleMoveDamage;
 }
 
-static u8 sConcordWaveOriginalAttacker;
-bool8 gConcordWaveAttackerSwapped = FALSE; //追击期间结算主体已切换为同伴(由cmd49击倒特性结算后的钩子恢复)
-
-//同心龙波(MOVE_SYNCROWAVE)：双打中己方场上同伴以自身特攻、一半威力立即追击一次（BS_249_HitCustom 的 DoConcordWave 内 callasm）
-//chooser=1 追击（gBattleMoveDamage 已算好，且结算主体已切换为同伴），chooser=0 不追击（单打/同伴不存在/目标倒下/主攻击无效）
-void ConcordWaveFollowUp(void)
-{
-	u8 bankDef = gBankTarget;
-	u8 partner = PARTNER(gBankAttacker);
-
-	gBattleCommunication[MULTISTRING_CHOOSER] = 0;
-
-	if (gBattleTypeFlags & BATTLE_TYPE_DOUBLE
-	&& bankDef < gBattlersCount
-	&& partner < gBattlersCount
-	&& IsBattlerAlive(partner)
-	&& BATTLER_ALIVE(bankDef)
-	&& !(gMoveResultFlags & MOVE_RESULT_NO_EFFECT)
-	&& !(gMoveResultFlags & MOVE_RESULT_MISSED)
-	&& !(gMoveResultFlags & MOVE_RESULT_FAILED))
-	{
-		struct DamageCalc data = {0};
-
-		//切换结算主体到同伴：追击期间的特性反馈/受击统计/BS_MOVE_END的cmd49击倒特性全部按同伴归属
-		sConcordWaveOriginalAttacker = gBankAttacker;
-		gBankAttacker = partner;
-		gConcordWaveAttackerSwapped = TRUE;
-
-		data.bankAtk = partner; //用同伴自己的特攻结算
-		data.bankDef = bankDef;
-		data.move = MOVE_SYNCROWAVE;
-		data.specialFlags |= FLAG_FUTURE_SIGHT_DAMAGE | FLAG_SPLINTER_DAMAGE; //无动画直接结算,不触发接触/追加效果类修正
-
-		gBattleMoveDamage = CalculateBaseDamage(&data);
-		TypeCalc(MOVE_SYNCROWAVE, partner, bankDef, data.monAtk);
-		gBattleMoveDamage /= 2; //一半威力
-		if (gBattleMoveDamage <= 0)
-			gBattleMoveDamage = 1; //仅截断到0时保底1,无效果已被 NO_EFFECT 拦截
-		gBattleCommunication[MULTISTRING_CHOOSER] = 1;
-	}
-}
-
-//同心龙波：追击扣血后直接进入BS_MOVE_END，gBankAttacker保持为同伴——cmd49击倒阶段(Moxie/勇猛/蛮荒凌驾/灵魂之心等)
-//与金属爆炸等受击统计全部按同伴归属(受击统计以最后的攻击为准,由datahpupdate覆盖式记录)；随后由本函数恢复攻击方为本尊
-void RestoreConcordWaveAttacker(void)
-{
-	if (gConcordWaveAttackerSwapped)
-	{
-		gBankAttacker = sConcordWaveOriginalAttacker;
-		gConcordWaveAttackerSwapped = FALSE;
-	}
-}
-
 static u8 GetNumHitsBasedOnMove(struct DamageCalc* damageData)
 {
 	u16 move = damageData->move;
@@ -3985,6 +3932,10 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 				damage /= 4;
 		#endif
 	}
+
+	//同心龙波：同伴追击（舞者机制重入）以一半威力结算
+	if (move == MOVE_SYNCROWAVE && gNewBS->DancerInProgress)
+		damage /= 2;
 
 	//Spread Move Cut
 	if (IS_DOUBLE_BATTLE)

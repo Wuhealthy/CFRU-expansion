@@ -6745,7 +6745,6 @@ BS_249_HitCustom:
 	jumpifmove MOVE_ULTIMATESWALLOW DoUltimateSwallow
 	jumpifmove MOVE_MAGNETICQUAKE DoMagneticQuake
 	jumpifmove MOVE_RESONANCEBLADE DoResonanceBlade
-	jumpifmove MOVE_SYNCROWAVE DoConcordWave
 	call STANDARD_DAMAGE @;精神压制（默认落点分支）
 	jumpifmovehadnoeffect PsychicSuppressionSkip
 	setspikes PsychicSuppressionSkip
@@ -6814,31 +6813,6 @@ DoResonanceBlade:
 	callasm SetSlicingBoostFunc+1
 	goto BS_MOVE_FAINT
 
-@;同心龙波：命中后双打中己方场上同伴以自身特攻、一半威力追击一次
-@;追击期间结算主体切换为同伴(ConcordWaveFollowUp)，扣血不置NON_ATTACK_DMG——受击统计(金属爆炸等)与BS_MOVE_END的cmd49击倒特性
-@;(自信过度/勇猛/蛮荒凌驾/灵魂之心等)全部按同伴归属；cmd49击倒阶段结算完毕后由钩子(RestoreConcordWaveAttacker)恢复为本尊
-DoConcordWave:
-	accuracycheck BS_MOVE_MISSED 0x0
-	call STANDARD_DAMAGE
-	jumpifmovehadnoeffect ConcordWave_Skip @;无效果→不追击
-	callasm ConcordWaveFollowUp @;chooser=1追击+切攻击者=同伴,chooser=0不追击
-	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x0 ConcordWave_RestoreSkip
-	printstring 0x184 @;播报"同伴心意相通追击"
-	waitmessage DELAY_1SECOND
-	orword gHitMarker, HITMARKER_IGNORE_SUBSTITUTE @;只无视替身,不置NON_ATTACK_DMG→受击统计/击倒特性按同伴归属
-	healthbarupdate BANK_TARGET
-	datahpupdate BANK_TARGET
-	faintpokemon BANK_TARGET FALSE NULL
-	prefaintmoveendeffects 0x0
-	faintpokemonaftermove
-	goto BS_MOVE_END @;保持gBankAttacker=同伴,击倒特性结算后由cmd49钩子恢复
-ConcordWave_RestoreSkip:
-	callasm RestoreConcordWaveAttacker @;未追击:恢复攻击方为本尊(未切换时无操作)
-ConcordWave_Skip:
-	prefaintmoveendeffects 0x0
-	faintpokemonaftermove
-	goto BS_MOVE_END
-	
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 .global BS_250_Blank
