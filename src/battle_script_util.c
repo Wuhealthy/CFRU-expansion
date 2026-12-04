@@ -342,6 +342,36 @@ void SetAuroraVeil(void)
 	}
 }
 
+//动力屏障：先由脚本提升速度，再展开反射壁+光墙（各5回合，光泥8回合）；任一屏障或极光幕已存在时只提升速度、不开墙（chooser=0，招式正常结束；DynamoBarrierBS 内 callasm）
+extern const u8 gText_DynamoBarrierSet[];
+void SetDynamoBarrier(void)
+{
+	u8 side = SIDE(gBankAttacker);
+
+	if (!(gSideStatuses[side] & (SIDE_STATUS_REFLECT | SIDE_STATUS_LIGHTSCREEN))
+	&& !gNewBS->AuroraVeilTimers[side])
+	{
+		if (ITEM_EFFECT(gBankAttacker) == ITEM_EFFECT_LIGHT_CLAY)
+		{
+			gSideTimers[side].reflectTimer = 8;
+			gSideTimers[side].lightscreenTimer = 8;
+		}
+		else
+		{
+			gSideTimers[side].reflectTimer = 5;
+			gSideTimers[side].lightscreenTimer = 5;
+		}
+
+		gSideStatuses[side] |= (SIDE_STATUS_REFLECT | SIDE_STATUS_LIGHTSCREEN);
+		gBattleStringLoader = gText_DynamoBarrierSet;
+		gBattleCommunication[MULTISTRING_CHOOSER] = 1;
+	}
+	else
+	{
+		gBattleCommunication[MULTISTRING_CHOOSER] = 0; //已有墙:不再展开新墙,速度已提升,招式正常结束
+	}
+}
+
 void MetalBurstDamageCalculator(void)
 {
 	if (GetBattlerTurnOrderNum(gBankTarget) > gCurrentTurnActionNumber)

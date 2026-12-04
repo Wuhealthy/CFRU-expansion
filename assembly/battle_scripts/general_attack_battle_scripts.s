@@ -1439,6 +1439,7 @@ BS_064_LowerTargetEvsn2:
 BS_065_Reflect:
 	attackcanceler
 	jumpifmove MOVE_AURORAVEIL AuroraVeilBS
+	jumpifmove MOVE_DYNAMOBARRIER DynamoBarrierBS
 	attackstring
 	ppreduce
 	setreflect
@@ -1456,6 +1457,27 @@ AuroraVeilBS:
 	ppreduce
 	callasm SetAuroraVeil
 	goto ReflectBS
+
+@;动力屏障：Mega拉帝亚斯专属。先提升自身速度+1级，再展开反射壁+光墙（SetDynamoBarrier 处理开墙判定）；已有墙/极光幕时只提升速度后正常结束
+DynamoBarrierBS:
+	attackstring
+	ppreduce
+	attackanimation
+	waitanimation
+	setstatchanger STAT_SPEED | INCREASE_1
+	statbuffchange STAT_ATTACKER | STAT_BS_PTR | STAT_CERTAIN DynamoBarrierNoSpeedUp
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 DynamoBarrierNoSpeedUp
+	setgraphicalstatchangevalues
+	playanimation BANK_ATTACKER ANIM_STAT_BUFF ANIM_ARG_1
+	printfromtable gStatUpStringIds
+	waitmessage DELAY_1SECOND
+DynamoBarrierNoSpeedUp:
+	callasm SetDynamoBarrier @;chooser=1开墙播报,chooser=0已有墙不开
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x0 DynamoBarrierDone
+	printfromtable gReflectLightScreenStringIds
+	waitmessage DELAY_1SECOND
+DynamoBarrierDone:
+	goto BS_MOVE_END
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

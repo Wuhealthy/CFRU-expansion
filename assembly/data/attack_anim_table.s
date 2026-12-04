@@ -1109,6 +1109,7 @@ gMoveAnimations:
 .word ANIM_DRAGONBREATH	@MOVE_DOUBLESOUNDWAVE @复用原版龙息(DRAGON_BREATH)动画
 .word ANIM_FLAREBLITZ	@MOVE_SOLARBLAZE @复用原版闪焰冲锋(FLARE_BLITZ)动画
 .word ANIM_GIGATONHAMMER	@MOVE_SYNCHROHAMMER @复用原版巨力锤(GIGATON_HAMMER)动画
+.word ANIM_DYNAMOBARRIER	@MOVE_DYNAMOBARRIER
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool
@@ -34115,6 +34116,30 @@ CS_BLADE_A: objtemplate ANIM_TAG_CUT ANIM_TAG_GOLD_STARS OAM_OFF_BLEND_32x32 0x8
 CS_BLADE_B: objtemplate ANIM_TAG_CUT ANIM_TAG_GOLD_STARS OAM_OFF_BLEND_32x32 0x83E3290 0x0 gDummySpriteAffineAnimTable 0x80A44E1
 CS_SLASH_L: objtemplate ANIM_TAG_CUT ANIM_TAG_GOLD_STARS OAM_NORMAL_32x32 0x83E3290 0x0 gSpriteAffineAnimTable_NightSlashLeft SpriteCB_HorizontalSlice
 CS_SLASH_R: objtemplate ANIM_TAG_CUT ANIM_TAG_GOLD_STARS OAM_NORMAL_32x32 0x83E3290 0x0 gSpriteAffineAnimTable_NightSlashRight SpriteCB_HorizontalSlice
+
+@;动力屏障: 超能力力场展开, 紫色能量环绕自身并双重扩散屏障圈(充电光束同款组件, 参数均已对齐)
+ANIM_DYNAMOBARRIER:
+	loadparticle ANIM_TAG_ELECTRIC_ORBS
+	loadparticle ANIM_TAG_ORBS
+	loadparticle ANIM_TAG_ELECTRICITY
+	loadparticle ANIM_TAG_IMPACT
+	loadparticle ANIM_TAG_CIRCLE_OF_LIGHT
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_ELECTRIC_ORBS 0x0 0xC 0xC 0x640B @;能量球染紫
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_ORBS 0x0 0xC 0xC 0x640B
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_ELECTRICITY 0x0 0xC 0xC 0x640B
+	playsound2 0xc2 SOUND_PAN_ATTACKER
+	launchtask AnimTask_ChargeBalls 0x2 0x4 bank_attacker 0x14 0x0 0x2 @;能量球环绕(充电光束/闪电暴冲同款)
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x0 0xF 0x640B @;自身染紫
+	waitanimation
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x10 0x0 0x7FFF @;染回
+	launchtemplate Template_GrowingShockWaveOrb 0x2 0x0 @;第一重屏障圈扩散(充电光束同款)
+	playsound2 0xCE SOUND_PAN_ATTACKER
+	waitanimation
+	pause 0xA
+	launchtemplate Template_GrowingShockWaveOrb 0x2 0x0 @;第二重屏障圈扩散
+	playsound2 0xCE SOUND_PAN_ATTACKER
+	waitanimation
+	endanimation
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool

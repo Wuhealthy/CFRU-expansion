@@ -17142,6 +17142,23 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_power = 200,
 		.split = SPLIT_PHYSICAL,
 		.z_move_effect = 0
+	},
+
+	//动力屏障：Mega拉帝亚斯专属（祈愿使用时即为此招式）。先提升自身速度1级，再展开反射壁和光墙（各5回合，光泥8回合）；任一屏障或极光幕已存在时只提升速度后正常结束（BS_065_Reflect 的 DynamoBarrierBS 分支处理）
+	[MOVE_DYNAMOBARRIER] =
+	{
+		.effect = EFFECT_REFLECT,
+		.power = 0,
+		.type = TYPE_PSYCHIC,
+		.accuracy = 0,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_USER,
+		.priority = 0,
+		.flags = FLAG_SNATCH_AFFECTED,
+		.z_move_power = 0,
+		.split = SPLIT_STATUS,
+		.z_move_effect = Z_EFFECT_SPD_UP_1
 	}
 };
 

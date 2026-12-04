@@ -278,6 +278,9 @@
 #org @gText_SetAuroraVeil
 极光幕保护了[FD][36]的队伍，\n受到物理和特殊招式的伤害减少！
 
+#org @gText_DynamoBarrierSet
+[FD][36]队伍被动力屏障保护，\n受到物理和特殊招式的伤害减少！
+
 #org @gText_ShroudedInMist
 [BUFFER][38]的队伍\n笼罩在白雾中！
 

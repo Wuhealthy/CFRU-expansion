@@ -29,6 +29,7 @@ void MoldBreakerRemoveAbilitiesOnForceSwitchIn(void);
 void MoldBreakerRestoreAbilitiesOnForceSwitchIn(void);
 void TrainerSlideOut(void);
 void SetAuroraVeil(void);
+void SetDynamoBarrier(void);
 void MetalBurstDamageCalculator(void);
 void TryActivatePartnerSapSipper(void);
 void RoundBSFunction(void);

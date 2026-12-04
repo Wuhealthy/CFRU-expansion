@@ -854,6 +854,14 @@ u8 AIScript_Positives(const u8 bankAtk, const u8 bankDef, const u16 originalMove
 
 		case EFFECT_REFLECT:
 		case EFFECT_LIGHT_SCREEN:
+			if (move == MOVE_DYNAMOBARRIER
+			&& ((gSideStatuses[bankAtk] & (SIDE_STATUS_REFLECT | SIDE_STATUS_LIGHTSCREEN))
+			|| gNewBS->AuroraVeilTimers[SIDE(bankAtk)]))
+			{
+				INCREASE_STATUS_VIABILITY(2); //动力屏障：已有墙/极光幕时只提升速度,按普通强化评估
+				break;
+			}
+
 			switch (move) {
 				case MOVE_AURORAVEIL:
 				case MOVE_G_MAX_RESONANCE_P:
