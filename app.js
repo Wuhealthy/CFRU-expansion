@@ -538,6 +538,9 @@ document.addEventListener("click", e => {
   if (e.target.closest("#topbar-extras, #menu-toggle")) return;
   $("#topbar-extras")?.classList.remove("open");
 });
+/* 手机端判定: 招式/特性列表改为 APP 式单行排版, 点行进独立详情页 (桌面端仍为弹窗) */
+const isMobile = () => window.matchMedia("(max-width: 600px)").matches;
+
 function showPopup(html) {
   popup.innerHTML = `<button class="close" onclick="hidePopup()">✕</button>` + html;
   mask.classList.remove("hidden");
@@ -548,6 +551,12 @@ window.hidePopup = hidePopup;
 function showMovePopup(mid) {
   const m = MOVE_BY_ID[mid];
   if (!m) return;
+  if (isMobile()) { location.hash = "#/move/" + mid; return; }  // 手机端: 点行进独立详情页
+  showPopup(moveDetailHTML(m));
+}
+window.showMovePopup = showMovePopup;
+
+function moveDetailHTML(m) {
   const t = TYPE_BY_ID[m.type] || { zh: "?", color: "#999" };
   // 招式性质: true 蓝色 / false 灰色 (与宝可梦百科一致); 远程/近身按是否接触判断
   const flagPairs = [
@@ -572,7 +581,7 @@ function showMovePopup(mid) {
     if (!baseSpecies) return "";
     return `<div class="mega-move-change"><b>${esc(speciesName(baseSpecies))}</b> 超级进化为 <b>${esc(speciesName(species))}</b> 时，携带的 <b>${esc(oldMove.zh)}</b> 会变为此招式。</div>`;
   }).filter(Boolean);
-  showPopup(`
+  return `
     <h2>${esc(m.zh)}</h2>
     <div class="mv-meta">${typePill(t)}${splitBadge(m.split)}
       <span class="pill small" style="background:#5a6b7d">威力 ${fmtPower(m.power)}</span>
@@ -588,26 +597,47 @@ function showMovePopup(mid) {
     <dl class="kv">
       ${m.target ? `<dt>目标</dt><dd>${esc(m.target)}</dd>` : ""}
     </dl>
-    ${megaChanges.length ? `<div class="mv-mega-changes"><div class="cats-title">超级进化招式变化</div>${megaChanges.join("")}</div>` : ""}`);
+    ${megaChanges.length ? `<div class="mv-mega-changes"><div class="cats-title">超级进化招式变化</div>${megaChanges.join("")}</div>` : ""}`;
 }
-window.showMovePopup = showMovePopup;
+
+/* 招式独立详情页 (手机端) */
+function renderMoveDetail(id) {
+  const m = MOVE_BY_ID[id];
+  if (!m) { location.replace("#/moves"); return; }
+  app.innerHTML = `<a class="back-link" href="#/moves">← 返回招式图鉴</a>
+    <div class="card sec">${moveDetailHTML(m)}</div>`;
+}
 
 function showAbilityPopup(aid) {
   const a = ABIL_BY_ID[aid];
   if (!a) return;
-  const users = (ABIL_USERS[aid] || []).map(id => SPECIES_BY_ID[id]);
-  showPopup(`
-    <h2>${esc(a.zh)}</h2>
-    <div class="mv-desc" style="margin-top:10px">${a.desc ? esc(a.desc) : "<i>暂无描述</i>"}</div>
-    <div class="ab-mons">${users.slice(0, 60).map(s => `
-      <div class="m" onclick="location.hash='#/p/${s.id}';hidePopup()">
-        ${spriteCanvas("front", s.id)}
-        <span class="nm">${esc(speciesName(s))}</span>
-      </div>`).join("")}
-    </div>`);
+  if (isMobile()) { location.hash = "#/ability/" + aid; return; }  // 手机端: 点行进独立详情页
+  showPopup(abilityDetailHTML(a));
   mountSprites(popup);
 }
 window.showAbilityPopup = showAbilityPopup;
+
+function abilityDetailHTML(a) {
+  const users = (ABIL_USERS[a.id] || []).map(id => SPECIES_BY_ID[id]);
+  return `
+    <h2>${esc(a.zh)}</h2>
+    <div class="mv-desc" style="margin-top:10px">${a.desc ? esc(a.desc) : "<i>暂无描述</i>"}</div>
+    <div class="ab-mons">${users.slice(0, 60).map(s => `
+      <div class="m" onclick="location.hash='#/p/${s.id}'">
+        ${spriteCanvas("front", s.id)}
+        <span class="nm">${esc(speciesName(s))}</span>
+      </div>`).join("")}
+    </div>`;
+}
+
+/* 特性独立详情页 (手机端) */
+function renderAbilityDetail(id) {
+  const a = ABIL_BY_ID[id];
+  if (!a) { location.replace("#/abilities"); return; }
+  app.innerHTML = `<a class="back-link" href="#/abilities">← 返回特性图鉴</a>
+    <div class="card sec">${abilityDetailHTML(a)}</div>`;
+  mountSprites(app);
+}
 
 /* ---------------- 特色页术语链接: 天气系统文本中的招式/特性名可点击开详情弹窗 ----------------
    名称来自 data.js 的简体数据 (繁体由 MutationObserver 在插入后统一转换, 匹配不受影响);
@@ -701,12 +731,21 @@ function route() {
   const h = location.hash || "#/";
   document.querySelectorAll(".nav a, .menu-nav a").forEach(a =>
     a.classList.toggle("active", a.getAttribute("href") === h || (a.getAttribute("data-nav") === "dex" && h.startsWith("#/p"))));
+  // 手机底部导航高亮 (详情页归属对应列表页)
+  const bnActive = h.startsWith("#/p/") || h === "#/" || h === "" ? "dex"
+    : h.startsWith("#/moves") || h.startsWith("#/move/") ? "moves"
+    : h.startsWith("#/abilities") || h.startsWith("#/ability/") ? "abilities"
+    : h.startsWith("#/items") ? "items" : null;
+  document.querySelectorAll(".bottom-nav a[data-bnav]").forEach(a =>
+    a.classList.toggle("active", a.dataset.bnav === bnActive));
   $("#topbar-extras")?.classList.remove("open");  // 移动端菜单: 路由跳转后自动收起
   hidePopup();
   const saved = SCROLL_BY_HASH[h];
   // 恢复必须 instant: 全局 scroll-behavior: smooth 在几万像素的页面上要滚 1~2 秒
   window.scrollTo({ top: saved == null ? 0 : saved, behavior: "instant" });
   if (h.startsWith("#/p/")) renderPokemon(+h.slice(4));
+  else if (h.startsWith("#/move/")) renderMoveDetail(+h.slice(7));
+  else if (h.startsWith("#/ability/")) renderAbilityDetail(+h.slice(10));
   else if (h.startsWith("#/moves")) renderMoves();
   else if (h.startsWith("#/abilities")) renderAbilities();
   else if (h.startsWith("#/items")) renderItems();
@@ -1573,7 +1612,18 @@ function renderMoveRows() {
   $("#mcnt").textContent = `${rows.length} 个招式`;
   const byGen = {};
   rows.forEach(m => (byGen[m.gen] = byGen[m.gen] || []).push(m));
-  const row = m => `<tr onclick="showMovePopup(${m.id})">
+  const mobile = isMobile();
+  const row = mobile
+    ? m => `<div class="mrow" onclick="showMovePopup(${m.id})">
+        <span class="mrow-no">#${m.no || ""}</span>
+        <div class="mrow-main">
+          <div class="mrow-name">${esc(m.zh)}</div>
+          <div class="mrow-sub">威力:${fmtPower(m.power)} 命中:${m.acc || "—"} PP:${m.pp} 优先:${m.priority > 0 ? "+" + m.priority : m.priority}</div>
+        </div>
+        <div class="mrow-badges">${typePill(TYPE_BY_ID[m.type] || { zh: "?", color: "#999" }, true)}${splitBadge(m.split)}</div>
+        <span class="mrow-arrow">›</span>
+      </div>`
+    : m => `<tr onclick="showMovePopup(${m.id})">
       <td class="mv-name">${esc(m.zh)}</td>
       <td>${typePill(TYPE_BY_ID[m.type] || { zh: "?", color: "#999" }, true)}</td>
       <td>${splitBadge(m.split)}</td>
@@ -1585,12 +1635,14 @@ function renderMoveRows() {
   $("#mgens").innerHTML = Object.keys(byGen).map(Number).sort((a, b) => a - b).map(g => `
     <section class="gen-sec" id="gen-${g}">
       <h3 class="gen-h">${GEN_NAMES[g] || "超级进化招式"}<span class="gen-cnt">${byGen[g].length} 个</span></h3>
-      <div class="card" style="overflow:auto">
+      ${mobile
+        ? `<div class="card mrow-list">${byGen[g].map(row).join("")}</div>`
+        : `<div class="card" style="overflow:auto">
         <table class="list-table">
           <thead><tr><th>招式</th><th>属性</th><th>分类</th><th>威力</th><th>命中</th><th>PP</th><th>优先度</th></tr></thead>
           <tbody>${byGen[g].map(row).join("")}</tbody>
         </table>
-      </div>
+      </div>`}
     </section>`).join("") || `<div style="text-align:center;color:var(--muted);padding:60px 0">没有找到符合条件的招式</div>`;
   // 目录: 筛选后没有招式的世代置灰
   tocMark(new Set(Object.keys(byGen).map(g => "gen-" + g)));
@@ -1625,19 +1677,32 @@ function renderAbilRows() {
   $("#acnt").textContent = `${list.length} 个特性`;
   const byGen = {};
   list.forEach(a => (byGen[a.gen] = byGen[a.gen] || []).push(a));
-  const row = a => `<tr onclick="showAbilityPopup(${a.id})">
+  const mobile = isMobile();
+  const row = mobile
+    ? a => `<div class="mrow" onclick="showAbilityPopup(${a.id})">
+        <span class="mrow-no">#${a.no || ""}</span>
+        <div class="mrow-main">
+          <div class="mrow-name">${esc(a.zh)}</div>
+          <div class="mrow-sub">${a.en && a.en !== "NONE" ? esc(a.en.toLowerCase()) : ""}</div>
+        </div>
+        <span class="mrow-badge">${GEN_NAMES[a.gen] || "原创"}</span>
+        <span class="mrow-arrow">›</span>
+      </div>`
+    : a => `<tr onclick="showAbilityPopup(${a.id})">
       <td class="mv-name">${esc(a.zh)}</td>
       <td style="color:var(--muted)">${esc(a.desc || "")}</td>
     </tr>`;
   $("#agens").innerHTML = Object.keys(byGen).map(Number).sort((a, b) => a - b).map(g => `
     <section class="gen-sec" id="agen-${g}">
       <h3 class="gen-h">${GEN_NAMES[g] || "原创特性"}引入<span class="gen-cnt">${byGen[g].length} 个</span></h3>
-      <div class="card" style="overflow:auto">
+      ${mobile
+        ? `<div class="card mrow-list">${byGen[g].map(row).join("")}</div>`
+        : `<div class="card" style="overflow:auto">
         <table class="list-table">
           <thead><tr><th style="width:170px">特性</th><th>效果</th></tr></thead>
           <tbody>${byGen[g].map(row).join("")}</tbody>
         </table>
-      </div>
+      </div>`}
     </section>`).join("") || `<div style="text-align:center;color:var(--muted);padding:60px 0">没有找到符合条件的特性</div>`;
   tocMark(new Set(Object.keys(byGen).map(g => "agen-" + g)));
 }
