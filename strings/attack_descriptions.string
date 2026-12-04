@@ -2914,3 +2914,6 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 
 #org @DESC_DYNAMOBARRIER
 会在3回合内持续提升\n速度，并展开能够减\n弱物理和特殊招式伤\n害的屏障。
+
+#org @DESC_SYNCROWAVE
+若场上有同伴宝可梦，\n则同伴会紧接着以一\n半的威力追击对手。

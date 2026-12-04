@@ -1110,6 +1110,7 @@ gMoveAnimations:
 .word ANIM_FLAREBLITZ	@MOVE_SOLARBLAZE @复用原版闪焰冲锋(FLARE_BLITZ)动画
 .word ANIM_GIGATONHAMMER	@MOVE_SYNCHROHAMMER @复用原版巨力锤(GIGATON_HAMMER)动画
 .word ANIM_DYNAMOBARRIER	@MOVE_DYNAMOBARRIER
+.word ANIM_DRAGONPULSE	@MOVE_SYNCROWAVE @复用原版龙之波动(DRAGON_PULSE)动画
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool

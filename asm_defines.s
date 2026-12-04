@@ -1742,6 +1742,7 @@
 .equ MOVE_SOLARBLAZE, 0x425
 .equ MOVE_SYNCHROHAMMER, 0x426
 .equ MOVE_DYNAMOBARRIER, 0x427
+.equ MOVE_SYNCROWAVE, 0x428
 
 @weather
 .equ weather_rain, 0x1

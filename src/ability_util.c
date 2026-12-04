@@ -169,7 +169,9 @@ bool8 IsMoxieAbility(ability_t ability)
 		case ABILITY_ASONEICERIDER:
 		#endif
 		case ABILITY_BEASTBOOST:
+		case ABILITY_EELEVATE: //击倒后最高能力项+1(与BEASTBOOST同组处理)
 		case ABILITY_SOULHEART:
+		case ABILITY_VALIANT: //勇猛: 击倒后攻/特攻/速全+1(与BATTLEBOND同组处理, 每场一次)
 		case ABILITY_BATTLEBOND:
 			return TRUE;
 		default:

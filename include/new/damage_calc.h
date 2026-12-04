@@ -10,6 +10,9 @@
  *		  move types, and type effectiveness.
  */
 
+//同心龙波追击：结算主体切换/恢复（ConcordWaveFollowUp 内切换，cmd49 击倒阶段结算后的钩子恢复）
+void RestoreConcordWaveAttacker(void);
+
 //Exported Structures
 struct DamageCalc
 {

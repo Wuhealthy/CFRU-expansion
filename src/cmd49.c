@@ -1180,6 +1180,7 @@ void atk49_moveend(void) //All the effects that happen after a move is used
 
 			}
 			*gSeedHelper = 0; //For Soul-Heart Loop
+			RestoreConcordWaveAttacker(); //同心龙波追击:击倒特性已按同伴结算完毕,恢复攻击方为本尊(后续Life Orb/锁招记录等按本尊)
 			gBattleScripting.atk49_state++;
 			break;
 

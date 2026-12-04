@@ -17159,6 +17159,23 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_power = 0,
 		.split = SPLIT_STATUS,
 		.z_move_effect = Z_EFFECT_SPD_UP_1
+	},
+
+	//同心龙波：Mega拉帝欧斯专属（龙之波动使用时即为此招式）。龙属性特殊攻击；双打中命中后己方场上同伴以自身特攻、一半威力（45）立即追击一次（damage_calc.c 的 ConcordWaveFollowUp 计算并结算，无动画；单打/同伴不存在/目标倒下/主攻击无效时不追击）
+	[MOVE_SYNCROWAVE] =
+	{
+		.effect = EFFECT_HIT_CUSTOM,
+		.power = 90,
+		.type = TYPE_DRAGON,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 175,
+		.split = SPLIT_SPECIAL,
+		.z_move_effect = 0
 	}
 };
 
