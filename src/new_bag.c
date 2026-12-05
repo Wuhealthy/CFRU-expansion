@@ -338,7 +338,7 @@ static const u8* const sTabLabels[NB_TABS] =
 
 //Per-label optical x offsets (px): CJK glyph ink widths are not uniform, so pure
 //mathematical centering sits a touch off for some labels (user-tuned)
-static const s8 sLabelXOff[NB_TABS] = {2, 1, 1, 1, 1, 1, 1, 0};
+static const s8 sLabelXOff[NB_TABS] = {3, 2, 2, 2, 2, 2, 1, 1};
 
 static const u8 sColWhite[3]   = {C_TRANSPARENT, C_WHITE, C_SHADOW};
 static const u8 sColGrey[3]    = {C_TRANSPARENT, C_LIGHTGREY, C_TRANSPARENT};
@@ -398,7 +398,6 @@ static const struct OamData name = \
 
 OAM_DEF(sOam16, 16x16, 16x16, 1);
 OAM_DEF(sOam32x16, 32x16, 32x16, 1);
-OAM_DEF(sOam32x32, 32x32, 32x32, 1);
 OAM_DEF(sOam8x16, 8x16, 8x16, 1);
 OAM_DEF(sOam64, 64x64, 64x64, 1);
 
@@ -434,7 +433,7 @@ static const struct SpriteTemplate sTabTemplates[NB_TABS] =
 SPR_TEMPLATE(sSelLTemplate, NB_TAG_SEL_L, NB_TAG_SEL_PAL, &sOam32x16);
 SPR_TEMPLATE(sSelMTemplate, NB_TAG_SEL_M, NB_TAG_SEL_PAL, &sOam32x16);
 SPR_TEMPLATE(sSelRTemplate, NB_TAG_SEL_R, NB_TAG_SEL_PAL, &sOam32x16);
-SPR_TEMPLATE(sTabSelTemplate, NB_TAG_TABSEL, NB_TAG_SEL_PAL, &sOam32x32);
+SPR_TEMPLATE(sTabSelTemplate, NB_TAG_TABSEL, NB_TAG_SEL_PAL, &sOam32x16);
 SPR_TEMPLATE(sThumbTemplate, NB_TAG_THUMB, NB_TAG_SEL_PAL, &sOam8x16);
 #define NB_BAG_FRAME(n) ANIMCMD_FRAME((n) * 64, 0)
 static const union AnimCmd sBagAnim0[] = {NB_BAG_FRAME(3), ANIMCMD_END}; //POTIONS: main compartment (flap open)
@@ -501,7 +500,7 @@ static const struct CompressedSpriteSheet sBagSheets[2] =
 static const struct CompressedSpriteSheet sSelSheetL = {NB_SelLTiles, 256, NB_TAG_SEL_L};
 static const struct CompressedSpriteSheet sSelSheetM = {NB_SelMTiles, 256, NB_TAG_SEL_M};
 static const struct CompressedSpriteSheet sSelSheetR = {NB_SelRTiles, 256, NB_TAG_SEL_R};
-static const struct CompressedSpriteSheet sTabSelSheet = {NB_TabSelTiles, 512, NB_TAG_TABSEL};
+static const struct CompressedSpriteSheet sTabSelSheet = {NB_TabSelTiles, 256, NB_TAG_TABSEL};
 static const struct CompressedSpriteSheet sThumbSheet = {NB_ThumbTiles, 64, NB_TAG_THUMB};
 
 static void CB2_NewBag(void);
@@ -2127,13 +2126,13 @@ static void NB_LoadSprites(void)
 	LoadCompressedSpriteSheet(&sTabSelSheet);
 	LoadCompressedSpriteSheet(&sThumbSheet);
 
-	bag->tabSelSprite = CreateSprite(&sTabSelTemplate, NB_TAB_X0, 17, 5);
+	bag->tabSelSprite = CreateSprite(&sTabSelTemplate, NB_TAB_X0, 10, 5);
 	for (i = 0; i < NB_TABS; ++i)
 	{
 		LoadCompressedSpriteSheet(&sTabSheets[i]);
 		NB_LoadTabPalette(i, i != bag->tab); //Bright palette only for the active tab (see NB_LoadTabPalette)
 
-		bag->tabSprites[i] = CreateSprite(&sTabTemplates[i], NB_TAB_X0 + i * NB_TAB_STRIDE, 10, 1);
+		bag->tabSprites[i] = CreateSprite(&sTabTemplates[i], NB_TAB_X0 + i * NB_TAB_STRIDE + 2, 10, 1);
 	}
 
 	LoadCompressedSpriteSheet(&sBagSheets[gender]);
