@@ -344,7 +344,7 @@ static const u8 sColWhite[3]   = {C_TRANSPARENT, C_WHITE, C_SHADOW};
 static const u8 sColGrey[3]    = {C_TRANSPARENT, C_LIGHTGREY, C_TRANSPARENT};
 static const u8 sColDim[3]     = {C_TRANSPARENT, C_MIDGREY, C_TRANSPARENT};
 static const u8 sColRed[3]     = {C_TRANSPARENT, C_RED, C_TRANSPARENT};
-static const u8 sColGold[3]    = {C_PANEL, C_GOLD, C_PANEL};
+static const u8 sColGold[3]    = {C_TRANSPARENT, C_GOLD, C_PANEL}; //transparent bg: the panel fill behind is the same white, keeps the box border clean
 static const u8 sColPopup[3]   = {C_PANEL, C_WHITE, C_SHADOW};
 static const u8 sColPopupSel[3]= {C_SEL_FILL, C_WHITE, C_SHADOW};
 
@@ -381,8 +381,8 @@ static const struct WindowTemplate sNBWindows[] =
 	[NB_WIN_ROWS]   = {.bg = 0, .tilemapLeft = 9,  .tilemapTop = 4,  .width = 21, .height = 10, .paletteNum = 15, .baseBlock = 61},
 	[NB_WIN_DETAIL] = {.bg = 0, .tilemapLeft = 4,  .tilemapTop = 14, .width = 25, .height = 6,  .paletteNum = 15, .baseBlock = 271},
 	[NB_WIN_MONEY]  = {.bg = 0, .tilemapLeft = 0,  .tilemapTop = 12, .width = 9,  .height = 2,  .paletteNum = 15, .baseBlock = 421},
-	[NB_WIN_POPUP]  = {.bg = 0, .tilemapLeft = 19, .tilemapTop = 5,  .width = 10, .height = 8,  .paletteNum = 15, .baseBlock = 439},
-	[NB_WIN_LIST]   = {.bg = 1, .tilemapLeft = 0,  .tilemapTop = 0,  .width = 2,  .height = 2,  .paletteNum = 15, .baseBlock = 519},
+	[NB_WIN_POPUP]  = {.bg = 0, .tilemapLeft = 19, .tilemapTop = 5,  .width = 11, .height = 8,  .paletteNum = 15, .baseBlock = 439},
+	[NB_WIN_LIST]   = {.bg = 1, .tilemapLeft = 0,  .tilemapTop = 0,  .width = 2,  .height = 2,  .paletteNum = 15, .baseBlock = 527},
 	DUMMY_WIN_TEMPLATE
 };
 
@@ -1166,7 +1166,7 @@ static void NB_PrintText(const u8* str)
 	NB_DropChunks(NB_KIND_DETAIL, 0xFF);
 	NB_DropChunks(NB_KIND_PREP, 0xFF);
 	gNB->detailTimer = 0;
-	NB_PrintWrapped(NB_WIN_DETAIL, 2, 4, 4, 14, 3, sColWhite, str, 188);
+	NB_PrintWrapped(NB_WIN_DETAIL, 0, 8, 5, 11, 4, sColWhite, str, 184);
 	NB_MarkDirty(NB_WIN_DETAIL);
 }
 
@@ -1179,7 +1179,7 @@ static void NB_DrawMoney(void)
 		return;
 
 	FillWindowPixelBuffer(NB_WIN_MONEY, PIXEL_FILL(0));
-	NB_Box(NB_WIN_MONEY, 0, 0, 70, 16, C_CARD_BORDER, C_PANEL);
+	NB_Box(NB_WIN_MONEY, 1, 0, 69, 15, C_CARD_BORDER, C_PANEL);
 	buf[0] = 0xB7;
 	ConvertIntToDecimalStringN(buf + 1, GetMoney(&gSaveBlock1->money), STR_CONV_MODE_LEFT_ALIGN, 7);
 	AddTextPrinterParameterized3(NB_WIN_MONEY, 2, 68 - GetStringWidth(2, buf, 0), 1, sColGold, 0, buf);
@@ -1432,7 +1432,10 @@ static void NB_DrawMenuRow(u8 i)
 	struct NewBag* bag = gNB;
 	bool8 sel = (i == bag->menuCursor);
 
-	NB_Box(NB_WIN_POPUP, 2, 2 + i * 16, 76, 16, sel ? C_RED : C_PANEL, sel ? C_SEL_FILL : C_PANEL);
+	if (bag->menuActions[i] == NB_ACT_CANCEL)
+		return; //Cancel row is hidden (B backs out)
+
+	NB_Box(NB_WIN_POPUP, 2, 2 + i * 16, 83, 16, sel ? C_RED : C_PANEL, sel ? C_SEL_FILL : C_PANEL);
 	AddTextPrinterParameterized3(NB_WIN_POPUP, 2, 12, 3 + i * 16, sel ? sColPopupSel : sColPopup, 0, NB_ActionName(bag->menuActions[i]));
 	NB_MarkDirty(NB_WIN_POPUP);
 }
@@ -1443,7 +1446,11 @@ static void NB_DrawMenu(void)
 	u32 i;
 
 	FillWindowPixelBuffer(NB_WIN_POPUP, PIXEL_FILL(0));
-	NB_Box(NB_WIN_POPUP, 0, 0, 80, bag->menuCount * 16 + 4, C_CARD_BORDER, C_PANEL);
+	gSprites[bag->thumbSprite].invisible = TRUE; //thumb pokes out right of the popup otherwise
+	u32 shown = bag->menuCount;
+	if (bag->menuActions[shown - 1] == NB_ACT_CANCEL)
+		--shown; //Cancel row is hidden
+	NB_Box(NB_WIN_POPUP, 0, 0, 87, shown * 16 + 4, C_CARD_BORDER, C_PANEL);
 	for (i = 0; i < bag->menuCount; ++i)
 		NB_DrawMenuRow(i);
 	if (!bag->popupShown)
@@ -1460,6 +1467,8 @@ static void NB_MoveMenuCursor(s8 dir)
 	u8 old = bag->menuCursor;
 
 	bag->menuCursor += dir;
+	if (bag->menuActions[bag->menuCursor] == NB_ACT_CANCEL)
+		bag->menuCursor = old; //Cancel row is hidden (B backs out)
 	NB_DrawMenuRow(old);
 	NB_DrawMenuRow(bag->menuCursor);
 }
@@ -1469,6 +1478,7 @@ static void NB_CloseMenu(void)
 	if (!gNB->popupShown)
 		return;
 	gNB->popupShown = FALSE;
+	gSprites[gNB->thumbSprite].invisible = (gNB->count + 1 <= NB_ROWS);
 	ClearWindowTilemap(NB_WIN_POPUP);
 	CopyWindowToVram(NB_WIN_POPUP, COPYWIN_MAP);
 	PutWindowTilemap(NB_WIN_ROWS);
@@ -1507,6 +1517,8 @@ static void NB_OpenMenu(u8 taskId, u16 item)
 	}
 
 	bag->menuActions[n++] = NB_ACT_CANCEL;
+	if (n == 1)
+		return; //only Cancel would show, and it is hidden - skip the popup (B backs out)
 	bag->menuCount = n;
 	bag->menuCursor = 0;
 	NB_DrawMenu();
@@ -1582,7 +1594,7 @@ static void NB_DrawQty(void)
 	u16 h = bag->qMode == NB_Q_SELL ? 40 : 24;
 
 	FillWindowPixelBuffer(NB_WIN_POPUP, PIXEL_FILL(0));
-	NB_Box(NB_WIN_POPUP, 0, 0, 80, h, C_CARD_BORDER, C_PANEL);
+	NB_Box(NB_WIN_POPUP, 0, 0, 87, h, C_CARD_BORDER, C_PANEL);
 	buf[0] = 0xB9;
 	ConvertIntToDecimalStringN(buf + 1, bag->qty, STR_CONV_MODE_LEADING_ZEROS, 3);
 	AddTextPrinterParameterized3(NB_WIN_POPUP, 2, 24, 3, sColPopup, 0, buf);
@@ -1591,7 +1603,7 @@ static void NB_DrawQty(void)
 	{
 		buf[0] = 0xB7;
 		ConvertIntToDecimalStringN(buf + 1, ItemId_GetPrice(gSpecialVar_ItemId) / 2 * bag->qty, STR_CONV_MODE_LEFT_ALIGN, 7);
-		AddTextPrinterParameterized3(NB_WIN_POPUP, 2, 76 - GetStringWidth(2, buf, 0), 20, sColGold, 0, buf);
+		AddTextPrinterParameterized3(NB_WIN_POPUP, 2, 83 - GetStringWidth(2, buf, 0), 20, sColGold, 0, buf);
 	}
 	if (!bag->popupShown)
 	{
@@ -2040,11 +2052,6 @@ static void Task_NB_InputMain(u8 taskId)
 	if (JOY_NEW(A_BUTTON))
 	{
 		PlaySE(SE_SELECT);
-		if (bag->sel >= bag->count)
-		{
-			NB_Exit(taskId);
-			return;
-		}
 		bag->detailTimer = 0;
 		gSpecialVar_ItemId = bag->ids[bag->sel];
 		data[1] = bag->sel;
