@@ -336,6 +336,10 @@ static const u8* const sTabLabels[NB_TABS] =
 	gText_NB_TabLabel4, gText_NB_TabLabel5, gText_NB_TabLabel6, gText_NB_TabLabel7,
 };
 
+//Per-label optical x offsets (px): CJK glyph ink widths are not uniform, so pure
+//mathematical centering sits a touch off for some labels (user-tuned)
+static const s8 sLabelXOff[NB_TABS] = {2, 1, 1, 1, 1, 1, 1, 0};
+
 static const u8 sColWhite[3]   = {C_TRANSPARENT, C_WHITE, C_SHADOW};
 static const u8 sColGrey[3]    = {C_TRANSPARENT, C_LIGHTGREY, C_TRANSPARENT};
 static const u8 sColDim[3]     = {C_TRANSPARENT, C_MIDGREY, C_TRANSPARENT};
@@ -346,22 +350,22 @@ static const u8 sColPopupSel[3]= {C_SEL_FILL, C_WHITE, C_SHADOW};
 
 static const u16 sNBTextPal[16] =
 {
-	NB_RGB(31, 0, 31),
-	NB_RGB(30, 30, 31),
-	NB_RGB(3, 3, 5),
-	NB_RGB(22, 23, 26),
-	NB_RGB(5, 6, 9),
-	NB_RGB(11, 13, 19),
-	NB_RGB(9, 4, 6),
-	NB_RGB(28, 7, 7),
-	NB_RGB(30, 24, 9),
-	NB_RGB(14, 16, 22),
-	NB_RGB(3, 4, 8),
-	NB_RGB(11, 21, 29),
-	NB_RGB(16, 4, 4),
-	NB_RGB(4, 6, 12),
-	NB_RGB(6, 7, 11),
-	NB_RGB(17, 19, 25),
+	NB_RGB(31, 0, 31),  //0 transparent (index 0 never displays)
+	NB_RGB(7, 7, 7),    //1 C_WHITE: main text ink (dark, sits on white panels now)
+	NB_RGB(31, 31, 31), //2 C_SHADOW (white: flat ink text on light panels)
+	NB_RGB(11, 16, 25), //3 C_LIGHTGREY: dim text (shade blue)
+	NB_RGB(27, 28, 30), //4 C_CARD
+	NB_RGB(7, 7, 7),    //5 C_CARD_BORDER
+	NB_RGB(30, 29, 24), //6 C_SEL_FILL: selected row (beige)
+	NB_RGB(24, 6, 6),   //7 C_RED
+	NB_RGB(23, 20, 4),  //8 C_GOLD (dark yellow, readable on white)
+	NB_RGB(17, 18, 21), //9 C_MIDGREY
+	NB_RGB(31, 31, 31), //10 C_PANEL (white)
+	NB_RGB(11, 16, 25), //11 C_BLUE
+	NB_RGB(17, 4, 4),   //12 C_DARKRED
+	NB_RGB(31, 31, 31), //13
+	NB_RGB(28, 29, 31), //14
+	NB_RGB(20, 22, 26), //15
 };
 
 static const struct BgTemplate sNBBgTemplates[] =
@@ -375,7 +379,7 @@ static const struct WindowTemplate sNBWindows[] =
 {
 	[NB_WIN_TABS]   = {.bg = 0, .tilemapLeft = 0,  .tilemapTop = 2,  .width = 30, .height = 2,  .paletteNum = 15, .baseBlock = 1},
 	[NB_WIN_ROWS]   = {.bg = 0, .tilemapLeft = 9,  .tilemapTop = 4,  .width = 21, .height = 10, .paletteNum = 15, .baseBlock = 61},
-	[NB_WIN_DETAIL] = {.bg = 0, .tilemapLeft = 5,  .tilemapTop = 14, .width = 25, .height = 6,  .paletteNum = 15, .baseBlock = 271},
+	[NB_WIN_DETAIL] = {.bg = 0, .tilemapLeft = 4,  .tilemapTop = 14, .width = 25, .height = 6,  .paletteNum = 15, .baseBlock = 271},
 	[NB_WIN_MONEY]  = {.bg = 0, .tilemapLeft = 0,  .tilemapTop = 12, .width = 9,  .height = 2,  .paletteNum = 15, .baseBlock = 421},
 	[NB_WIN_POPUP]  = {.bg = 0, .tilemapLeft = 19, .tilemapTop = 5,  .width = 10, .height = 8,  .paletteNum = 15, .baseBlock = 439},
 	[NB_WIN_LIST]   = {.bg = 1, .tilemapLeft = 0,  .tilemapTop = 0,  .width = 2,  .height = 2,  .paletteNum = 15, .baseBlock = 519},
@@ -394,6 +398,7 @@ static const struct OamData name = \
 
 OAM_DEF(sOam16, 16x16, 16x16, 1);
 OAM_DEF(sOam32x16, 32x16, 32x16, 1);
+OAM_DEF(sOam32x32, 32x32, 32x32, 1);
 OAM_DEF(sOam8x16, 8x16, 8x16, 1);
 OAM_DEF(sOam64, 64x64, 64x64, 1);
 
@@ -429,7 +434,7 @@ static const struct SpriteTemplate sTabTemplates[NB_TABS] =
 SPR_TEMPLATE(sSelLTemplate, NB_TAG_SEL_L, NB_TAG_SEL_PAL, &sOam32x16);
 SPR_TEMPLATE(sSelMTemplate, NB_TAG_SEL_M, NB_TAG_SEL_PAL, &sOam32x16);
 SPR_TEMPLATE(sSelRTemplate, NB_TAG_SEL_R, NB_TAG_SEL_PAL, &sOam32x16);
-SPR_TEMPLATE(sTabSelTemplate, NB_TAG_TABSEL, NB_TAG_SEL_PAL, &sOam32x16);
+SPR_TEMPLATE(sTabSelTemplate, NB_TAG_TABSEL, NB_TAG_SEL_PAL, &sOam32x32);
 SPR_TEMPLATE(sThumbTemplate, NB_TAG_THUMB, NB_TAG_SEL_PAL, &sOam8x16);
 #define NB_BAG_FRAME(n) ANIMCMD_FRAME((n) * 64, 0)
 static const union AnimCmd sBagAnim0[] = {NB_BAG_FRAME(3), ANIMCMD_END}; //POTIONS: main compartment (flap open)
@@ -496,7 +501,7 @@ static const struct CompressedSpriteSheet sBagSheets[2] =
 static const struct CompressedSpriteSheet sSelSheetL = {NB_SelLTiles, 256, NB_TAG_SEL_L};
 static const struct CompressedSpriteSheet sSelSheetM = {NB_SelMTiles, 256, NB_TAG_SEL_M};
 static const struct CompressedSpriteSheet sSelSheetR = {NB_SelRTiles, 256, NB_TAG_SEL_R};
-static const struct CompressedSpriteSheet sTabSelSheet = {NB_TabSelTiles, 256, NB_TAG_TABSEL};
+static const struct CompressedSpriteSheet sTabSelSheet = {NB_TabSelTiles, 512, NB_TAG_TABSEL};
 static const struct CompressedSpriteSheet sThumbSheet = {NB_ThumbTiles, 64, NB_TAG_THUMB};
 
 static void CB2_NewBag(void);
@@ -909,7 +914,7 @@ static void NB_QueueLabel(u8 i)
 	NB_DropChunks(NB_KIND_LABEL, i);
 	FillWindowPixelRect(NB_WIN_TABS, PIXEL_FILL(0), x, 0, NB_TAB_STRIDE, 16);
 	NB_MarkDirty(NB_WIN_TABS);
-	NB_QueueText(NB_KIND_LABEL, i, NB_WIN_TABS, 0, x + 1 + (NB_TAB_STRIDE - 1 - w) / 2, 3, i == gNB->tab ? NB_COL_WHITE : NB_COL_DIM, sTabLabels[i]);
+	NB_QueueText(NB_KIND_LABEL, i, NB_WIN_TABS, 0, x + NB_TAB_X0 - (w + 1) / 2 + sLabelXOff[i], 3, i == gNB->tab ? NB_COL_WHITE : NB_COL_DIM, sTabLabels[i]);
 }
 
 //The GBA OBJ layer only has 16 palette slots: 8 tabs x 2 variants (bright / dim) would need 16
@@ -1124,8 +1129,8 @@ static void NB_UpdateItemIcon(u16 item)
 		u8 id = AddItemIconSprite(NB_TAG_ICON_TILES, NB_TAG_ICON_PAL, item);
 		if (id != MAX_SPRITES)
 		{
-			gSprites[id].pos1.x = 27;
-			gSprites[id].pos1.y = 140;
+			gSprites[id].pos1.x = 25;
+			gSprites[id].pos1.y = 139;
 			gSprites[id].oam.priority = 1;
 			bag->itemIconSprite = id;
 		}
@@ -1208,7 +1213,7 @@ static void NB_PrintTMInfo(u16 item)
 
 	StringCopy(line, gText_NB_Type);
 	StringAppend(line, gTypeNames[type]);
-	AddTextPrinterParameterized3(NB_WIN_DETAIL, 0, 4, 3, NB_ColorPtr(NB_COL_WHITE), 0, line);
+	AddTextPrinterParameterized3(NB_WIN_DETAIL, 0, 8, 2, NB_ColorPtr(NB_COL_WHITE), 0, line);
 
 	StringCopy(line, gText_NB_Power);
 	if (mv->power == 0)
@@ -1217,21 +1222,21 @@ static void NB_PrintTMInfo(u16 item)
 		StringAppend(line, gText_NB_Stat); //Status moves carry power 1 in the expanded tables
 	else
 		ConvertIntToDecimalStringN(line + StringLength(line), mv->power, STR_CONV_MODE_LEFT_ALIGN, 3);
-	AddTextPrinterParameterized3(NB_WIN_DETAIL, 0, 4, 14, NB_ColorPtr(NB_COL_WHITE), 0, line);
+	AddTextPrinterParameterized3(NB_WIN_DETAIL, 0, 8, 13, NB_ColorPtr(NB_COL_WHITE), 0, line);
 
 	StringCopy(line, gText_NB_Accuracy);
 	if (mv->accuracy == 0)
 		StringAppend(line, sText_Dashes);
 	else
 		ConvertIntToDecimalStringN(line + StringLength(line), mv->accuracy, STR_CONV_MODE_LEFT_ALIGN, 3);
-	AddTextPrinterParameterized3(NB_WIN_DETAIL, 0, 4, 25, NB_ColorPtr(NB_COL_WHITE), 0, line);
+	AddTextPrinterParameterized3(NB_WIN_DETAIL, 0, 8, 24, NB_ColorPtr(NB_COL_WHITE), 0, line);
 
 	StringCopy(line, gText_NB_Category);
 	StringAppend(line, sSplitNames[split]);
-	AddTextPrinterParameterized3(NB_WIN_DETAIL, 0, 4, 36, NB_ColorPtr(NB_COL_WHITE), 0, line);
+	AddTextPrinterParameterized3(NB_WIN_DETAIL, 0, 8, 35, NB_ColorPtr(NB_COL_WHITE), 0, line);
 
 	//Description in the right column: re-wrapped, since the pre-broken lines were written for the full width
-	NB_PrintWrapped(NB_WIN_DETAIL, 0, 66, 3, 11, 4, NB_ColorPtr(NB_COL_GREY), ItemId_GetDescription(item), 130);
+	NB_PrintWrapped(NB_WIN_DETAIL, 0, 70, 2, 11, 4, NB_ColorPtr(NB_COL_WHITE), ItemId_GetDescription(item), 130);
 	NB_MarkDirty(NB_WIN_DETAIL);
 }
 
@@ -1267,7 +1272,7 @@ static u32 NB_RunPrep(void)
 			++p;
 		//Print the whole line in one go: chunking it would recompute the x offset with GetStringWidth,
 		//whose width for 2-byte glyphs does not match the renderer's 9px advance (text visibly drifts)
-		AddTextPrinterParameterized3(NB_WIN_DETAIL, 0, 4, 5 + n * 11, NB_ColorPtr(NB_COL_GREY), 0, line);
+		AddTextPrinterParameterized3(NB_WIN_DETAIL, 0, 8, 5 + n * 11, NB_ColorPtr(NB_COL_WHITE), 0, line);
 		++n;
 	}
 	return 8;
@@ -2122,13 +2127,13 @@ static void NB_LoadSprites(void)
 	LoadCompressedSpriteSheet(&sTabSelSheet);
 	LoadCompressedSpriteSheet(&sThumbSheet);
 
-	bag->tabSelSprite = CreateSprite(&sTabSelTemplate, NB_TAB_X0, 12, 5);
+	bag->tabSelSprite = CreateSprite(&sTabSelTemplate, NB_TAB_X0, 17, 5);
 	for (i = 0; i < NB_TABS; ++i)
 	{
 		LoadCompressedSpriteSheet(&sTabSheets[i]);
 		NB_LoadTabPalette(i, i != bag->tab); //Bright palette only for the active tab (see NB_LoadTabPalette)
 
-		bag->tabSprites[i] = CreateSprite(&sTabTemplates[i], NB_TAB_X0 + i * NB_TAB_STRIDE, 12, 1);
+		bag->tabSprites[i] = CreateSprite(&sTabTemplates[i], NB_TAB_X0 + i * NB_TAB_STRIDE, 10, 1);
 	}
 
 	LoadCompressedSpriteSheet(&sBagSheets[gender]);
