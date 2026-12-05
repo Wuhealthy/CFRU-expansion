@@ -17144,7 +17144,6 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	//动力屏障：Mega拉帝亚斯专属（祈愿使用时即为此招式）。先获得动力状态（3回合内每回合结束速度+1，end_turn.c 的 ET_DynamoBoost 处理），再展开反射壁和光墙（各5回合，光泥8回合）；已有墙或极光幕时只获得动力后正常结束（BS_065_Reflect 的 DynamoBarrierBS 分支处理）
 	[MOVE_DYNAMOBARRIER] =
 	{
 		.effect = EFFECT_REFLECT,
@@ -17161,10 +17160,10 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = Z_EFFECT_SPD_UP_1
 	},
 
-	[MOVE_SYNCROWAVE] = //同心龙波：Mega拉帝欧斯专属（龙之波动使用时即为此招式）；双打中同伴追击由 cmd49 舞者状态机驱动
+	[MOVE_SYNCROWAVE] =
 	{
 		.effect = EFFECT_HIT,
-		.power = 90,
+		.power = 100,
 		.type = TYPE_DRAGON,
 		.accuracy = 100,
 		.pp = 10,
@@ -17172,7 +17171,7 @@ const struct BattleMove gBattleMoves[] =
 		.target = MOVE_TARGET_SELECTED,
 		.priority = 0,
 		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
-		.z_move_power = 175,
+		.z_move_power = 180,
 		.split = SPLIT_SPECIAL,
 		.z_move_effect = 0
 	}
@@ -17831,6 +17830,7 @@ const u8 gDynamaxMovePowers[MOVES_COUNT] =
 	[MOVE_PUREIMPACT] = 140,
 	[MOVE_DOUBLESOUNDWAVE] = 130,
 	[MOVE_SOLARBLAZE] = 150,
-	[MOVE_SYNCHROHAMMER] = 150,
+ 	[MOVE_SYNCHROHAMMER] = 150,
+ 	[MOVE_SYNCROWAVE] = 130,
 };
 #endif

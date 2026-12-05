@@ -431,19 +431,24 @@ struct ProtectStruct
 	u32 BurningBulwark : 1;
     u32 kingsshield_damage : 1;
     u32 spikyshield_damage : 1;
-    u32 banefulbunker_damage : 1;
-	u32 BurningBulwark_damage : 1;
-    u32 FieryBarrier : 1;
-    u32 FieryBarrierHeal : 1;
-    u32 enduredSturdy : 1;
-    u32 Field3 : 1;
+    //上面 u32 位域已满 32 位：再加字段会溢出到下一个存储单元，使 sizeof 变成 20，
+    //与原版 ROM 按 16 字节步长访问 gProtectStructs 的代码(TurnValuesCleanUp/WasUnableToUseMove)
+    //错位，且 bank3 会压到 gSpecialStatuses[0] 上。新增标志一律写到下面的 field_E。
 
     /* field_4 */ u32 physicalDmg;
     /* field_8 */ u32 specialDmg;
     /* field_C */ u8 physicalBank;
     /* field_D */ u8 specialBank;
-    /* field_E */ u16 fieldE;
+    /* field_E */ //原为未使用的 fieldE，借用存放后加的标志
+    u16 banefulbunker_damage : 1;
+	u16 BurningBulwark_damage : 1;
+	u16 FieryBarrier : 1;
+    u16 FieryBarrierHeal : 1;
+    u16 enduredSturdy : 1;
 };
+
+//原版代码按 16 字节步长访问，大小不可变
+_Static_assert(sizeof(struct ProtectStruct) == 16, "struct ProtectStruct must stay 16 bytes (vanilla ROM uses a 16-byte stride)");
 
 extern struct ProtectStruct gProtectStructs[BATTLE_BANKS_COUNT];
 
