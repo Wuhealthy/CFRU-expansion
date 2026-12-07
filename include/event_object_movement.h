@@ -175,7 +175,6 @@ void __attribute__((long_call)) ShiftStillEventObjectCoords(struct EventObject *
 bool8 __attribute__((long_call)) NpcTakeStep(struct Sprite *sprite);
 u8 __attribute__((long_call)) DoJumpSpriteMovement(struct Sprite *sprite);
 void __attribute__((long_call)) InitJumpRegular(struct EventObject *objectEvent, struct Sprite *sprite, u8 direction, u8 distance, u8 type);
-void MovementType_FollowingPokemon(struct Sprite *);
 void __attribute__((long_call)) UpdateObjectEventCurrentMovement(struct EventObject *objectEvent, struct Sprite *sprite, bool8 (*callback)(struct EventObject *, struct Sprite *));
 void __attribute__((long_call)) OldStartRunningAnim(struct EventObject *objectEvent, struct Sprite *sprite, u8 direction);
 void __attribute__((long_call)) SetMovementDelay(struct Sprite *sprite, s16 delay);

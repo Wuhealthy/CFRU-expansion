@@ -391,7 +391,7 @@ static void CB2_ItemMenuFromField(void)
 {
 	FreezeEventObjects();
 	PrepareOverworldReturn();
-	GoToBagMenu(BAG_OPEN_REGULAR, OPEN_BAG_LAST, CB2_ReturnToFieldFromDiploma); //Continue script is needed so followers don't get messed up
+	GoToBagMenu(BAG_OPEN_REGULAR, OPEN_BAG_LAST, CB2_ReturnToFieldFromDiploma); //Continue script is needed so the script can resume
 }
 
 u8 GetLRKeysState(void)

@@ -3415,7 +3415,7 @@ static void Task_DexNavFadeOutToScan(u8 taskId)
 	{
 		PrepareOverworldReturn();
 		SetMainCallback1(CB1_OpenDexNavScan);
-		SetMainCallback2(CB2_ReturnToFieldFromDiploma); //Needed so followers don't get messed up
+		SetMainCallback2(CB2_ReturnToFieldFromDiploma);
 		FreeAndCloseDexNav(taskId);
 	}
 }

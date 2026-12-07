@@ -143,7 +143,6 @@ EventScript_TryDoTwoOpponentRematchBattle:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 TrainerFaceFixScript:
-	call FollowerPositionFixScript
 	callasm TrainerFaceFix
 	compare LASTRESULT 0xFFFF
 	if equal _goto .LReturn
@@ -172,31 +171,6 @@ PlayerLookRight:
 	return
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-
-.global FollowerPositionFixScript
-FollowerPositionFixScript:
-	setvar 0x8000 0x0
-	callasm FollowerTrainerSightingPositionFix
-	compare LASTRESULT 0xFFFF
-	if equal _goto FollowerPositionFixScriptReturn
-	call WalkCall
-	setvar 0x8000 0x1
-	callasm FollowerTrainerSightingPositionFix
-	
-FollowerPositionFixScriptReturn:
-	return
-	
-.global FollowerIntoPlayerScript
-FollowerIntoPlayerScript:
-	setvar 0x8000 0x0
-	callasm FollowerIntoPlayer
-	compare LASTRESULT 0xFFFF
-	if equal _goto FollowerPositionFixScriptReturn
-	setvar 0x8005 FOLLOWER
-	call WalkCall
-	setvar 0x8000 0x1
-	callasm FollowerIntoPlayer
-	return
 
 WalkCall:
 	switch LASTRESULT

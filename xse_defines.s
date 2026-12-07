@@ -12,7 +12,6 @@
 .equ SetUpTrainerMovement, 0x13A
 
 .equ CAMERA, 0x7F
-.equ FOLLOWER, 0xFE
 .equ PLAYER, 0xFF
 .equ PLAYERFACING, 0x800C
 .equ LASTRESULT, 0x800D

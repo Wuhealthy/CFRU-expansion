@@ -17,7 +17,6 @@
 #include "../include/constants/songs.h"
 
 #include "../include/new/dexnav.h"
-#include "../include/new/follow_me.h"
 #include "../include/new/overworld.h"
 #include "../include/new/util.h"
 
@@ -1190,7 +1189,6 @@ static bool8 RockClimb_ContinueRideOrEnd(struct Task *task, struct EventObject *
 	if (!EventObjectClearHeldMovementIfFinished(eventObject))
 		return FALSE;
 
-	TryAttachFollowerToPlayer();
 	PlayerGetDestCoords(&task->tDestX, &task->tDestY);
 	MoveCoords(task->tMovementDir, &task->tDestX, &task->tDestY);
 	if (MetatileBehavior_IsRockClimbableWall(MapGridGetMetatileBehaviorAt(task->tDestX, task->tDestY)))

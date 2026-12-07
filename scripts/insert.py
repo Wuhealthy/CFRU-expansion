@@ -8,12 +8,12 @@ from datetime import datetime
 import _io
 
 OFFSET_TO_PUT = 0x1350000
-MON_OW_OFFSET = 0xF00000  # ROM file offset for follower-mon overworld graphics
+MON_OW_OFFSET = 0xF00000  # ROM file offset where the CJK font blob is inserted
 SOURCE_ROM = "BPRE0.gba"
 ROM_NAME = "test.gba"
 # CJK font blob (constants must stay BELOW line 12: make.py rewrites lines 10/12 by
-# line number). insert.py places the blob right after the follower-mon sprites and
-# relocates its absolute addresses at insert time, so it survives layout changes.
+# line number). insert.py places the blob at MON_OW_OFFSET and relocates its
+# absolute addresses at insert time, so it survives layout changes.
 CHINESE_FONT_BLOB_BASE = 0x0929B404  # address the blob was extracted at (for assertions)
 # Blob offset of the two absolute font-base pointers in its literal pool -> delta from blob base
 # (full-width glyph table, half-width glyph table).
@@ -55,8 +55,6 @@ else:  # Linux, OSX, etc.
     AS = (PREFIX + 'as')
 
 OUTPUT = 'build/output.bin'
-FOLLOWER_MON_SPRITES = 'build/follower_mon_sprites.bin'
-FOLLOWER_MON_SPRITES_OFFSET = 'build/follower_mon_sprites.offset'
 CHINESE_FONT = 'graphics/ChineseFont/chinese_font.bin'
 BYTE_REPLACEMENT = 'bytereplacement'
 HOOKS = 'hooks'
@@ -321,42 +319,21 @@ def main():
 
     with open(ROM_NAME, 'rb+') as rom:
         print("Inserting code.")
-        with open(FOLLOWER_MON_SPRITES_OFFSET, 'r', encoding='utf-8', errors='replace') as offsetFile:
-            builtMonOwOffset = int(offsetFile.read().strip(), 0)
-        if builtMonOwOffset != MON_OW_OFFSET:
-            raise ValueError(
-                "MON_OW_OFFSET differs between build.py and insert.py; rebuild after "
-                "setting both files to the same value"
-            )
         table = GetSymbols(GetTextSection())
         endInsertOffset = OFFSET_TO_PUT + os.path.getsize(OUTPUT)
-        monOwEndOffset = MON_OW_OFFSET + os.path.getsize(FOLLOWER_MON_SPRITES)
-        if max(OFFSET_TO_PUT, MON_OW_OFFSET) < min(endInsertOffset, monOwEndOffset):
+        chineseFontOffset = MON_OW_OFFSET
+        chineseFontEndOffset = chineseFontOffset + os.path.getsize(CHINESE_FONT)
+        if max(OFFSET_TO_PUT, MON_OW_OFFSET) < min(endInsertOffset, chineseFontEndOffset):
             raise ValueError(
                 "MON_OW_OFFSET overlaps the main code insertion area: "
-                f"{MON_OW_OFFSET:#x}-{monOwEndOffset:#x} and "
+                f"{MON_OW_OFFSET:#x}-{chineseFontEndOffset:#x} and "
                 f"{OFFSET_TO_PUT:#x}-{endInsertOffset:#x}"
-            )
-        # Chinese font: laid out right after the follower-mon sprites. Its internal
-        # font-base pointers and the hook literals are relocated to the runtime
-        # address, so the font moves safely if the follower-mon data grows.
-        chineseFontOffset = (monOwEndOffset + 3) & ~3
-        chineseFontEndOffset = chineseFontOffset + os.path.getsize(CHINESE_FONT)
-        if chineseFontEndOffset > OFFSET_TO_PUT:
-            raise ValueError(
-                "Chinese font does not fit between the follower-mon sprites "
-                f"(ending at {monOwEndOffset:#x}) and the engine at {OFFSET_TO_PUT:#x}"
             )
 
         rom.seek(OFFSET_TO_PUT)
         with open(OUTPUT, 'rb') as binary:
             rom.write(binary.read())
             binary.close()
-
-        print(f"Inserting follower-mon overworld sprites at {MON_OW_OFFSET:#x}.")
-        rom.seek(MON_OW_OFFSET)
-        with open(FOLLOWER_MON_SPRITES, 'rb') as binary:
-            rom.write(binary.read())
 
         fontBaseAddr = 0x08000000 + chineseFontOffset
         with open(CHINESE_FONT, 'rb') as binary:

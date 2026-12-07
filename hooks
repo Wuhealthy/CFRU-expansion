@@ -177,7 +177,6 @@ TryRunOnFrameMapScript 8069C74 0
 GetInteractedMetatileScript 806D1F0 3
 GetInteractedWaterScript 806D548 3
 TryStartStepCountScript 0806D698 1
-PlayerGoThroughDoor 0807E80C 1
 BattleSetup_ConfigureTrainerBattle 8080228 1
 SetTrainerFlags 80803FC 0
 BattleSetup_StartTrainerBattle 8080464 0
@@ -494,29 +493,6 @@ GetEvolutionTargetSpecies 08042EC4 3
 CreateShedinja 080CE748 2
 RemoveEvoItem 080CED5C 0
 EvolutionMovesHook 080CEDD4 1
-
-##Follow Me
-FollowMe_SetStateHook 08063CF4 1
-#FollowMe_LedgeHook 08068D58 0
-FollowMe_CollisionHook 08063928 0
-FollowMe_SurfHook 08086B00 0
-FollowMe_SurfBagHook 08056D12 0
-FollowMe_DismountSurf 805D140 0
-FollowMe_BikeHook 80A1330 0
-FollowMe_CreateAvatarHook2 080570EC 0
-FollowMe_StairsMoveHook 0807EB28 1
-FollowMe_EscalatorMoveHook 08084868 2
-FollowMe_EscalatorWarpEndHook 08084ACC 0
-Task_PlayerExitDoor 0807DFBC 1
-FollowMe_WarpArrowEndHook 0807E2B8 0
-FollowMe_WarpNormalEndHook 0807DF74 0
-FollowMe_WarpTeleportEndHook 807E364 0
-FollowMe_WarpStairsEndHook 0807EC5A 0
-FollowMe_WarpHoleEndHook 8084770 0
-FollowMe_LocalIdHook 0805DF60 3
-FollowMe_ScriptHook 0805FC20 3
-FollowMe_WhiteOutHook 8054E1A 2
-FollowMe_FishingHook 80A139C 1
 
 ##Learn Move
 GiveMoveToBoxMon 0803E8B0 2

@@ -13,8 +13,6 @@
 
 #include "../include/new/character_customization.h"
 #include "../include/new/dynamic_ow_pals.h"
-#include "../include/new/follow_me.h"
-#include "../include/new/dynamic_ow_pals.h"
 
 #ifdef OW_SHADOWS
 
@@ -400,10 +398,9 @@ static void OwShadows_RefreshPalette(void)
 	}
 }
 
-//A field reload (e.g. the follower being restored after surfing) destroys every shadow sprite
-//but leaves hasShadow set on the objects, and GetGroundEffectFlags_Shadow bails out while it is set.
-//Clear such stale flags (one object per frame) so the ground effects can rebuild the shadow, and
-//rebuild the Pokemon follower's shadow right away instead of waiting for its first step.
+//A field reload destroys every shadow sprite but leaves hasShadow set on the
+//objects, and GetGroundEffectFlags_Shadow bails out while it is set.
+//Clear such stale flags (one object per frame) so the ground effects can rebuild the shadow.
 static void HealStaleShadows(void)
 {
 	static u8 sNextObject;
@@ -414,11 +411,6 @@ static void HealStaleShadows(void)
 
 	if (eventObject->active && eventObject->hasShadow && GetEventObjectShadowSprite(eventObject) == NULL)
 		eventObject->hasShadow = FALSE;
-
-	if (IsFollowerPokemon()
-	&& gFollowerState.objId < EVENT_OBJECTS_COUNT
-	&& !gEventObjects[gFollowerState.objId].invisible)
-		EnsureEventObjectShadow(&gEventObjects[gFollowerState.objId]);
 }
 
 void Task_WeatherMainHook(u8 taskId)

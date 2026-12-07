@@ -1977,24 +1977,6 @@ map \map
 	callasm ClearMiniBox
 .endm
 
-.macro followerfaceplayer
-callasm FollowerMonFacePlayer
-.endm
-
-.macro hidefollowermon
-callasm CreateSparkleSprite
-callasm HideFollower
-.endm
-
-.macro showfollowermon
-callasm CreateSparkleSprite
-callasm ShowFollowerMon
-.endm
-
-.macro storemonid
-callasm StoreFollowerMonInVar4004
-.endm
-
 .macro resetpokevial
 callasm ResetPokeVialUses
 .endm

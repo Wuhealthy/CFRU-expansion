@@ -21,7 +21,6 @@ void PrepTrainerB(void);
 void HasOneTrainerBeenDefeated(void);
 void MoveCameraToTrainerB(void);
 void TrainerFaceFix(void);
-void FollowerPositionFix(u8 offset);
 bool8 IsAutoRunEnabled(void);
 bool8 IsRunningDisallowed(u8 tile);
 bool8 IsCurrentAreaHotCave(void);

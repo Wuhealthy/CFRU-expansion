@@ -39,7 +39,6 @@
 #include "../include/new/build_pokemon.h"
 #include "../include/new/dns.h"
 #include "../include/new/evolution.h"
-#include "../include/new/follow_me.h"
 #include "../include/new/form_change.h"
 #include "../include/new/item.h"
 #include "../include/new/learn_move.h"
@@ -1135,9 +1134,6 @@ SKIP_FIELD_MOVES:
 
 static bool8 SetUpFieldMove_Fly(void)
 {
-        if (gFollowerState.inProgress && !(gFollowerState.flags & FOLLOWER_FLAG_CAN_LEAVE_ROUTE))
-                return FALSE;
-
         #ifdef UNBOUND
         if (GetCurrentRegionMapSectionId() == MAPSEC_NEWMOON_ISLAND
         && VarGet(VAR_DARKRAI_EVENT) < 3)
@@ -1161,9 +1157,6 @@ void CB2_ReturnToPartyMenuFromFlyMap(void)
 #define FieldCallback_Surf (void*) (0x812497C | 1)
 static bool8 SetUpFieldMove_Surf(void)
 {
-        if (gFollowerState.inProgress && !(gFollowerState.flags & FOLLOWER_FLAG_CAN_SURF))
-                return FALSE;
-
         if (IsCurrentAreaVolcano())
                 return FALSE;
 
@@ -1187,9 +1180,6 @@ static bool8 SetUpFieldMove_Waterfall(void)
 {
         s16 x, y;
 
-        if (gFollowerState.inProgress && !(gFollowerState.flags & FOLLOWER_FLAG_CAN_WATERFALL))
-                return FALSE;
-
         GetXYCoordsOneStepInFrontOfPlayer(&x, &y);
         if (MetatileBehavior_IsWaterfall(MapGridGetMetatileBehaviorAt(x, y)) == TRUE && IsPlayerSurfingNorthOrSouth() == TRUE)
         {
@@ -1204,9 +1194,6 @@ static bool8 SetUpFieldMove_Waterfall(void)
 #define FieldCallback_Teleport (void*) (0x80F6730 | 1)
 static bool8 SetUpFieldMove_Teleport(void)
 {
-        if (gFollowerState.inProgress && !(gFollowerState.flags & FOLLOWER_FLAG_CAN_LEAVE_ROUTE))
-                return FALSE;
-
         if (Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType) == TRUE)
         {
                 gFieldCallback2 = FieldCallback_PrepareFadeInFromMenu;
@@ -1225,9 +1212,6 @@ static void FieldCallback_Dive(void)
 
 static bool8 SetUpFieldMove_Dive(void)
 {
-        if (gFollowerState.inProgress && !(gFollowerState.flags & FOLLOWER_FLAG_CAN_DIVE))
-                return FALSE;
-
         if (!HasBadgeToUseFieldMove(FIELD_MOVE_DIVE))
                 return FALSE;
 
@@ -1265,9 +1249,6 @@ static void FieldCallback_RockClimb(void)
 
 static bool8 SetUpFieldMove_RockClimb(void)
 {
-        if (gFollowerState.inProgress && !(gFollowerState.flags & FOLLOWER_FLAG_CAN_ROCK_CLIMB))
-                return FALSE;
-
         if (IsPlayerFacingRockClimbableWall())
         {
                 gFieldCallback2 = FieldCallback_PrepareFadeInFromMenu;
@@ -1347,18 +1328,12 @@ void sp100_CanPlayerUseFlashInCurrentLocation(void)
 void sp101_CanPlayerFlyInCurrentLocation(void)
 {
         gSpecialVar_LastResult = FALSE;
-        if (gFollowerState.inProgress && !(gFollowerState.flags & FOLLOWER_FLAG_CAN_LEAVE_ROUTE))
-                return;
-
         gSpecialVar_LastResult = Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType);
 }
 
 void sp102_IsPlayerFacingSurfableWater(void)
 {
         gSpecialVar_LastResult = FALSE;
-        if (gFollowerState.inProgress && !(gFollowerState.flags & FOLLOWER_FLAG_CAN_SURF))
-                return;
-
         gSpecialVar_LastResult = IsPlayerFacingSurfableFishableWater();
 }
 
@@ -1368,27 +1343,18 @@ void sp103_IsPlayerFacingClimbableWaterfall(void)
         GetXYCoordsOneStepInFrontOfPlayer(&x, &y);
 
         gSpecialVar_LastResult = FALSE;
-        if (gFollowerState.inProgress && !(gFollowerState.flags & FOLLOWER_FLAG_CAN_WATERFALL))
-                return;
-
         gSpecialVar_LastResult = MetatileBehavior_IsWaterfall(MapGridGetMetatileBehaviorAt(x, y)) && IsPlayerSurfingNorthOrSouth();
 }
 
 void sp104_IsPlayerOnDiveableWater(void)
 {
         gSpecialVar_LastResult = FALSE;
-        if (gFollowerState.inProgress && !(gFollowerState.flags & FOLLOWER_FLAG_CAN_DIVE))
-                return;
-
         gSpecialVar_LastResult = TrySetDiveWarp();
 }
 
 void sp105_IsPlayerFacingClimbableWall(void)
 {
         gSpecialVar_LastResult = FALSE;
-        if (gFollowerState.inProgress && !(gFollowerState.flags & FOLLOWER_FLAG_CAN_ROCK_CLIMB))
-                return;
-
         gSpecialVar_LastResult = IsPlayerFacingRockClimbableWall();
 }
 

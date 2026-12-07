@@ -8,7 +8,6 @@ gBattleMineStreaks = 0x2026B40;
 gBattleCircusStreaks = 0x2026B50;
 gRingChallengeStreaks = 0x2028FC0;
 gLastUsedBall = 0x203B774;
-gFollowerState = 0x203B818;
 gDontFadeWhite = 0x203C756;
 gDexNavSearchLevels = 0x203C75C;
 gNewBS = 0x203E038;
@@ -2190,7 +2189,7 @@ gText_ButtonTypeLEqualsA = 0x8419e4b;
 gText_ButtonTypeLR = 0x8419e4f;
 gText_FrameType = 0x8419e52;
 
-/* Following Mon */
+/* Vanilla symbols used by the engine */
 FieldClearVBlankHBlankCallbacks = 0x80569BC | 1;
 
 /* Item Expansion */

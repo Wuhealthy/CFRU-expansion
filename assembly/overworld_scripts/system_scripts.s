@@ -1395,7 +1395,6 @@ EndScript:
 .global SystemScript_StartDexNavBattle
 SystemScript_StartDexNavBattle:
 	lockall
-	call FollowerPositionFixScript
 	special SPECIAL_STOP_SOUNDS
 	sound 0x15 @;Exclaim
 	applymovement PLAYER m_PlayerExclaim
@@ -1427,15 +1426,6 @@ SystemScript_DexNavDetector:
 
 m_PlayerExclaim: .byte exclaim, end_m
 m_PlayerConfused: .byte say_question, end_m
-
-@;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-
-.global SystemScript_WaitForFollower
-SystemScript_WaitForFollower:
-	lock
-	pause 0x10
-	release
-	end
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -1628,11 +1618,8 @@ EventScript_RockClimbEnd:
 .global EventScript_RockClimb
 EventScript_RockClimb:
 	lockall
-	call FollowerIntoPlayerScript
-	callasm HideFollower
 	dofieldeffect FLDEFF_USE_ROCK_CLIMB
 	waitfieldeffect FLDEFF_USE_ROCK_CLIMB
-	callasm FollowMe_WarpSetEnd
 	releaseall
 	end
 
@@ -1743,22 +1730,17 @@ EventScript_UseWaterfall_Ask:
 	compare LASTRESULT NO
 	if equal _goto EventScript_WaterfallEnd
 	lockall
-	call FollowerIntoPlayerScript
-	callasm HideFollower
 	msgbox 0x81BDFD7 MSG_KEEPOPEN
 
 EventScript_UseWaterfall_SkipMsg:
 	setanimation 0x0 0x8004
 	doanimation 0x2B
-	callasm FollowMe_WarpSetEnd
 EventScript_WaterfallEnd:
 	releaseall
 	end
 
 EventScript_UseWaterfall_SkipAsk:
 	lockall
-	call FollowerIntoPlayerScript
-	callasm HideFollower
 	goto EventScript_UseWaterfall_SkipMsg
 
 .global EventScript_WallOfWater
@@ -1777,10 +1759,7 @@ EventScript_UseADMWaterfall:
 	if equal _goto EventScript_WaterfallEnd
 EventScript_UseADMWaterfall_SkipAsk:
 	lockall
-	call FollowerIntoPlayerScript
-	callasm HideFollower
 	callasm DoWaterfallWithNoShowMon
-	callasm FollowMe_WarpSetEnd
 	releaseall
 	end
 
@@ -1817,14 +1796,6 @@ EventScript_UseSurf_CheckAnswer:
 	if equal _goto EventScript_SurfEnd
 	lockall
 	msgbox 0x81BDFD7 MSG_KEEPOPEN
-	checkflag 0x4BD
-	if equal _goto EventScript_FollowerMonWasOn
-
-EventScript_FollowerMonWasOn:
-	setflag 0xA07
-	callasm CreateSparkleSprite
-	hidefollowermon
-
 EventScript_UseSurf_SkipAsk:
 	lockall
 	setanimation 0x0 0x8004
@@ -1918,8 +1889,6 @@ EventScript_UseDive_Ask:
 	if equal _goto EventScript_EndDive
 EventScript_UseDive_SkipAsk:
 	lockall
-	call FollowerIntoPlayerScript
-	callasm HideFollower
 	msgbox 0x81BDFD7 MSG_NORMAL
 	setanimation 0x0 0x8004
 	setanimation 0x1 1
@@ -1951,14 +1920,11 @@ EventScript_UseDiveUnderwater_Ask:
 	if equal _goto EventScript_EndSurface
 EventScript_UseDiveUnderwater_SkipAsk:
 	lockall
-	call FollowerIntoPlayerScript
-	callasm HideFollower
 	msgbox 0x81BDFD7 MSG_NORMAL
 	setanimation 0x0 0x8004
 	setanimation 0x1 1
 	doanimation FLDEFF_USE_DIVE
 	waitanimation FLDEFF_USE_DIVE
-	callasm FollowMe_SetIndicatorToRecreateSurfBlob
 	waitstate
 	goto EventScript_EndSurface
 
@@ -1982,8 +1948,6 @@ EventScript_UseADMDive_Ask:
 	if equal _goto EventScript_EndDive
 EventScript_UseADMDive_SkipAsk:
 	lockall
-	call FollowerIntoPlayerScript
-	callasm HideFollower
 	msgbox gText_UsedADMDive MSG_KEEPOPEN
 	closeonkeypress
 	callasm DoDiveWarpSkipShowMon
@@ -2001,12 +1965,9 @@ EventScript_UseADMDiveUnderwater_Ask:
 	if equal _goto EventScript_EndSurface
 EventScript_UseADMDiveUnderwater_SkipAsk:
 	lockall
-	call FollowerIntoPlayerScript
-	callasm HideFollower
 	msgbox gText_UsedADMDiveResurface MSG_KEEPOPEN
 	closeonkeypress
 	callasm DoDiveWarpSkipShowMon
-	callasm FollowMe_SetIndicatorToRecreateSurfBlob
 	waitstate
 	goto EventScript_EndSurface
 
@@ -2061,8 +2022,6 @@ EventScript_Ladder:
 	compare PLAYERFACING RIGHT
 	if equal _goto EventScript_FacingLadderSideways
 	lockall
-	call FollowerIntoPlayerScript
-	callasm HideFollower
 	special SPECIAL_DISMOUNT_BICYCLE
 	compare PLAYERFACING DOWN
 	if equal _goto EventScript_LadderDown
@@ -2101,7 +2060,6 @@ EventScript_LadderEnd:
 
 EventScript_LadderFinish:
 	waitmovement PLAYER
-	callasm FollowMe_WarpSetEnd
 	releaseall
 	end
 

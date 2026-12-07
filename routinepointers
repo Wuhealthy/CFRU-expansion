@@ -145,14 +145,10 @@ sp0CC_CanLearnDracoMeteorInParty 08160090
 
 sp0CF_BufferAbilityName 0816009C
 sp0D0_PokemonInPartyThatCanLearnTMHM 081600A0
-sp0D1_SetUpFollowerSprite 081600A4
-sp0D2_DestroyFollowerSprite 081600A8
-sp0D3_FaceFollowerSprite 081600AC
 
 sp0D9_GetHour 81600C4
 sp0DA_GetDayOfWeek 81600C8
 
-sp0E1_DoesPlayerHaveFollower 81600E4
 sp0E2_IsDexNavCompleteHere 81600E8
 sp0E4_ShowItemSpriteOnFindObtain 81600F0
 sp0E5_ClearItemSpriteAfterFindObtain 81600F4
@@ -275,7 +271,7 @@ CB2_PartyMenuFromField 801D7FC
 CB2_ItemMenuFromField 801D800
 #endif
 
-##Part 2 of Follower Mon Hook
+##Install engine CB2_ReturnToField (part 2; byte patch in bytereplacement is part 1)
 CB2_ReturnToField 080567E8
 
 CB2_ReturnToFieldWithOpenMenuHook 806F4E4

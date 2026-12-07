@@ -127,21 +127,9 @@ static u8 GetWhoStrikesFirstUseLastBracketCalc(u8 bank1, u8 bank2);
 static u32 BoostSpeedInWeather(ability_t ability, u8 itemEffect, u32 speed, u8 bank);
 static u32 BoostSpeedByItemEffect(u8 itemEffect, u8 itemQuality, u16 species, u32 speed, bool8 isDynamaxed);
 static void TryClearLevelCapKeptOn(void);
-extern void RemoveFollowerBeforeBattle(void);
 
 void HandleNewBattleRamClearBeforeBattle(void)
 {
-	if (MetatileBehavior_IsSurfableWaterOrUnderwater(MapGridGetMetatileBehaviorAt(
-		gEventObjects[gPlayerAvatar->eventObjectId].currentCoords.x,
-		gEventObjects[gPlayerAvatar->eventObjectId].currentCoords.y)))
-	{
-		// Player on water — surf encounter
-		FlagSet(FLAG_FOLLOWER_WAS_SURFING);         // Mark surf follower state
-	}
-	else
-	{
-		RemoveFollowerBeforeBattle();               // Land/normal battle
-	}
 	gNewBS = Calloc(sizeof(struct NewBattleStruct));
 	// Do not clear through 0x203E038: that address stores gNewBS itself.
 	// The u16 ability popup expansion has state on both sides of the pointer,

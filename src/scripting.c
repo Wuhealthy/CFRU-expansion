@@ -3227,21 +3227,6 @@ void ClearMiniBox(void)
     RemoveWindow(sSafariZoneStatsWindowId);
 	CopyWindowToVram(sSafariZoneStatsWindowId, 2);
 }
-void StoreFollowerMonInVar4004(void)
-{
-    u16 species = SPECIES_NONE;
-
-    for (int i = 0; i < gPlayerPartyCount; i++) {
-        struct Pokemon* mon = &gPlayerParty[i];
-
-        if (!GetMonData(mon, MON_DATA_IS_EGG, NULL) && GetMonData(mon, MON_DATA_HP, NULL) > 0) {
-            species = GetMonData(mon, MON_DATA_SPECIES, NULL);
-            break;
-        }
-    }
-
-    VarSet(0x4004, species);
-}
 
 void Nuzlock_PokemonEraser(void)
 {

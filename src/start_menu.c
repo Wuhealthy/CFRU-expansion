@@ -295,10 +295,6 @@ void SetUpStartMenu(void)
 }
 
 extern u8 sRTCFrameCount;
-extern void RemoveFollowerBeforeBattle(void);
-extern void RestoreFollowerAfterBattle(void);
-extern void RestoreFollowerAfterMenu(void);
-extern void ChangeFollowerPalette(void);
 
 bool8 StartCB_HandleInput(void)
 {
@@ -355,19 +351,8 @@ bool8 StartCB_HandleInput(void)
 		PlaySE(SE_SELECT);
 		if (!StartMenuPokedexSanityCheck())
 			return FALSE;
-		sStartMenuCallback = sStartMenuActionTable[sStartMenuOrder[sStartMenuCursorPos]].func.u8_void; 
+		sStartMenuCallback = sStartMenuActionTable[sStartMenuOrder[sStartMenuCursorPos]].func.u8_void;
 		StartMenu_FadeScreenIfLeavingOverworld();
-		// Only remove follower for certain actions
-#ifdef BW_SAVING_SCREEN
-		if (sStartMenuOrder[sStartMenuCursorPos] != STARTMENU_EXIT &&
-			sStartMenuOrder[sStartMenuCursorPos] != STARTMENU_EXIT_LEFT && sStartMenuOrder[sStartMenuCursorPos] != STARTMENU_EXIT_RIGHT)
-#else
-		if (sStartMenuOrder[sStartMenuCursorPos] != STARTMENU_SAVE && sStartMenuOrder[sStartMenuCursorPos] != STARTMENU_EXIT &&
-			sStartMenuOrder[sStartMenuCursorPos] != STARTMENU_EXIT_LEFT && sStartMenuOrder[sStartMenuCursorPos] != STARTMENU_EXIT_RIGHT)
-#endif
-		{
-			RemoveFollowerBeforeBattle();
-		}
 		RemoveTimeBox();
 		return FALSE;
 	}
@@ -375,18 +360,6 @@ bool8 StartCB_HandleInput(void)
 	{
 		RemoveTimeBox();
 		DestroyHelpMessageWindow_();
-		// Only remove follower for certain actions
-#ifdef BW_SAVING_SCREEN
-		if (sStartMenuOrder[sStartMenuCursorPos] != STARTMENU_EXIT &&
-			sStartMenuOrder[sStartMenuCursorPos] != STARTMENU_EXIT_LEFT && sStartMenuOrder[sStartMenuCursorPos] != STARTMENU_EXIT_RIGHT)
-#else
-		if (sStartMenuOrder[sStartMenuCursorPos] != STARTMENU_SAVE && sStartMenuOrder[sStartMenuCursorPos] != STARTMENU_EXIT &&
-			sStartMenuOrder[sStartMenuCursorPos] != STARTMENU_EXIT_LEFT && sStartMenuOrder[sStartMenuCursorPos] != STARTMENU_EXIT_RIGHT)
-#endif
-		{
-			RestoreFollowerAfterMenu(); //Restore follower without the spawn effect after exiting a menu
-			ChangeFollowerPalette();
-		}
 		CloseStartMenu();
 		return TRUE;
 	}
@@ -417,7 +390,6 @@ bool8 StartMenuHasOption(u8 option)
 #ifdef BW_SAVING_SCREEN
      if (option == STARTMENU_SAVE)
      {
-         RemoveFollowerBeforeBattle();
          RemoveTimeBox();
      }
 #endif

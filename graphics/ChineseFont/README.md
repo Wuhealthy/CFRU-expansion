@@ -2,9 +2,9 @@
 
 `chinese_font.bin` is the CJK font patch extracted byte-for-byte from an external
 FireRed 汉字库 patch (diff of `test - 副本1.gba` vs `test - 副本.gba`, 2026-10-28).
-It is written into the ROM by `scripts/insert.py` **dynamically**, right after the
-follower-mon sprites (4-byte aligned), so it moves safely if the follower-mon data
-grows. The blob's internal font-base pointers and the six code-hook literals are
+It is written into the ROM by `scripts/insert.py` **dynamically** at file offset
+`MON_OW_OFFSET` (0xF00000). The blob's internal font-base pointers and the six
+code-hook literals are
 relocated to the runtime address at insert time (see `CHINESE_FONT_POINTERS` /
 `CHINESE_FONT_HOOKS` in insert.py). The blob was extracted at file offset 0x129B404
 (GBA 0x0929B404); `CHINESE_FONT_BLOB_BASE` asserts those original pointer values
@@ -50,8 +50,8 @@ charmap.tbl on purpose. Lead bytes 0x37–0x3F map to glyphs 0x1B05–0x1B0D
 
 ## Build integration
 
-- Blob + 6 dynamic hooks are applied by `scripts/insert.py` directly after the
-  follower-mon sprites, with a capacity guard against the engine (0x1350000).
+- Blob + 6 dynamic hooks are applied by `scripts/insert.py` at `MON_OW_OFFSET`
+  (0xF00000), with a capacity guard against the engine (0x1350000).
 - The 7 static byte patches live in `bytereplacement` under `##Chinese Font`.
 - Verification (2026-10-28): a full build equals the external patch ROM shifted
   to the dynamic address — byte-for-byte identical pointer/relocation semantics.

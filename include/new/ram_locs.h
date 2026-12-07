@@ -151,8 +151,7 @@ extern u16 gLastUsedBall; //0x203B774
 //#define sPalRefs ((PalRef*) 0x203B7D4)	// 16 sprites * 4 bytes each = 0x40 bytes
 
 #define gPlayerCoins (*((u32*) 0x203B814))
-//#define gFollowerState ((struct Follower*) 0x203B818) //Approximately ~20 bytes, use 24 to be safe
-//extern bool8 gIgnoredDNSPalIndices[32][16] //0x203B830
+//extern bool8 gIgnoredDNSPalIndices[32][16] //0x203B818
 //extern struct Roamer gRoamers[10] //0x203BA30
 //extern struct ItemSlot gBagRegularItems[450] //0x203BB20
 //extern struct ItemSlot gBagKeyItems[75] //0x203C228
@@ -204,7 +203,7 @@ extern u16 gLastDexNavSpecies; //0x203E086
 extern u8 gScored3CritsInBattle; //0x203E0C6
 //0x203E0C7: gNBLastTab (new_bag.c宏声明,勿在此extern同名)
 #define sQuestMenuFromNewStartMenu (*((bool8*) 0x203E0C8)) //Quest Menu:任务菜单从新开始菜单打开的标志(勿再用链接器.bss存此类标志)
-//0x203E0CA - 0x203E0CD: last follower texts (follower_mon_messages.c)
+//0x203E0CA - 0x203E0CD: free
 
 //DON'T GO PAST 0x203E0D4 for BTS!
 //extern struct CompressedPokemon gTempTeamBackup[6] //0x203E1A4

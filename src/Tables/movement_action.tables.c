@@ -9,7 +9,6 @@
 #include "../../include/event_object_movement.h"
 #include "../../include/constants/event_object_movement_constants.h"
 #include "../../include/constants/event_objects.h"
-#include "../../include/new/follow_me.h"
 #include "../../include/new/movement_action_table.h"
 
 #ifdef OW_SHADOWS
@@ -21,8 +20,6 @@ extern void SetEventObjectShadowVisibility(struct EventObject *eventObject, bool
 extern struct EventObject gObjectEvents[EVENT_OBJECTS_COUNT];
 extern struct LinkPlayerEventObject gLinkPlayerEventObjects[4];
 
-bool8 (*const gMovementTypeFuncs_FollowingPokemon[])(struct EventObject *, struct Sprite *);
-const u8* GetFollowerScriptPointer(void);
 
 #define movement_type_def(setup, table) \
 static u8 setup##_callback(struct EventObject *, struct Sprite *);\
@@ -35,7 +32,6 @@ static u8 setup##_callback(struct EventObject *objectEvent, struct Sprite *sprit
     return table[sprite->data[1]](objectEvent, sprite);\
 }
 
-u8 (*const gMovementActionFuncs_FollowingPokemon[])(struct EventObject *, struct Sprite *);
 
 u8 MovementAction_Finish(struct EventObject *objectEvent __attribute__((unused)), struct Sprite *sprite __attribute__((unused)))
 {
@@ -65,7 +61,6 @@ u8 UpdateJumpAnim(struct EventObject *objectEvent, struct Sprite *sprite, u8 cal
         ShiftStillEventObjectCoords(objectEvent);
         objectEvent->triggerGroundEffectsOnStop = TRUE;
         objectEvent->landingJump = TRUE;
-        if (!(gFollowerState.inProgress && objectEvent == &gEventObjects[gFollowerState.objId]))
             sprite->animPaused = TRUE;
     }
     return result;
@@ -1520,16 +1515,11 @@ const u8 gInitialMovementTypeFacingDirections2[MOVEMENT_TYPES_COUNT] = {
     [MOVEMENT_TYPE_WALK_SLOWLY_IN_PLACE_UP] = DIR_SOUTH,
     [MOVEMENT_TYPE_WALK_SLOWLY_IN_PLACE_LEFT] = DIR_SOUTH,
     [MOVEMENT_TYPE_WALK_SLOWLY_IN_PLACE_RIGHT] = DIR_SOUTH,
-    [MOVEMENT_TYPE_FOLLOWING_POKEMON] = DIR_SOUTH,
 };
 
 u8 GetEventObjectIdByLocalIdAndMap(u8 localId, u8 mapNum, u8 mapGroupId)
 {
-    if (localId == OBJ_EVENT_ID_FOLLOWER)
-    {
-        return GetFollowerObjectId();
-    }
-    else if (localId < EVENT_OBJ_ID_PLAYER)
+    if (localId < EVENT_OBJ_ID_PLAYER)
     {
         return GetEventObjectIdByLocalIdAndMapInternal(localId, mapNum, mapGroupId);
     }
@@ -1557,42 +1547,10 @@ void RemoveEventObjectsOutsideView(void)
         {
             struct EventObject *objectEvent = &gEventObjects[i];
 
-            if (objectEvent->active && !objectEvent->isPlayer && i != GetFollowerObjectId())
+            if (objectEvent->active && !objectEvent->isPlayer)
                 RemoveEventObjectIfOutsideView(objectEvent);
         }
     }
-}
-
-movement_type_def(MovementType_FollowingPokemon, gMovementTypeFuncs_FollowingPokemon)
-
-bool8 MovementType_FollowingPokemon_Step0(struct EventObject *objectEvent, struct Sprite *sprite)
-{
-    ClearEventObjectMovement(objectEvent, sprite);
-    sprite->data[1] = 1;
-    return TRUE;
-}
-
-bool8 MovementType_FollowingPokemon_Step1(struct EventObject *objectEvent, struct Sprite *sprite)
-{
-    EventObjectSetSingleMovement(objectEvent, sprite, MOVEMENT_ACTION_FOLLOWING_POKEMON);
-    sprite->data[1] = 2;
-    return TRUE;
-}
-
-bool8 MovementType_FollowingPokemon_Step2(struct EventObject *objectEvent, struct Sprite *sprite)
-{
-    if (EventObjectExecSingleMovementAction(objectEvent, sprite))
-    {
-        objectEvent->singleMovementActive = FALSE;
-        sprite->data[1] = 3;
-    }
-    return FALSE;
-}
-
-bool8 MovementType_FollowingPokemon_Step3(struct EventObject *objectEvent __attribute__((unused)), struct Sprite *sprite)
-{
-    sprite->data[1] = 1;
-    return TRUE;
 }
 
 bool8 UpdateMovementNormal(struct EventObject *objectEvent, struct Sprite *sprite)
@@ -1601,7 +1559,6 @@ bool8 UpdateMovementNormal(struct EventObject *objectEvent, struct Sprite *sprit
     {
         ShiftStillEventObjectCoords(objectEvent);
         objectEvent->triggerGroundEffectsOnStop = TRUE;
-        if (!(gFollowerState.inProgress && objectEvent == &gEventObjects[gFollowerState.objId]))
             sprite->animPaused = TRUE;
         return TRUE;
     }
@@ -1620,11 +1577,6 @@ bool8 MovementAction_WalkNormalDown_Step1(struct EventObject *objectEvent, struc
 
 bool8 MovementAction_WalkNormalDown_Step0(struct EventObject *objectEvent, struct Sprite *sprite)
 {
-    if(gFollowerState.inProgress && objectEvent == &gEventObjects[gFollowerState.objId])
-    {
-		sprite->pos2.x = 0;
-	}
-
     InitMovementNormal(objectEvent, sprite, DIR_SOUTH, MOVE_SPEED_NORMAL);
     return MovementAction_WalkNormalDown_Step1(objectEvent, sprite);
 }
@@ -1647,11 +1599,6 @@ static bool8 MovementAction_WalkNormalUp_Step1(struct EventObject *objectEvent, 
 
 bool8 MovementAction_WalkNormalUp_Step0(struct EventObject *objectEvent, struct Sprite *sprite)
 {
-    if(gFollowerState.inProgress && objectEvent == &gEventObjects[gFollowerState.objId])
-    {
-		sprite->pos2.x = 0;
-	}
-
     InitMovementNormal(objectEvent, sprite, DIR_NORTH, MOVE_SPEED_NORMAL);
     return MovementAction_WalkNormalUp_Step1(objectEvent, sprite);
 }
@@ -1674,11 +1621,6 @@ static bool8 MovementAction_WalkNormalLeft_Step1(struct EventObject *objectEvent
 
 bool8 MovementAction_WalkNormalLeft_Step0(struct EventObject *objectEvent, struct Sprite *sprite)
 {
-    if(gFollowerState.inProgress && objectEvent == &gEventObjects[gFollowerState.objId])
-    {
-		sprite->pos2.x = 0;
-	}
-
     InitMovementNormal(objectEvent, sprite, DIR_WEST, MOVE_SPEED_NORMAL);
     return MovementAction_WalkNormalLeft_Step1(objectEvent, sprite);
 }
@@ -1701,11 +1643,6 @@ static bool8 MovementAction_WalkNormalRight_Step1(struct EventObject *objectEven
 
 bool8 MovementAction_WalkNormalRight_Step0(struct EventObject *objectEvent, struct Sprite *sprite)
 {
-    if(gFollowerState.inProgress && objectEvent == &gEventObjects[gFollowerState.objId])
-    {
-		sprite->pos2.x = 0;
-	}
-
     InitMovementNormal(objectEvent, sprite, DIR_EAST, MOVE_SPEED_NORMAL);
     return MovementAction_WalkNormalRight_Step1(objectEvent, sprite);
 }
@@ -1729,11 +1666,6 @@ static bool8 MovementAction_Jump2Down_Step1(struct EventObject *objectEvent, str
 
 static bool8 MovementAction_Jump2Down_Step0(struct EventObject *objectEvent, struct Sprite *sprite)
 {
-    if(gFollowerState.inProgress && objectEvent == &gEventObjects[gFollowerState.objId])
-    {
-		sprite->pos2.x = 0;
-	}
-
     InitJumpRegular(objectEvent, sprite, DIR_SOUTH, JUMP_DISTANCE_FAR, JUMP_TYPE_HIGH);
     return MovementAction_Jump2Down_Step1(objectEvent, sprite);
 }
@@ -1757,11 +1689,6 @@ static bool8 MovementAction_Jump2Up_Step1(struct EventObject *objectEvent, struc
 
 static bool8 MovementAction_Jump2Up_Step0(struct EventObject *objectEvent, struct Sprite *sprite)
 {
-    if(gFollowerState.inProgress && objectEvent == &gEventObjects[gFollowerState.objId])
-    {
-        sprite->pos2.x = 0;
-    }
-
     InitJumpRegular(objectEvent, sprite, DIR_NORTH, JUMP_DISTANCE_FAR, JUMP_TYPE_HIGH);
     return MovementAction_Jump2Up_Step1(objectEvent, sprite);
 }
@@ -1785,10 +1712,6 @@ static bool8 MovementAction_Jump2Left_Step1(struct EventObject *objectEvent, str
 
 static bool8 MovementAction_Jump2Left_Step0(struct EventObject *objectEvent, struct Sprite *sprite)
 {
-    if(gFollowerState.inProgress && objectEvent == &gEventObjects[gFollowerState.objId])
-    {
-        sprite->pos2.x = 0;
-    }
     InitJumpRegular(objectEvent, sprite, DIR_WEST, JUMP_DISTANCE_FAR, JUMP_TYPE_HIGH);
     return MovementAction_Jump2Left_Step1(objectEvent, sprite);
 }
@@ -1812,11 +1735,6 @@ static bool8 MovementAction_Jump2Right_Step1(struct EventObject *objectEvent, st
 
 static bool8 MovementAction_Jump2Right_Step0(struct EventObject *objectEvent, struct Sprite *sprite)
 {
-    if(gFollowerState.inProgress && objectEvent == &gEventObjects[gFollowerState.objId])
-    {
-        sprite->pos2.x = 0;
-    }
-
     InitJumpRegular(objectEvent, sprite, DIR_EAST, JUMP_DISTANCE_FAR, JUMP_TYPE_HIGH);
     return MovementAction_Jump2Right_Step1(objectEvent, sprite);
 }
@@ -1839,11 +1757,6 @@ static bool8 MovementAction_PlayerRunDown_Step1(struct EventObject *eventObject,
 
 static bool8 MovementAction_PlayerRunDown_Step0(struct EventObject *eventObject, struct Sprite *sprite)
 {
-    if(gFollowerState.inProgress && eventObject == &gEventObjects[gFollowerState.objId])
-    {
-        sprite->pos2.x = 0;
-    }
-
     OldStartRunningAnim(eventObject, sprite, DIR_SOUTH);
     return MovementAction_PlayerRunDown_Step1(eventObject, sprite);
 }
@@ -1866,11 +1779,6 @@ static bool8 MovementAction_PlayerRunUp_Step1(struct EventObject *eventObject, s
 
 static bool8 MovementAction_PlayerRunUp_Step0(struct EventObject *eventObject, struct Sprite *sprite)
 {
-    if(gFollowerState.inProgress && eventObject == &gEventObjects[gFollowerState.objId])
-    {
-        sprite->pos2.x = 0;
-    }
-
     OldStartRunningAnim(eventObject, sprite, DIR_NORTH);
     return MovementAction_PlayerRunUp_Step1(eventObject, sprite);
 }
@@ -1893,11 +1801,6 @@ static bool8 MovementAction_PlayerRunLeft_Step1(struct EventObject *eventObject,
 
 static bool8 MovementAction_PlayerRunLeft_Step0(struct EventObject *eventObject, struct Sprite *sprite)
 {
-    if(gFollowerState.inProgress && eventObject == &gEventObjects[gFollowerState.objId])
-    {
-        sprite->pos2.x = 0;
-    }
-
     OldStartRunningAnim(eventObject, sprite, DIR_WEST);
     return MovementAction_PlayerRunLeft_Step1(eventObject, sprite);
 }
@@ -1920,11 +1823,6 @@ static bool8 MovementAction_PlayerRunRight_Step1(struct EventObject *eventObject
 
 static bool8 MovementAction_PlayerRunRight_Step0(struct EventObject *eventObject, struct Sprite *sprite)
 {
-    if(gFollowerState.inProgress && eventObject == &gEventObjects[gFollowerState.objId])
-    {
-        sprite->pos2.x = 0;
-    }
-
     OldStartRunningAnim(eventObject, sprite, DIR_EAST);
     return MovementAction_PlayerRunRight_Step1(eventObject, sprite);
 }
@@ -1933,175 +1831,6 @@ bool8 (*const sMovementActionFuncs_PlayerRunRight[])(struct EventObject *, struc
     MovementAction_PlayerRunRight_Step0,
     MovementAction_PlayerRunRight_Step1,
     MovementAction_PauseSpriteAnim,
-};
-
-u8 MovementAction_FollowingPokemon_Step0(struct EventObject *objectEvent __attribute__((unused)), struct Sprite *sprite)
-{    
-    if(sprite->animNum > 20)
-		sprite->animNum -= 45;
-        
-    switch(sprite->animNum % 4)
-    {
-        case 0:
-        case 1:
-            sprite->pos2.x = 0;
-            break;
-        case 2:
-            sprite->pos2.x = 0;
-            break;
-        case 3:
-            sprite->pos2.x = 0;
-            break;
-    }
-
-    SeekSpriteAnim(sprite, 0);
-	SetMovementDelay(sprite, 15);
-	sprite->data[2]++;
-	return FALSE;
-}
-
-u8 MovementAction_FollowingPokemon_Step1(struct EventObject *objectEvent __attribute__((unused)), struct Sprite *sprite)
-{
-	if(WaitForMovementDelay(sprite))
-	{
-		SeekSpriteAnim(sprite, 1);
-		sprite->data[2]++;
-		SetMovementDelay(sprite, 15);
-	}
-	return FALSE;
-}
-
-u8 MovementAction_FollowingPokemon_Step2(struct EventObject *objectEvent __attribute__((unused)), struct Sprite *sprite)
-{
-	if(WaitForMovementDelay(sprite))
-	{
-		SeekSpriteAnim(sprite, 2);
-		sprite->data[2]++;
-		SetMovementDelay(sprite, 15);
-	}
-	return FALSE;
-}
-
-u8 MovementAction_FollowingPokemon_Step3(struct EventObject *objectEvent __attribute__((unused)), struct Sprite *sprite)
-{
-	if(WaitForMovementDelay(sprite))
-	{
-		SeekSpriteAnim(sprite, 3);
-		sprite->data[2]++;
-		SetMovementDelay(sprite, 15);
-	}
-	return FALSE;
-}
-
-u8 MovementAction_FollowingPokemon_Step4(struct EventObject *objectEvent __attribute__((unused)), struct Sprite *sprite)
-{
-	if(WaitForMovementDelay(sprite))
-		sprite->data[2]++;
-
-	return FALSE;
-}
-
-void RecreateObjectEvent(struct EventObject *objectEvent, struct Sprite *sprite)
-{
-    u8 newSpriteId;
-    struct EventObjectTemplate clone;
-    struct EventObject backupFollower = *objectEvent;
-    backupFollower.graphicsId = objectEvent->graphicsId;
-    DestroySprite(sprite);
-    RemoveEventObject(objectEvent);
-
-    clone = *GetEventObjectTemplateByLocalIdAndMap(objectEvent->localId, objectEvent->mapNum, objectEvent->mapGroup);
-    clone.graphicsId = objectEvent->graphicsId;
-
-    objectEvent = &gObjectEvents[TrySpawnEventObjectTemplate(&clone, gSaveBlock1->location.mapNum, gSaveBlock1->location.mapGroup, clone.x, clone.y)];
-    newSpriteId = objectEvent->spriteId;
-    *objectEvent = backupFollower;
-    objectEvent->spriteId = newSpriteId;
-}
-
-u8 MovementAction_FollowingPokemon_FaceSouth_Step0(struct EventObject *objectEvent, struct Sprite *sprite)
-{
-    RecreateObjectEvent(objectEvent, sprite);
-    sprite->animNum = 0;
-    MoveEventObjectToMapCoords(objectEvent, objectEvent->currentCoords.x, objectEvent->currentCoords.y);
-    sprite->data[2]++;
-    return FALSE;
-}
-
-u8 MovementAction_FollowingPokemon_FaceNorth_Step0(struct EventObject *objectEvent, struct Sprite *sprite)
-{
-    RecreateObjectEvent(objectEvent, sprite);
-    sprite->animNum = 1;
-    MoveEventObjectToMapCoords(objectEvent, objectEvent->currentCoords.x, objectEvent->currentCoords.y);
-    sprite->data[2]++;
-    return FALSE;
-}
-
-u8 MovementAction_FollowingPokemon_FaceWest_Step0(struct EventObject *objectEvent, struct Sprite *sprite)
-{
-    RecreateObjectEvent(objectEvent, sprite);
-    sprite->animNum = 2;
-    sprite->pos2.x = 0;
-    MoveEventObjectToMapCoords(objectEvent, objectEvent->currentCoords.x, objectEvent->currentCoords.y);
-    sprite->data[2]++;
-    return FALSE;
-}
-
-u8 MovementAction_FollowingPokemon_FaceEast_Step0(struct EventObject *objectEvent, struct Sprite *sprite)
-{
-    RecreateObjectEvent(objectEvent, sprite);
-    sprite->animNum = 3;
-    sprite->pos2.x = 0;
-    MoveEventObjectToMapCoords(objectEvent, objectEvent->currentCoords.x, objectEvent->currentCoords.y);
-    sprite->data[2]++;
-    return FALSE;
-}
-
-u8 (*const gMovementActionFuncs_FollowingPokemon[])(struct EventObject *, struct Sprite *) = {
-    MovementAction_FollowingPokemon_Step0,
-    MovementAction_FollowingPokemon_Step1,
-	MovementAction_FollowingPokemon_Step2,
-	MovementAction_FollowingPokemon_Step3,
-	MovementAction_FollowingPokemon_Step4,
-    MovementAction_Finish,
-};
-
-u8 (*const gMovementActionFuncs_FollowingPokemon_FaceSouth[])(struct EventObject *, struct Sprite *) = {
-    MovementAction_FollowingPokemon_FaceSouth_Step0,
-    MovementAction_Finish,
-};
-
-u8 (*const gMovementActionFuncs_FollowingPokemon_FaceNorth[])(struct EventObject *, struct Sprite *) = {
-    MovementAction_FollowingPokemon_FaceNorth_Step0,
-    MovementAction_Finish,
-};
-
-u8 (*const gMovementActionFuncs_FollowingPokemon_FaceWest[])(struct EventObject *, struct Sprite *) = {
-    MovementAction_FollowingPokemon_FaceWest_Step0,
-    MovementAction_Finish,
-};
-
-u8 (*const gMovementActionFuncs_FollowingPokemon_FaceEast[])(struct EventObject *, struct Sprite *) = {
-    MovementAction_FollowingPokemon_FaceEast_Step0,
-    MovementAction_Finish,
-};
-
-// NEW
-u16 GetMiniStepCount(u8 speed)
-{
-    return (u16)sStepTimes[speed];
-}
-
-void RunMiniStep(struct Sprite *sprite, u8 speed, u8 currentFrame)
-{
-    sNpcStepFuncTables[speed][currentFrame](sprite, sprite->data[3]);
-}
-
-bool8 (*const gMovementTypeFuncs_FollowingPokemon[])(struct EventObject *, struct Sprite *) = {
-    (bool8 (*)(struct EventObject *, struct Sprite *))MovementType_FollowingPokemon_Step0,
-    (bool8 (*)(struct EventObject *, struct Sprite *))MovementType_FollowingPokemon_Step1,
-    (bool8 (*)(struct EventObject *, struct Sprite *))MovementType_FollowingPokemon_Step2,
-    (bool8 (*)(struct EventObject *, struct Sprite *))MovementType_FollowingPokemon_Step3,
 };
 
 const u8 *GetInteractedEventObjectScript(struct MapPosition *position, u8 metatileBehavior, u8 direction)
@@ -2128,15 +1857,7 @@ const u8 *GetInteractedEventObjectScript(struct MapPosition *position, u8 metati
     gSpecialVar_LastTalked = gEventObjects[EventObjectId].localId;
     gSpecialVar_PlayerFacing = direction;
 
-    if (EventObjectId == GetFollowerObjectId())//(gObjectEvents[EventObjectId].localId == OBJ_EVENT_ID_FOLLOWER)
-	{
-		if(gObjectEvents[EventObjectId].invisible == FALSE)
-			script = GetFollowerScriptPointer();
-		else
-			return NULL;
-	}
-    else
-        script = GetEventObjectScriptPointerByEventObjectId(EventObjectId);
+    script = GetEventObjectScriptPointerByEventObjectId(EventObjectId);
 
     script = GetRamScript(gSpecialVar_LastTalked, script);
     return script;
@@ -2381,11 +2102,6 @@ const struct MovementTable sMovementActionFuncs[] =
     {sMovementActionFuncs_WalkFast_UpRight_FaceUp},         //0xE3
     {sMovementActionFuncs_WalkFasterUpLeft_Left},           //0xE4
     {sMovementActionFuncs_WalkFasterUpRight_Right},         //0xE5
-    {gMovementActionFuncs_FollowingPokemon},                //0xE6
-    {gMovementActionFuncs_FollowingPokemon_FaceSouth},      //0xE7
-    {gMovementActionFuncs_FollowingPokemon_FaceNorth},      //0xE8
-    {gMovementActionFuncs_FollowingPokemon_FaceWest},       //0xE9
-    {gMovementActionFuncs_FollowingPokemon_FaceEast},       //0xEA
 };
 
 void (*const sMovementTypeCallbacks[MOVEMENT_TYPES_COUNT])(struct Sprite *) =
@@ -2471,5 +2187,4 @@ void (*const sMovementTypeCallbacks[MOVEMENT_TYPES_COUNT])(struct Sprite *) =
     [MOVEMENT_TYPE_WALK_SLOWLY_IN_PLACE_UP]               = (void*) 0x080632bc + 1,
     [MOVEMENT_TYPE_WALK_SLOWLY_IN_PLACE_LEFT]             = (void*) 0x080632e0 + 1,
     [MOVEMENT_TYPE_WALK_SLOWLY_IN_PLACE_RIGHT]            = (void*) 0x08060020 + 1,
-    [MOVEMENT_TYPE_FOLLOWING_POKEMON]                     = MovementType_FollowingPokemon,
 };

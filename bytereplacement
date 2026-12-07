@@ -749,7 +749,7 @@
 08250530 FF 00 FF 00 FF 00 FF 00 FF
 #endif
 
-## Part 1 of Follower Mon Hook
+## Install engine CB2_ReturnToField (part 1; repoint in routinepointers is part 2)
 080567DC 10 B5 02 4C 00 F0 04 F8 10 BD 00 00 FF FF FF FF 20 47
 
 ## Fix for bag animations
@@ -802,7 +802,7 @@
 #endif
 ##Chinese Font (extracted from external CHT font patch on test - 副本1.gba)
 ##Code+glyph blob lives at graphics/ChineseFont/chinese_font.bin; insert.py places it
-##dynamically right after the follower-mon sprites and writes the 6 code hooks itself
+##dynamically at MON_OW_OFFSET (0xF00000) and writes the 6 code hooks itself
 ##(their bytes embed the font blob's runtime address, so they cannot be static entries here).
 ##String converter: write terminator 0x00 instead of 0x0A after converted text
 080F80D0 00

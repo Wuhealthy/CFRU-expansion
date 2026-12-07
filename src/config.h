@@ -68,7 +68,6 @@
 #define FLAG_RAID_BATTLE 0x919 //When set, wild Pokemon will appear Dynamaxed and be fought Raid Battle style.
 #define FLAG_RAID_BATTLE_NO_FORCE_END 0x91A //When set, if FLAG_RAID_BATTLE is set, then raid battles won't be force ended.
 #define FLAG_FAST_BATTLE_MESSAGES 0x925 //When set, battle messages have no wait time once they've completed printing
-#define FLAG_FOLLOWER_IGNORE_ACTIVE_SCRIPT 0x926 //If set, the follower will reappear and move even when a script is in progress
 #define FLAG_KEEP_CONSUMABLE_ITEMS 0x927 //If set, consumable items are returned after battles
 #define FLAG_UNLOCKED_DEXNAV_HELD_ITEMS 0x92A //If set, possible held items will be displayed for wild Pokemon on the DexNav UI
 #define FLAG_DAILY_EVENTS_START 0xE00 //To flag + 0xFF, resets every new day.
@@ -369,12 +368,9 @@ enum //These vars need to be one after the other (hence the enum)
 #define VAR_RANDOM_WILD_SPECIES 0x515F //设置菜单随机野生遭遇开关。1=开启,野外自然遭遇的宝可梦随机化(排除Mega/极巨化/觉醒/道具变身等形态),并按徽章数限制种族值总和(0徽章300,每徽章+40,8徽章无上限,可遭遇580以上)
 #define VAR_BATTLE_MONEY_MULTIPLIER 0x5160 //设置菜单对战金钱倍率。0=正常,1/2/3/4依次为x2/x3/x5/x10,影响训练家奖金、啄钱金币等战斗所得(与幸运金币/庆祝之舞叠乘)
 #define VAR_TIME_OVERRIDE 0x5161 //设置菜单/L键日夜更改。0=跟随现实时间,1/2/3/4=强制早晨/白天/傍晚/夜晚(影响野外遭遇表、画面调色等所有时段判定;浆果树等按真实时钟的系统不受影响)
-#define VAR_FOLLOWER_MON_ENABLED 0x5162 //设置菜单跟随宝可梦开关。0=开启(默认),1=关闭
 
 /*Expansion specials!*/
 #define SIDEWAY_STAIRS_IMPLEMENTED //Uncomment if you're using Sideway Stairs patch.
-#define ENABLE_FOLLOWER_POKEMON // Comment out to disable the automatic overworld Pokemon follower.
-#define FOLLOWER_TALK_EMOTES //Shows an emote above the follower when you talk to it. Comment out to disable.
 #define MAX_POKEVIAL_USES 3  // Maximum uses before recharge
 #define VAR_POKEVIAL_USES 0x5155 // Use a free variable ID to track uses
 //#define REMOVE_CRITICAL_HITS //Uncomment this to remove critical hits.
@@ -388,7 +384,6 @@ enum //These vars need to be one after the other (hence the enum)
 #define FLAG_NUZLOCKE 0xA06 //If set nuzlock mode will be turned on
 #define VAR_WILD_BATTLE_COUNT 0x5156 //Counts number of wild battles, if >1 then NO_CATCHING is enabled.
 #define FLAG_VISITED_AREA_START 0x1300 //Flag that is set in a nuzlocke for every visited area (Helpful in tracking)
-#define FLAG_FOLLOWER_WAS_SURFING 0xA07 //Flag that sets when following pokemon starts surfing to restore it after a warp is used!
 //#define TERASTAL_FEATURE //Comment this line to remove Terastallization
 #define FLAG_TERA_BATTLE 0xA08 // Set this flag before a trainerbattle command to enable Terastallization
 //#define SHOW_TERA_TYPE_ICON_ON_SUMMARY_SCREEN // Comment this out if you want only the Tera Icon to be displayed on summary screen

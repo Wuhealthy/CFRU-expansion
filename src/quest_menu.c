@@ -904,7 +904,7 @@ static void Task_QuestMenuExit(u8 taskId)
     {
         //从新开始菜单打开:走存档界面同款返回(实测可用)。
         //CB2_ReturnToFieldFromDiploma 路径不执行 gFieldCallback2,开始菜单不会重开;
-        //必须走 CB2_ReturnToFieldWithOpenMenuHook,回田野后由 ReturnFieldOpenedMenuWithFollowerPalette
+        //必须走 CB2_ReturnToFieldWithOpenMenuHook,回田野后由 ReturnFieldOpenedMenuFromNewStartMenu
         //检查 sReturnToNewStartMenu 并 ShowNewStartMenu
         sQuestMenuFromNewStartMenu = FALSE;
         SetVBlankCallback(NULL);

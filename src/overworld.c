@@ -16,7 +16,6 @@
 #include "../include/field_weather.h"
 #include "../include/fieldmap.h"
 #include "../include/fldeff_misc.h"
-#include "../include/follower_mon.h"
 #include "../include/item.h"
 #include "../include/link.h"
 #include "../include/list_menu.h"
@@ -50,7 +49,6 @@
 #include "../include/new/dexnav.h"
 #include "../include/new/dynamic_ow_pals.h"
 #include "../include/new/item.h"
-#include "../include/new/follow_me.h"
 #include "../include/new/frontier.h"
 #include "../include/new/util.h"
 #include "../include/new/multi.h"
@@ -104,7 +102,6 @@ static bool8 IsRunningDisabledByFlag(void);
 static bool8 IsPlayerFacingSea(void);
 static bool8 UseRegisteredKeyItemOnField(void);
 static bool8 CanOpenNewStartMenuFromField(void);
-extern void ChangeFollowerPalette(void);
 
 #if (defined VAR_DEFAULT_WALKING_SCRIPT && !defined UNBOUND)
 //Table full of pointers to custom walking scripts
@@ -1402,78 +1399,6 @@ static bool8 GetProperDirection(u16 currentX, u16 currentY, u16 toX, u16 toY)
 	return ret;
 }
 
-void FollowerPositionFix(u8 offset)
-{
-	gSpecialVar_LastResult = 0xFFFF;
-
-	if (!gFollowerState.inProgress)
-		return;
-
-	u8 playerObjId = GetPlayerMapObjId();
-	u8 followerObjid = gFollowerState.objId;
-	u16 playerX = gEventObjects[playerObjId].currentCoords.x;
-	u16 playerY = gEventObjects[playerObjId].currentCoords.y;
-	u16 npcX = gEventObjects[followerObjid].currentCoords.x;
-	u16 npcY = gEventObjects[followerObjid].currentCoords.y;
-
-	if (playerX == npcX)
-	{
-		if (playerY > npcY)
-		{
-			if (playerY != npcY + offset) //Player and follower are not 1 tile apart
-			{
-				if (Var8000 == 0)
-					gSpecialVar_LastResult = DIR_SOUTH;
-				else
-					gEventObjects[followerObjid].currentCoords.y = playerY - offset;
-			}
-		}
-		else // Player Y <= npcY
-		{
-			if (playerY != npcY - offset) //Player and follower are not 1 tile apart
-			{
-				if (Var8000 == 0)
-					gSpecialVar_LastResult = DIR_NORTH;
-				else
-					gEventObjects[followerObjid].currentCoords.y = playerY + offset;
-			}
-		}
-	}
-	else //playerY == npcY
-	{
-		if (playerX > npcX)
-		{
-			if (playerX != npcX + offset) //Player and follower are not 1 tile apart
-			{
-				if (Var8000 == 0)
-					gSpecialVar_LastResult = DIR_EAST;
-				else
-					gEventObjects[followerObjid].currentCoords.x = playerX - offset;
-			}
-		}
-		else // Player X <= npcX
-		{
-			if (playerX != npcX - offset) //Player and follower are not 1 tile apart
-			{
-				if (Var8000 == 0)
-					gSpecialVar_LastResult = DIR_WEST;
-				else
-					gEventObjects[followerObjid].currentCoords.x = playerX + offset;
-			}
-		}
-	}
-}
-
-void FollowerTrainerSightingPositionFix(void)
-{
-	FollowerPositionFix(1);
-}
-
-void FollowerIntoPlayer(void)
-{
-	FollowerPositionFix(0);
-}
-
 extern void __attribute__((long_call)) UpdateHappinessStepCounter(void);
 extern bool8 __attribute__((long_call)) CheckVSSeeker(void);
 extern bool8 __attribute__((long_call)) UpdatePoisonStepCounter(void);
@@ -1791,9 +1716,6 @@ bool8 IsRunningDisallowedByMetatile(u8 tile)
 
 bool8 Overworld_IsBikingAllowed(void)
 {
-	if (gFollowerState.inProgress && !(gFollowerState.flags & FOLLOWER_FLAG_CAN_BIKE))
-		return FALSE;
-
 	if (gMapHeader.mapType == MAP_TYPE_UNDERWATER)
 		return FALSE;
 
@@ -1836,9 +1758,6 @@ static bool8 PlayerIsMovingOnSidewaysStairs(u8 direction)
 
 static bool8 MovingFastOnWater(void)
 {
-	if (gFollowerState.inProgress) //Probably would cause a whole host of issues otherwise
-		return FALSE;
-
 	#ifdef FLAG_SURF_TURBO_BOOST
 	if (FlagGet(FLAG_SURF_TURBO_BOOST))
 	{
@@ -1887,9 +1806,8 @@ void MoveOnBike(u8 direction)
 	else if (PlayerIsMovingOnSidewaysStairs(direction))
 		PlayerRideWaterCurrent(direction);
 	#ifdef FLAG_BIKE_TURBO_BOOST
-	else if (!gFollowerState.inProgress //Probably would cause a whole host of issues otherwise
-			&& ((!FlagGet(FLAG_BIKE_TURBO_BOOST) && JOY_HELD(B_BUTTON))
-			  || (FlagGet(FLAG_BIKE_TURBO_BOOST) && !JOY_HELD(B_BUTTON))))
+	else if ((!FlagGet(FLAG_BIKE_TURBO_BOOST) && JOY_HELD(B_BUTTON))
+		  || (FlagGet(FLAG_BIKE_TURBO_BOOST) && !JOY_HELD(B_BUTTON)))
 	{
 		PlayerGoSpeed4(direction);
 		gPlayerAvatar->bikeSpeed = 4;
@@ -1916,9 +1834,6 @@ void PlayerOnBikeCollide(u8 direction)
 
 bool8 CanUseEscapeRopeOnCurrMap(void)
 {
-	if (gFollowerState.inProgress && !(gFollowerState.flags & FOLLOWER_FLAG_CAN_LEAVE_ROUTE))
-		return FALSE;
-
 	return (gMapHeader.flags & MAP_ALLOW_ESCAPE_ROPE) != 0;
 }
 
@@ -2497,17 +2412,12 @@ const u8* GetInteractedWaterScript(unusedArg u32 unused1, u8 metatileBehavior, u
 	{
 		if (HasBadgeToUseSurf())
 		{
-			if (!gFollowerState.inProgress || gFollowerState.flags & FOLLOWER_FLAG_CAN_SURF)
-			{
-				#ifdef DEBUG_HMS
-				Var8004 = 0;
-				return EventScript_UseLavaSurf_Debug;
-				#else
-				return EventScript_UseLavaSurf; //Fire-type check done in script
-				#endif
-			}
-
-			return EventScript_MagmaGlistens;
+			#ifdef DEBUG_HMS
+			Var8004 = 0;
+			return EventScript_UseLavaSurf_Debug;
+			#else
+			return EventScript_UseLavaSurf; //Fire-type check done in script
+			#endif
 		}
 	}
 	else
@@ -2523,19 +2433,16 @@ const u8* GetInteractedWaterScript(unusedArg u32 unused1, u8 metatileBehavior, u
 			u8 partyId = PartyHasMonWithFieldMovePotential(MOVE_SURF, item, SHOULDNT_BE_SURFING);
 
 			#ifdef FLAG_BOUGHT_ADM
-			if (FlagGet(FLAG_BOUGHT_ADM)
-			&& (!gFollowerState.inProgress || gFollowerState.flags & FOLLOWER_FLAG_CAN_SURF))
+			if (FlagGet(FLAG_BOUGHT_ADM))
 				return EventScript_UseADMSurf;
 			#endif
 
 			#ifdef FLAG_SANDBOX_MODE
-			if (FlagGet(FLAG_SANDBOX_MODE)
-			&& (!gFollowerState.inProgress || gFollowerState.flags & FOLLOWER_FLAG_CAN_SURF))
+			if (FlagGet(FLAG_SANDBOX_MODE))
 				return EventScript_UseSandboxSurf;
 			#endif
 
-			if (partyId < PARTY_SIZE
-			&& (!gFollowerState.inProgress || gFollowerState.flags & FOLLOWER_FLAG_CAN_SURF))
+			if (partyId < PARTY_SIZE)
 			{
 				Var8004 = partyId;
 				return EventScript_UseSurf;
@@ -2558,20 +2465,17 @@ const u8* GetInteractedWaterScript(unusedArg u32 unused1, u8 metatileBehavior, u
 				#endif
 
 				#ifdef FLAG_BOUGHT_ADM
-				if (FlagGet(FLAG_BOUGHT_ADM)
-				&& (!gFollowerState.inProgress || gFollowerState.flags & FOLLOWER_FLAG_CAN_WATERFALL))
+				if (FlagGet(FLAG_BOUGHT_ADM))
 					return EventScript_UseADMWaterfall;
 				#endif
 
 				#ifdef FLAG_SANDBOX_MODE
-				if (FlagGet(FLAG_SANDBOX_MODE)
-				&& (!gFollowerState.inProgress || gFollowerState.flags & FOLLOWER_FLAG_CAN_WATERFALL))
+				if (FlagGet(FLAG_SANDBOX_MODE))
 					return EventScript_UseSandboxWaterfall;
 				#endif
 
 				u8 partyId = PartyHasMonWithFieldMovePotential(MOVE_WATERFALL, item, SHOULD_BE_SURFING);
-				if (partyId < PARTY_SIZE
-				&& (!gFollowerState.inProgress || gFollowerState.flags & FOLLOWER_FLAG_CAN_WATERFALL))
+				if (partyId < PARTY_SIZE)
 				{
 					Var8004 = partyId;
 					return EventScript_UseWaterfall;
@@ -2587,8 +2491,7 @@ const u8* GetInteractedWaterScript(unusedArg u32 unused1, u8 metatileBehavior, u
 	}
 	else if (IsPlayerFacingRockClimbableWall())
 	{
-		if (HasBadgeToUseRockClimb()
-		&& (!gFollowerState.inProgress || gFollowerState.flags & FOLLOWER_FLAG_CAN_ROCK_CLIMB))
+		if (HasBadgeToUseRockClimb())
 		{
 			#ifdef ONLY_CHECK_ITEM_FOR_HM_USAGE
 			item = ITEM_HM08_ROCK_CLIMB;
@@ -2692,7 +2595,6 @@ bool8 Waterfall3_MovePlayer(struct Task* task, struct EventObject* playerObj)
 bool8 TrySetupDiveDownScript(void)
 {
 	if (HasBadgeToUseDive()
-	&& (!gFollowerState.inProgress || gFollowerState.flags & FOLLOWER_FLAG_CAN_DIVE)
 	#if (defined FLAG_BOUGHT_ADM && !defined DEBUG_HMS)
 	&& FlagGet(FLAG_BOUGHT_ADM)
 	#endif
@@ -2729,7 +2631,6 @@ bool8 TrySetupDiveDownScript(void)
 bool8 TrySetupDiveEmergeScript(void)
 {
 	if (HasBadgeToUseDive()
-	&& (!gFollowerState.inProgress || gFollowerState.flags & FOLLOWER_FLAG_CAN_DIVE)
 	&& gMapHeader.mapType == MAP_TYPE_UNDERWATER
 	&& TrySetDiveWarp() == 1)
 	{
@@ -2876,7 +2777,6 @@ bool8 OpenNewStartMenuFromFieldInput(struct FieldInput* input)
 	return TRUE;
 }
 
-extern void FollowMe_SyncFacingWithPlayer(void);
 bool8 ProcessNewFieldPlayerInput(struct FieldInput* input)
 {
 	if (input->pressedStartButton)
@@ -2892,9 +2792,6 @@ bool8 ProcessNewFieldPlayerInput(struct FieldInput* input)
 		ShowNewStartMenu();
 		return TRUE;
 	}
-	
-	UpdateAutomaticFollowerMon();
-	FollowMe_SyncFacingWithPlayer();
 
 	if (IsDexNavHudActive())
 		return FALSE; //Can't force close this
@@ -3155,7 +3052,7 @@ const union AnimCmd gEventObjectImageAnim_RunEast[] =
 #define ReturnFieldOpenedMenu ((bool8 (*)(void)) (0x0807E3BD))
 #define sReturnToNewStartMenu (*(bool8 *)0x0203E057)
 
-static bool8 ReturnFieldOpenedMenuWithFollowerPalette(void)
+static bool8 ReturnFieldOpenedMenuFromNewStartMenu(void)
 {
     bool8 result;
 
@@ -3168,18 +3065,13 @@ static bool8 ReturnFieldOpenedMenuWithFollowerPalette(void)
     }
 
     result = ReturnFieldOpenedMenu();
-
-    // The field reload restores the normal object palette after the follower
-    // has already been recreated. Reapply the lead Pokemon's palette only
-    // after the original open-menu callback has finished that work.
-    ChangeFollowerPalette();
     return result;
 }
 
 void CB2_ReturnToFieldWithOpenMenuHook(void)
 {
     FieldClearVBlankHBlankCallbacks();
-    gFieldCallback2 = ReturnFieldOpenedMenuWithFollowerPalette;
+    gFieldCallback2 = ReturnFieldOpenedMenuFromNewStartMenu;
     CB2_ReturnToField();
 }
 
@@ -3347,8 +3239,6 @@ void CB2_WhiteOut(void)
     }
 }
 
-extern void RestoreFollowerAfterBattle(void);
-extern void RestoreFollowerAfterMenu(void);
 void CB2_ReturnToField(void)
 {
     if (IsUpdateLinkStateCBActive() == TRUE)
@@ -3360,15 +3250,6 @@ void CB2_ReturnToField(void)
         FieldClearVBlankHBlankCallbacks();
         SetMainCallback2(CB2_ReturnToFieldLocal);
     }
-	if (IsFollowerPokemon())
-	{
-		UpdateFollowerMonSprite();
-		ChangeFollowerPalette();
-	}
-	if (gFieldCallback2 == ReturnFieldOpenedMenuWithFollowerPalette)
-		RestoreFollowerAfterMenu();
-	else
-		RestoreFollowerAfterBattle();
 }
 
 const struct Coords32 gDirectionToVectors[] = 
