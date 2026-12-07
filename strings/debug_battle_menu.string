@@ -1,68 +1,68 @@
 #org @gBDText_Moves
-Moves
+招式
 
 #org @gBDText_Ability
-Ability
+特性
 
 #org @gBDText_HeldItem
-Held Item
+携带道具
 
 #org @gBDText_PP
 PP
 
 #org @gBDText_Types
-Types
+属性
 
 #org @gBDText_Stats
-Stats
+能力值
 
 #org @gBDText_Stages
-Stat Stages
+能力等级
 
 #org @gBDText_Status1
-Status1
+状态1
 
 #org @gBDText_Status2
-Status2
+状态2
 
 #org @gBDText_Status3
-Status3
+状态3
 
 #org @gBDText_Hazards
-Hazards
+钉子类
 
 #org @gBDText_Sides
-Side Status
+半场状态
 
 #org @gBDText_Field
-Field
+场地
 
 #org @gBDText_AiFlags
-AI Flags
+AI标记
 
 #org @gBDText_AiMoves
-AI Moves
+AI招式
 
 #org @gBDText_AiParty
-AI Party
+AI队伍
 
 #org @gBDText_Various
-Various
+杂项
 
 #org @gBDText_Actions
-Actions
+操作
 
 #org @gBDText_Move1
-Move 1
+招式1
 
 #org @gBDText_Move2
-Move 2
+招式2
 
 #org @gBDText_Move3
-Move 3
+招式3
 
 #org @gBDText_Move4
-Move 4
+招式4
 
 #org @gBDText_PP1
 PP 1
@@ -77,460 +77,460 @@ PP 3
 PP 4
 
 #org @gBDText_Item
-Item
+道具
 
 #org @gBDText_HoldEffect
-Hold Effect
+携带效果
 
 #org @gBDText_HoldParam
-Effect Param
+效果参数
 
 #org @gBDText_Type1
-Type 1
+属性1
 
 #org @gBDText_Type2
-Type 2
+属性2
 
 #org @gBDText_Type3
-Type 3
+属性3
 
 #org @gBDText_HPCur
-HP Current
+当前HP
 
 #org @gBDText_HPMax
-HP Max
+最大HP
 
 #org @gBDText_Attack
-Attack
+攻击
 
 #org @gBDText_Defense
-Defense
+防御
 
 #org @gBDText_Speed
-Speed
+速度
 
 #org @gBDText_SpAtk
-Sp. Atk
+特攻
 
 #org @gBDText_SpDef
-Sp. Def
+特防
 
 #org @gBDText_Level
-Level
+等级
 
 #org @gBDText_Friendship
-Friendship
+亲密度
 
 #org @gBDText_Accuracy
-Accuracy
+命中
 
 #org @gBDText_Evasion
-Evasion
+闪避
 
 #org @gBDText_AllStages
-All stages
+全部能力
 
 #org @gBDText_Sleep
-Sleep
+睡眠
 
 #org @gBDText_Poison
-Poison
+中毒
 
 #org @gBDText_Burn
-Burn
+灼伤
 
 #org @gBDText_Freeze
-Freeze
+冰冻
 
 #org @gBDText_Paralysis
-Paralysis
+麻痹
 
 #org @gBDText_Toxic
-Toxic
+剧毒
 
 #org @gBDText_ToxicCounter
-Toxic Counter
+剧毒计数
 
 #org @gBDText_Confusion
-Confusion
+混乱
 
 #org @gBDText_Flinched
-Flinched
+畏缩
 
 #org @gBDText_Uproar
-Uproar
+喧闹
 
 #org @gBDText_Bide
-Bide
+玩命
 
 #org @gBDText_LockConfuse
-Lock Confuse
+定身法
 
 #org @gBDText_MultiTurns
-Multi Turns
+多回合计数
 
 #org @gBDText_Wrapped
-Wrapped
+被绑紧
 
 #org @gBDText_Infatuation
-Infatuation
+着迷
 
 #org @gBDText_FocusEnergy
-Focus Energy
+聚气
 
 #org @gBDText_Transformed
-Transformed
+已变身
 
 #org @gBDText_Recharge
-Recharge
+硬直
 
 #org @gBDText_Rage
-Rage
+愤怒
 
 #org @gBDText_Substitute
-Substitute
+替身
 
 #org @gBDText_DestinyBond
-Destiny Bond
+同命
 
 #org @gBDText_NoEscape
-No Escape
+无法逃走
 
 #org @gBDText_Nightmare
-Nightmare
+噩梦
 
 #org @gBDText_Cursed
-Cursed
+被诅咒
 
 #org @gBDText_Foresight
-Foresight
+识破
 
 #org @gBDText_DefCurl
-Def Curl
+缩成一团
 
 #org @gBDText_Torment
-Torment
+无理取闹
 
 #org @gBDText_LeechBattler
-Leech Battler
+寄生来源
 
 #org @gBDText_LeechSeed
-Leech Seed
+寄生种子
 
 #org @gBDText_LockOn
-Lock On
+锁定
 
 #org @gBDText_PerishSong
-Perish Song
+灭亡之歌
 
 #org @gBDText_OnAir
-On Air
+在空中
 
 #org @gBDText_Underground
-Underground
+潜于地下
 
 #org @gBDText_Minimized
-Minimized
+已缩小
 
 #org @gBDText_ChargedUp
-Charged Up
+已蓄电
 
 #org @gBDText_Rooted
-Rooted
+已扎根
 
 #org @gBDText_Yawn
-Yawn
+哈欠
 
 #org @gBDText_Imprisoned
-Imprisoned
+被封印
 
 #org @gBDText_Grudge
-Grudge
+怨念
 
 #org @gBDText_NoCrit
-No Crit
+免暴击
 
 #org @gBDText_GlaiveRush
-Glaive Rush
+刃锋冲锋
 
 #org @gBDText_Underwater
-Underwater
+潜于水中
 
 #org @gBDText_Trace
-Trace
+复制特性
 
 #org @gBDText_Levitating
-Levitating
+悬浮中
 
 #org @gBDText_SmackedDown
-Smacked Down
+被击落
 
 #org @gBDText_AquaRing
-Aqua Ring
+水圈
 
 #org @gBDText_PowerTrick
-Power Trick
+力量戏法
 
 #org @gBDText_AbilityOff
-Ability Off
+特性失效
 
 #org @gBDText_Telekinesis
-Telekinesis
+念力浮空
 
 #org @gBDText_MiracleEye
-Miracle Eye
+奇迹之眼
 
 #org @gBDText_Illusion
-Illusion
+幻影
 
 #org @gBDText_Spikes
-Spikes
+撒菱
 
 #org @gBDText_ToxicSpikes
-Toxic Spikes
+毒菱
 
 #org @gBDText_StealthRock
-Stealth Rock
+隐形岩
 
 #org @gBDText_StickyWeb
-Sticky Web
+黏黏网
 
 #org @gBDText_Steelsurge
-Steelsurge
+钢铁阵
 
 #org @gBDText_Reflect
-Reflect
+反射盾
 
 #org @gBDText_LightScreen
-Light Screen
+光墙
 
 #org @gBDText_Mist
-Mist
+白雾
 
 #org @gBDText_Safeguard
-Safeguard
+神秘守护
 
 #org @gBDText_Tailwind
-Tailwind
+顺风
 
 #org @gBDText_AuroraVeil
-Aurora Veil
+极光幕
 
 #org @gBDText_LuckyChant
-Lucky Chant
+幸运咒语
 
 #org @gBDText_Rainbow
-Rainbow
+彩虹
 
 #org @gBDText_SeaOfFire
-Sea of Fire
+火海
 
 #org @gBDText_Swamp
-Swamp
+沼泽
 
 #org @gBDText_Weather
-Weather
+天气
 
 #org @gBDText_WeatherTurns
-Weather Turns
+天气回合
 
 #org @gBDText_Terrain
-Terrain
+地形
 
 #org @gBDText_TerrainTurns
-Terrain Turns
+地形回合
 
 #org @gBDText_Gravity
-Gravity
+重力
 
 #org @gBDText_TrickRoom
-Trick Room
+奇异空间
 
 #org @gBDText_MagicRoom
-Magic Room
+魔法空间
 
 #org @gBDText_WonderRoom
-Wonder Room
+奇迹空间
 
 #org @gBDText_MudSport
-Mud Sport
+玩泥巴
 
 #org @gBDText_WaterSport
-Water Sport
+玩水
 
 #org @gBDText_FairyLock
-Fairy Lock
+妖精之锁
 
 #org @gBDText_IonDeluge
-Ion Deluge
+等离子雨
 
 #org @gBDText_ShowHP
-Show HP
+显示HP
 
 #org @gBDText_SubHP
-Substitute HP
+替身HP
 
 #org @gBDText_InLove
-In Love
+着迷中
 
 #org @gBDText_HealBattler
-Heal battler
+治疗该单位
 
 #org @gBDText_HealAll
-Heal all
+全体治疗
 
 #org @gBDText_FaintBattler
-Faint battler
+击倒该单位
 
 #org @gBDText_CureStatus
-Cure status
+解除异常
 
 #org @gBDText_MaxStages
-Max stages
+能力拉满
 
 #org @gBDText_ResetStages
-Reset stages
+能力重置
 
 #org @gBDText_InstantWin
-Instant win
+立即胜利
 
 #org @gBDText_InstantLose
-Instant lose
+立即失败
 
 #org @gBDText_RunAway
-Run away
+直接逃走
 
 #org @gBDText_WxNone
-None
+无
 
 #org @gBDText_WxRain
-Rain
+下雨
 
 #org @gBDText_WxSand
-Sandstorm
+沙暴
 
 #org @gBDText_WxSun
-Sun
+大晴天
 
 #org @gBDText_WxHail
-Hail
+冰雹
 
 #org @gBDText_WxFog
-Fog
+雾
 
 #org @gBDText_TrNone
-None
+无
 
 #org @gBDText_TrGrassy
-Grassy
+青草
 
 #org @gBDText_TrMisty
-Misty
+薄雾
 
 #org @gBDText_TrElectric
-Electric
+电气
 
 #org @gBDText_TrPsychic
-Psychic
+精神
 
 #org @gBDText_AiCheckBad
-Check Bad Move
+检查差招
 
 #org @gBDText_AiSemiSmart
-Semi Smart
+半智能
 
 #org @gBDText_AiCheckGood
-Check Good Move
+检查好招
 
 #org @gBDText_AiSetupFirst
-Setup First Turn
+首回合强化
 
 #org @gBDText_AiRisky
-Risky
+敢冒险
 
 #org @gBDText_AiStrongest
-Prefer Strongest
+偏好最强
 
 #org @gBDText_AiBatonPass
-Prefer Baton Pass
+偏好接棒
 
 #org @gBDText_AiDouble
-Double Battle
+双打对战
 
 #org @gBDText_AiHPAware
-HP Aware
+顾及HP
 
 #org @gBDText_AiUnknown
-Unknown (9)
+未知(9)
 
 #org @gBDText_AiRoaming
-Roaming
+游走
 
 #org @gBDText_AiSafari
-Safari
+狩猎地带
 
 #org @gBDText_AiFirstBattle
-First Battle
+首战
 
 #org @gBDText_On
-: ON
+: 开
 
 #org @gBDText_Off
-: OFF
+: 关
 
 #org @gBDText_BattlerSep
  - 
 
 #org @gBDText_HelpMain
-L/R:Switch SEL:Exit
+L/R:切换 SEL:退出
 
 #org @gBDText_Foe1
-Foe 1
+对手1
 
 #org @gBDText_Foe2
-Foe 2
+对手2
 
 #org @gBDText_Target
-Target
+目标
 
 #org @gBDText_Dmg
-Dmg
+伤害
 
 #org @gBDText_Ko
-KO
+击倒
 
 #org @gBDText_Pred
-Pred
+预测
 
 #org @gBDText_Best
-Best
+最优
 
 #org @gBDText_Gimmicks
-Gimmicks
+特殊机制
 
 #org @gBDText_MegaDone
-Mega done
+已超级进化
 
 #org @gBDText_UltraDone
-Ultra done
+已究极爆发
 
 #org @gBDText_ZMoveUsed
-Z-Move used
+已用Z招式
 
 #org @gBDText_DynamaxUsed
-Dynamax used
+已极巨化
 
 #org @gBDText_DynamaxTimer
-Dynamax Timer
+极巨化计时
 
 #org @gBDText_Shiny
-Shiny
+异色
 
 #org @gBDText_ArrowRight
 [ARROW_RIGHT]
 
 #org @gBDText_Fnt
-FNT
+濒死
 
 #org @gBDText_NoMon
 -
@@ -542,11 +542,10 @@ FNT
 Lv
 
 #org @gBDText_NoMoves
-No moves
+无招式
 
 #org @gBDText_NotInBattle
-Not in battle
+未参战
 
 #org @gBDText_AllMonsHealed
-Done
-
+完成

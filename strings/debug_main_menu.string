@@ -1,221 +1,221 @@
 #org @gDebugMenuText_Utilities
-Utilities
+工具
 
 #org @gDebugMenuText_PCBag
-PC/Bag
+电脑/背包
 
 #org @gDebugMenuText_Party
-Party
+队伍
 
 #org @gDebugMenuText_Give
-Give X
+给予
 
 #org @gDebugMenuText_Player
-Player
+玩家
 
 #org @gDebugMenuText_Battle
-Battle
+战斗
 
 #org @gDebugMenuText_FlagsVars
-Flags & Vars
+标志与变量
 
 #org @gDebugMenuText_Sound
-Sound
+声音
 
 #org @gDebugMenuText_Legacy
-Old debug menu
+旧调试菜单
 
 #org @gDebugMenuText_FlySpots
-Unlock fly spots
+解锁飞行点
 
 #org @gDebugMenuText_Warp
-Warp to map
+传送到地图
 
 #org @gDebugMenuText_Weather
-Set weather
+设置天气
 
 #org @gDebugMenuText_HealParty
-Heal party
+治疗队伍
 
 #org @gDebugMenuText_CheatStart
-Cheat start
+作弊开局
 
 #org @gDebugMenuText_SetFlag
-Set flag XYZ
+设置标志
 
 #org @gDebugMenuText_SetVar
-Set var XYZ
+设置变量
 
 #org @gDebugMenuText_DexAll
-Pokedex: all
+图鉴全开
 
 #org @gDebugMenuText_TogglePokedex
-Pokedex
+图鉴
 
 #org @gDebugMenuText_ToggleNatDex
-National Dex
+全国图鉴
 
 #org @gDebugMenuText_ToggleRunShoes
-Run shoes
+跑鞋
 
 #org @gDebugMenuText_ToggleBadges
-All badges
+全部徽章
 
 #org @gDebugMenuText_ToggleGameClear
-Game clear
+通关
 
 #org @gDebugMenuText_ToggleNoEncounters
-No encounters
+禁止遭遇
 
 #org @gDebugMenuText_ToggleNoCatching
-No catching
+禁止捕捉
 
 #org @gDebugMenuText_ToggleNoBag
-No bag
+禁用背包
 
 #org @gDebugMenuText_FillItems
-Fill Items
+填满道具
 
 #org @gDebugMenuText_FillBalls
-Fill Pok\e Balls
+填满精灵球
 
 #org @gDebugMenuText_FillTMs
-Fill TMs/HMs
+填满学习器
 
 #org @gDebugMenuText_FillBerries
-Fill Berries
+填满树果
 
 #org @gDebugMenuText_FillKeyItems
-Fill Key Items
+填满重要道具
 
 #org @gDebugMenuText_ClearBag
-Clear bag
+清空背包
 
 #org @gDebugMenuText_ClearBoxes
-Clear PC boxes
+清空电脑箱
 
 #org @gDebugMenuText_Level100Team
-Level 100 team
+队伍100级
 
 #org @gDebugMenuText_ShinyTeam
-Shiny team
+全队异色
 
 #org @gDebugMenuText_MaxFriendship
-Max friendship
+亲密度拉满
 
 #org @gDebugMenuText_GivePokerus
-Give Pokerus
+感染宝可病毒
 
 #org @gDebugMenuText_ClearPokerus
-Clear Pokerus
+清除宝可病毒
 
 #org @gDebugMenuText_FaintParty
-Faint party
+队伍濒死
 
 #org @gDebugMenuText_ClearParty
-Clear party
+清空队伍
 
 #org @gDebugMenuText_GiveItem
-Give item
+给予道具
 
 #org @gDebugMenuText_GivePokemon
-Give Pok\emon
+给予宝可梦
 
 #org @gDebugMenuText_MaxMoney
-Max money
+金钱拉满
 
 #org @gDebugMenuText_MaxCoins
-Max coins
+游戏币拉满
 
 #org @gDebugMenuText_ToggleGender
-Toggle gender
+切换性别
 
 #org @gDebugMenuText_NewTrainerId
-New trainer ID
+重掷训练家ID
 
 #org @gDebugMenuText_WildBattle
-Wild battle
+野生对战
 
 #org @gDebugMenuText_SoundEffects
-Sound effects
+音效
 
 #org @gDebugMenuText_Music
-Music
+音乐
 
 #org @gDebugMenuText_Arrow
 [ALIGN][78][ARROW_RIGHT]
 
 #org @gDebugMenuText_On
-: ON
+: 开
 
 #org @gDebugMenuText_Off
-: OFF
+: 关
 
 #org @gDebugMenuText_InFlag
-FLAG
+标志
 
 #org @gDebugMenuText_InVar
-VAR
+变量
 
 #org @gDebugMenuText_InValue
-VALUE
+数值
 
 #org @gDebugMenuText_InItem
-ITEM
+道具
 
 #org @gDebugMenuText_InQuantity
-QUANTITY
+数量
 
 #org @gDebugMenuText_InSpecies
-SPECIES
+种类
 
 #org @gDebugMenuText_InLevel
-LEVEL
+等级
 
 #org @gDebugMenuText_InShiny
-SHINY
+异色
 
 #org @gDebugMenuText_InMapGroup
-MAP GROUP
+地图组
 
 #org @gDebugMenuText_InMapNum
-MAP NUM
+地图号
 
 #org @gDebugMenuText_InWarpId
-WARP ID
+传送点ID
 
 #org @gDebugMenuText_InWeather
-WEATHER
+天气
 
 #org @gDebugMenuText_InSfx
-SFX ID
+音效ID
 
 #org @gDebugMenuText_InMusic
-MUSIC ID
+音乐ID
 
 #org @gDebugMenuText_True
-TRUE
+真
 
 #org @gDebugMenuText_False
-FALSE
+假
 
 #org @gDebugMenuText_Hex
-HEX
+十六进制
 
 #org @gDebugMenuText_InvalidMap
-INVALID MAP
+无效地图
 
 #org @gDebugMenuText_WarpCount
-WARPS
+传送点
 
 #org @gDebugMenuText_HelpNormal
-[A_BUTTON]OK  [B_BUTTON]Back
+[A_BUTTON]确定 [B_BUTTON]返回
 
 #org @gDebugMenuText_HelpToggle
-[A_BUTTON]Toggle [B_BUTTON]Back
+[A_BUTTON]切换 [B_BUTTON]返回
 
 #org @gDebugMenuText_HelpSound
-[A_BUTTON]Play [START_BUTTON]Stop
+[A_BUTTON]播放 [START_BUTTON]停止
 
 #org @gDebugMenuText_Digit0
 [DPAD_LEFT]+1[DPAD_RIGHT]
@@ -233,49 +233,49 @@ WARPS
 [DPAD_LEFT]+10000[DPAD_RIGHT]
 
 #org @gDebugMenuText_EditPokemon
-Edit Pokemon
+编辑宝可梦
 
 #org @gDebugMenuText_HatchEggs
-Hatch eggs
+孵蛋
 
 #org @gDebugMenuText_FlyToMap
-Fly to map
+飞往地图
 
 #org @gDebugMenuText_TrainerBattle
-Trainer battle
+训练家对战
 
 #org @gDebugMenuText_Empty
-EMPTY
+空
 
 #org @gDebugMenuText_InSlot
-PARTY SLOT
+队伍位置
 
 #org @gDebugMenuText_InField
-FIELD
+字段
 
 #org @gDebugMenuText_InTrainer
-TRAINER ID
+训练家ID
 
 #org @gDebugMenuText_EfLevel
-Level
+等级
 
 #org @gDebugMenuText_EfHP
 HP
 
 #org @gDebugMenuText_EfItem
-Held item
+携带道具
 
 #org @gDebugMenuText_EfMove1
-Move 1
+招式1
 
 #org @gDebugMenuText_EfMove2
-Move 2
+招式2
 
 #org @gDebugMenuText_EfMove3
-Move 3
+招式3
 
 #org @gDebugMenuText_EfMove4
-Move 4
+招式4
 
 #org @gDebugMenuText_EfPP1
 PP 1
@@ -290,160 +290,160 @@ PP 3
 PP 4
 
 #org @gDebugMenuText_EfEvHP
-EV HP
+HP努力值
 
 #org @gDebugMenuText_EfEvAtk
-EV Attack
+攻击努力值
 
 #org @gDebugMenuText_EfEvDef
-EV Defense
+防御努力值
 
 #org @gDebugMenuText_EfEvSpd
-EV Speed
+速度努力值
 
 #org @gDebugMenuText_EfEvSpA
-EV Sp. Atk
+特攻努力值
 
 #org @gDebugMenuText_EfEvSpD
-EV Sp. Def
+特防努力值
 
 #org @gDebugMenuText_EfIvHP
-IV HP
+HP个体值
 
 #org @gDebugMenuText_EfIvAtk
-IV Attack
+攻击个体值
 
 #org @gDebugMenuText_EfIvDef
-IV Defense
+防御个体值
 
 #org @gDebugMenuText_EfIvSpd
-IV Speed
+速度个体值
 
 #org @gDebugMenuText_EfIvSpA
-IV Sp. Atk
+特攻个体值
 
 #org @gDebugMenuText_EfIvSpD
-IV Sp. Def
+特防个体值
 
 #org @gDebugMenuText_EfNature
-Nature
+性格
 
 #org @gDebugMenuText_EfAbility
-Ability
+特性
 
 #org @gDebugMenuText_EfShiny
-Shiny
+异色
 
 #org @gDebugMenuText_EfStatus
-Status
+状态
 
 #org @gDebugMenuText_EfFriend
-Friendship
+亲密度
 
 #org @gDebugMenuText_EfPokerus
-Pokerus
+宝可病毒
 
 #org @gDebugMenuText_StNone
-None
+无
 
 #org @gDebugMenuText_StSleep
-Sleep
+睡眠
 
 #org @gDebugMenuText_StPoison
-Poison
+中毒
 
 #org @gDebugMenuText_StBurn
-Burn
+灼伤
 
 #org @gDebugMenuText_StFreeze
-Freeze
+冰冻
 
 #org @gDebugMenuText_StPara
-Paralysis
+麻痹
 
 #org @gDebugMenuText_StToxic
-Toxic
+剧毒
 
 #org @gDebugMenuText_AbSlot1
-Ability 1
+特性1
 
 #org @gDebugMenuText_AbSlot2
-Ability 2
+特性2
 
 #org @gDebugMenuText_AbHidden
-Hidden
+隐藏特性
 
 #org @gDebugMenuText_NatHardy
-Hardy
+勤奋
 
 #org @gDebugMenuText_NatLonely
-Lonely
+怕寂寞
 
 #org @gDebugMenuText_NatBrave
-Brave
+勇敢
 
 #org @gDebugMenuText_NatAdamant
-Adamant
+固执
 
 #org @gDebugMenuText_NatNaughty
-Naughty
+顽皮
 
 #org @gDebugMenuText_NatBold
-Bold
+大胆
 
 #org @gDebugMenuText_NatDocile
-Docile
+坦率
 
 #org @gDebugMenuText_NatRelaxed
-Relaxed
+悠闲
 
 #org @gDebugMenuText_NatImpish
-Impish
+淘气
 
 #org @gDebugMenuText_NatLax
-Lax
+乐天
 
 #org @gDebugMenuText_NatTimid
-Timid
+胆小
 
 #org @gDebugMenuText_NatHasty
-Hasty
+急躁
 
 #org @gDebugMenuText_NatSerious
-Serious
+认真
 
 #org @gDebugMenuText_NatJolly
-Jolly
+爽朗
 
 #org @gDebugMenuText_NatNaive
-Naive
+天真
 
 #org @gDebugMenuText_NatModest
-Modest
+内敛
 
 #org @gDebugMenuText_NatMild
-Mild
+慢吞吞
 
 #org @gDebugMenuText_NatQuiet
-Quiet
+冷静
 
 #org @gDebugMenuText_NatBashful
-Bashful
+害羞
 
 #org @gDebugMenuText_NatRash
-Rash
+马虎
 
 #org @gDebugMenuText_NatCalm
-Calm
+温和
 
 #org @gDebugMenuText_NatGentle
-Gentle
+温顺
 
 #org @gDebugMenuText_NatSassy
-Sassy
+自大
 
 #org @gDebugMenuText_NatCareful
-Careful
+慎重
 
 #org @gDebugMenuText_NatQuirky
-Quirky
+浮躁
