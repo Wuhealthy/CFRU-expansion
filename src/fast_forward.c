@@ -63,6 +63,14 @@ bool8 ShouldSkipVBlankWait(void)
 		return FALSE;
 	#endif
 
+	//HBlank/扫描线效果(训练家卡翻页、战斗转场特写、战斗中进化等)按真实 VBlank 节拍工作:
+	//快进会让多帧动画在一帧内跑完,最后一步的全零扫描线数据来不及经 VBlank DMA
+	//拷到生效缓冲,HBlank 回调就已被移除,REG_BG0VOFS 冻结在中途值——
+	//卡面 BG0 保持翻页中的弯曲状态而文本 BG1 不动,表现为翻页后文本错位。
+	//只要有 HBlank 回调挂载就暂停快进,效果结束(HBlankCallback==NULL)后自动恢复。
+	if (gMain.hblankCallback != NULL)
+		return FALSE;
+
 	#ifdef FF_SKIP_DURING_MAP_LOAD
 	if (gMain.callback2 == CB2_LoadMap || gMain.callback2 == CB2_LoadMap2)
 		return FALSE;

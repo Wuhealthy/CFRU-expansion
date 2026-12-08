@@ -5,7 +5,8 @@ THIS IS A CUSTOM FILE THAT ISN'T NORMALLY IN THE CFRU.
 
 Gen-5 style save screen for the FireRed Start Menu.
 
-Layout (240x160, one 16 colour palette, graphics/Save_Screen/saveScreenBg.png):
+Layout (240x160, one 16 colour palette, graphics/Save_Screen/saveScreenBg.png;
+light NB style: blue field #6A9CD5, white panels, ink borders #393939 — same as NewBag BG):
  - top panel:  date / time, current location, the whole party (6 icons), badges, Pokedex, play time
  - page dots:  a highlight sweeps through the dots while the screen is open
  - bottom box: "Would you like to save the game?" + YES/NO, then "Saving..." (animated)
@@ -243,27 +244,28 @@ static const struct WindowTemplate sWindowTemplates[] =
 	DUMMY_WIN_TEMPLATE
 };
 
+//窗格文字配色: 白面板上的扁平墨字(同 new_bag 的 NB 风格), 阴影=白=无影
 static const u16 sTextPalette[16] =
 {
-	[0] = RGB(0, 0, 0),
-	[1] = RGB(31, 31, 31),
-	[2] = RGB(1, 1, 2),
-	[3] = RGB(21, 21, 22),
-	[4] = RGB(14, 14, 14),
-	[5] = RGB(10, 9, 23),
+	[0] = RGB(31, 31, 31), //0 窗口底填(白面板)
+	[1] = RGB(7, 7, 7),    //1 主文字墨色(#393939)
+	[2] = RGB(31, 31, 31), //2 阴影(白: 无影)
+	[3] = RGB(11, 16, 25), //3 标签文字(#5A82C8 深蓝)
+	[4] = RGB(31, 31, 31),
+	[5] = RGB(31, 31, 31),
 	[6] = RGB(31, 31, 31),
-	[7] = RGB(30, 30, 30),
-	[8] = RGB(5, 5, 6),
+	[7] = RGB(31, 31, 31), //7 是/否框面(白)
+	[8] = RGB(11, 16, 25), //8 是/否框边(蓝)
 };
 
 static const u8 sColorValue[3] = {0, 1, 2};
 static const u8 sColorLabel[3] = {0, 3, 2};
-static const u8 sColorBox[3] = {0, 2, 3};
-static const u8 sColorMenu[3] = {7, 2, 3};
+static const u8 sColorBox[3] = {0, 1, 2};
+static const u8 sColorMenu[3] = {7, 1, 2};
 
 static const u8 sCursorArrow[] = {0xEF, 0xFF};
 
-static const u16 sFloppyColors[2] = {RGB(10, 9, 23), RGB(19, 18, 29)};
+static const u16 sFloppyColors[2] = {RGB(11, 16, 25), RGB(15, 21, 27)}; //#5A82C8 <-> #7FA8DE
 
 static const s8 sIconDrop[] = {-22, -14, -8, -3, 1, 3, 2, 0, -1, 0};
 static const s8 sIconBob[8] = {0, 0, -1, -1, -2, -2, -1, -1};
