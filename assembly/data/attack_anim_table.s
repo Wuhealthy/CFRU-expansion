@@ -6147,33 +6147,54 @@ NG_GUST:
 .align 2
 NG_HIT: objtemplate ANIM_TAG_IMPACT ANIM_TAG_WATER_ORB OAM_NORMAL_BLEND_32x32 gDummySpriteAnimTable 0x0 0x83E7BF8 0x80BA561 @;命中图形+水花调色板(狂澜巨颚RJ_HIT同款)
 
-@;天雷: 电球环绕蓄势, 天空落下巨大落雷轰击对手全体(闪光冲击/放电同款组件)
+@;天雷: 乌云蔽空压境(打雷同款雷电云背景), 电球蓄势后巨雷劈落双侧对手(打雷同款落雷), 再由脚下地隙闪电与火花喷泉冲天收尾(电力上升同款)
 .global ANIM_SKYTHUNDER
 ANIM_SKYTHUNDER:
-	loadparticle ANIM_TAG_ELECTRIC_ORBS
-	loadparticle ANIM_TAG_ORBS
-	loadparticle ANIM_TAG_ELECTRICITY
-	loadparticle ANIM_TAG_IMPACT
-	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_ELECTRIC_ORBS 0x0 0xC 0xC 0x07FE @;闪电黄
-	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_ORBS 0x0 0xC 0xC 0x07FE
-	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_ELECTRICITY 0x0 0xC 0xC 0x07FE
-	@;蓄势: 电球环绕攻击方+染闪电黄
+	loadparticle ANIM_TAG_ELECTRIC_ORBS @电球(AnimTask_ChargeBalls需要)
+	loadparticle ANIM_TAG_LIGHTNING @落雷(Template_Lightning需要)
+	loadparticle ANIM_TAG_SPARK_2 @火花(电力上升火花喷泉模板需要)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑(Template_Hit不自动加载,缺了会画乱码)
+	pokespritetoBG side_target
+	leftbankBG_over_partnerBG bank_target
+	setblends 0x80c
+	@;=== 乌云蔽空: 雷电云背景压境(打雷同款) ===
+	loadBG1 BG_THUNDER @;雷电云背景(打雷)
+	waitbgfadeout
+	launchtask AnimTask_scroll_background 0x5 0x4 0xff00 0x0 0x1 0xffff @;乌云滚动
+	waitbgfadein
+	@;=== 蓄势: 电球环绕攻击方, 染闪电黄 ===
 	playsound2 0xc2 SOUND_PAN_ATTACKER
 	launchtask AnimTask_ChargeBalls 0x2 0x4 bank_attacker 0x14 0x0 0x2
 	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x0 0xF 0x07FE @;攻击方染闪电黄
 	waitanimation
-	@;天雷轰落: 落雷爆闪击中对手一侧+目标后仰+画面震动
-	playsound2 0xab SOUND_PAN_TARGET
-	launchtemplate LOR_YELLOWDISCHARGE 0x2 0x3 0x1 0x0 0x0
+	@;=== 天雷劈落: 巨雷自空劈落双侧(打雷同款落雷) ===
+	playsound2 0x83 SOUND_PAN_TARGET @;雷击爆响
+	launchtemplate Template_Lightning TEMPLATE_TARGET | 2, 0x2 0x40 0xffdc @;巨雷劈落(雷电云Z同款三连雷)
+	pause 0x1
+	launchtemplate Template_Lightning TEMPLATE_TARGET | 2, 0x2 0x40 0xffec
+	pause 0x1
+	launchtemplate Template_Lightning TEMPLATE_TARGET | 2, 0x2 0x40 0xc
 	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x0 0x0 bank_target 0x0
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x8 0x0 target_partner 0x0 @;另一侧对手同遭落雷(单打自动跳过)
 	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x3 0x14 0x1 @目标后仰
+	launchtask AnimTask_move_bank 0x2 0x5 target_partner 0x0 0x3 0x14 0x1 @另一侧后仰
 	launchtask AnimTask_screen_shake 0x5 0x3 0x4 0x6 0x2
-	pause 0xA
-	launchtemplate LOR_YELLOWPARTICLES TEMPLATE_TARGET | 2, 0x0
 	waitanimation
-	@;收场: 染色褪回
-	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x10 0x0 0x7FFF
+	@;=== 电力上升: 脚下地隙闪电+火花喷泉冲天(电力上升同款) ===
+	playsound2 0xd6 SOUND_PAN_TARGET @;落雷爆响
+	launchtemplate Template_Lightning TEMPLATE_TARGET | 2, 0x2 0x0 0x10 @;脚下地隙闪电(电力上升同款三连)
+	pause 0x1
+	launchtemplate Template_Lightning TEMPLATE_TARGET | 2, 0x2 0x0 0xfff0
+	pause 0x1
+	launchtemplate Template_Lightning TEMPLATE_TARGET | 2, 0x2 0x0 0xffe0
+	call SPARKSURF_SPARK_GEYSER @;火花喷泉自地喷涌(电力上升同款)
 	waitanimation
+	@;=== 收场: 染色褪回, 乌云散去 ===
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x10 0x0 0x7FFF @;攻击方染回
+	waitanimation
+	pokespritefromBG side_target
+	resetblends
+	call UNSET_SCROLLING_BG
 	endanimation
 
 @;咒诅宝石: 捏碎凝聚诅咒的宝石, 幽紫守护环成形, 诅咒宝石在自身身旁旋转凝聚(炽炎障壁/折射宝石同款组件)
