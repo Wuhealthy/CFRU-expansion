@@ -18,6 +18,7 @@
 #include "../include/new/item.h"
 #include "../include/new/frontier.h"
 #include "../include/new/mega.h"
+#include "../include/new/battle_info_menu.h"
 #include "../include/new/debug_battle_menu.h"
 #include "../include/new/move_menu.h"
 #include "../include/new/move_menu_battle_scripts.h"
@@ -2203,21 +2204,14 @@ void HandleInputChooseAction(void)
 				EmitTwoReturnValues(1, ACTION_USE_ITEM, 0);
 				PlayerBufferExecCompleted();
 			}
-			
+
 			return; //The Team Preview trigger check is unimportant
 		}
 		#endif
 
-		#ifdef TEAM_PREVIEW_TRIGGER
-		if (!CantLoadTeamPreviewTrigger())
-		{
-			PlaySE(SE_SELECT);
-			gBattleAnimAttacker = gActiveBattler;
-			UpdateOamPriorityInAllHealthboxes(0);
-			ChangeBattlerSpritesInvisibilities(TRUE);
-			DisplayInBattleTeamPreview();
-			gBattlerControllerFuncs[gActiveBattler] = HandleInputTeamPreview;
-		}
+		#ifdef BATTLE_INFO_MENU
+		if (!CantLoadTeamPreviewTrigger()) //训练家战: 原队伍预览的 L 位改为打开只读对战信息屏
+			BattleInfoMenu_Open();
 		#endif
 	}
 	else if (gMain.newKeys & R_BUTTON)

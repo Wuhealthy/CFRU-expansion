@@ -6,6 +6,7 @@
  */
 
 /*===== Debugging Options =====*/
+#define BATTLE_INFO_MENU //战斗中按 L 打开只读对战信息屏: 七项能力等级仪表/场上效果与剩余回合 (src/battle_info_menu.c)
 #define DEBUG_OVERWORLD_MENU //Press R + START in the overworld to open the debug menu
 #define DEBUG_EXPANSION_MENU //Opens the windowed (pokeemerald-expansion style) debug menu instead of the script menu. Needs DEBUG_OVERWORLD_MENU. The old menu stays reachable from it.
 #define DEBUG_BATTLE_MENU //Press SELECT on the battle action menu to open the in-battle debug menu (edit stats, status, field, AI views...)
