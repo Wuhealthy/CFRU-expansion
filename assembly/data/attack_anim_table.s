@@ -1097,7 +1097,7 @@ gMoveAnimations:
 .word ANIM_WAVEBLOSSOM	@MOVE_WAVEBLOSSOM
 .word ANIM_SKYTHUNDER	@MOVE_SKYTHUNDER
 .word 0x81cbeef		@MOVE_VOLCANOBURST @复用原版喷火(ERUPTION)动画
-.word 0x81d48a6		@MOVE_NORTHGALE @复用原版水之波动(WATER_PULSE)动画
+.word ANIM_NORTHGALE		@MOVE_NORTHGALE
 .word 0x81ccb48		@MOVE_BOUNDLESS @复用原版喷水(WATER_SPOUT)动画
 .word 0x81cad1b		@MOVE_RAINBOWFEATHER @复用原版神鸟(SKY_ATTACK)动画
 .word 0x81d32d6		@MOVE_STEELAVALANCHE @复用原版彗星拳(METEOR_MASH)动画
@@ -6096,6 +6096,56 @@ ANIM_WAVEBLOSSOM:
 	pokespritefromBG bank_target
 	resetblends
 	endanimation
+
+@;北风急流: 高速流云下北风呼啸, 水蓝风刃连番绞卷目标卷上半空, 砸落水花炸裂命中(飓风/巨型龙卷风/狂澜巨颚同款组件)
+.global ANIM_NORTHGALE
+ANIM_NORTHGALE:
+	loadparticle ANIM_TAG_GUST @风刃(Template_EllipticalGust需要)
+	loadparticle ANIM_TAG_THIN_RING @水环(Template_Ring不自动加载,缺了会画乱码)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑(Template_Hit不自动加载,缺了会画乱码)
+	loadparticle ANIM_TAG_WATER_ORB @水花(命中爆裂调色板用)
+	pokespritetoBG side_target
+	leftbankBG_over_partnerBG bank_target
+	setblends 0x80c
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_GUST 0x0 0xC 0xC 0x7F48 @;风刃染水蓝
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_WATER_ORB 0x0 0xC 0xC 0x7F48 @;水花染水蓝
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_THIN_RING 0x0 0xC 0xC 0x7F48 @;水环染水蓝
+	loadBG1 BG_HIGH_SPEED @;高速流云(飓风同款)
+	waitbgfadeout
+	launchtask AnimTask_scroll_background 0x5 0x4 0x1000 0x0 0x1 0xffff
+	waitbgfadein
+	@;=== 北风卷起目标(先制急袭: 风刃间隔比飓风短) ===
+	playsound2 0x7d SOUND_PAN_TARGET @;强风音(飓风同款)
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x3 0x40 0x1 @;目标被风卷上半空(飓风同款)
+	call NG_GUST @;环流风刃1
+	pause 0x6
+	call NG_GUST @;风刃2
+	pause 0x6
+	call NG_GUST @;风刃3
+	pause 0x6
+	call NG_GUST @;风刃4
+	waitanimation
+	@;=== 风停: 流云背景立即退场, 砸落水花命中 ===
+	call UNSET_SCROLLING_BG
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x4 0x48 0x1 @;目标砸落(巨型龙卷风同款)
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x0 0x0 0x1 0x2
+	launchtemplate NG_HIT 0x2 0x4 0x0 0x0 0x1 0x2 @;水蓝命中爆裂(狂澜巨颚同款调色)
+	playsound2 0x9A SOUND_PAN_TARGET @;水花命中音(狂澜巨颚同款)
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @;水环扩散(狂澜巨颚同款)
+	launchtask AnimTask_screen_shake 0x5 0x3 0x4 0x6 0x2
+	waitanimation
+	pokespritefromBG side_target
+	resetblends
+	endanimation
+
+.align 2
+NG_GUST:
+	launchtemplate Template_EllipticalGust TEMPLATE_TARGET | 2, 0x2 0x0 0xfff0
+	launchtask AnimTask_AnimateGustTornadoPalette 0x5 0x2 0x1 0x18 @;配色动画只覆盖本道风刃寿命(0x46会多空转约70帧拖慢收尾)
+	return
+
+.align 2
+NG_HIT: objtemplate ANIM_TAG_IMPACT ANIM_TAG_WATER_ORB OAM_NORMAL_BLEND_32x32 gDummySpriteAnimTable 0x0 0x83E7BF8 0x80BA561 @;命中图形+水花调色板(狂澜巨颚RJ_HIT同款)
 
 @;天雷: 电球环绕蓄势, 天空落下巨大落雷轰击对手全体(闪光冲击/放电同款组件)
 .global ANIM_SKYTHUNDER
