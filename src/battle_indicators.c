@@ -290,7 +290,7 @@ static const struct CompressedSpriteSheet sLastBallTriggerSpriteSheet = {Last_Ba
 //static const struct SpritePalette sLastBallTriggerPalette = {Last_Ball_TriggerPal, GFX_TAG_LAST_BALL_TRIGGER};
 
 static const struct CompressedSpriteSheet sTeamPreviewTriggerSpriteSheet = {TeamPreviewTriggerTiles, (32 * 32) / 2, GFX_TAG_TEAM_PREVIEW_TRIGGER};
-//static const struct SpritePalette sTeamPreviewTriggerPalette = {TeamPreviewTriggerPal, GFX_TAG_TEAM_PREVIEW_TRIGGER};
+static const struct SpritePalette sTeamPreviewTriggerPalette = {TeamPreviewTriggerPal, GFX_TAG_TEAM_PREVIEW_TRIGGER}; //用自己的调色板, 不再借血条框的(游戏里颜色才会和 PNG 一致)
 
 static const struct CompressedSpriteSheet sTeamPreviewFaintedMonIconSpriteSheet __attribute__((unused)) = {TeamPreviewFaintedMonIconTiles, (32 * 32) / 2, GFX_TAG_FAINTED_TEAM_PREVIEW_ICON};
 
@@ -786,7 +786,7 @@ static const struct SpriteTemplate sLastBallTriggerSpriteTemplate =
 static const struct SpriteTemplate sTeamPreviewTriggerSpriteTemplate =
 {
 	.tileTag = GFX_TAG_TEAM_PREVIEW_TRIGGER,
-	.paletteTag = TAG_HEALTHBOX_PAL,
+	.paletteTag = GFX_TAG_TEAM_PREVIEW_TRIGGER,
 	.oam = &sTriggerOam,
 	.anims = gDummySpriteAnimTable,
 	.images = NULL,
@@ -2416,8 +2416,8 @@ void TryLoadTeamPreviewTrigger(void)
 
 	if (IndexOfSpriteTileTag(GFX_TAG_TEAM_PREVIEW_TRIGGER) == 0xFF)
 		LoadCompressedSpriteSheetUsingHeap(&sTeamPreviewTriggerSpriteSheet);
-	//if (IndexOfSpritePaletteTag(GFX_TAG_TEAM_PREVIEW_TRIGGER) == 0xFF)
-	//	LoadSpritePalette(&sTeamPreviewTriggerPalette);
+	if (IndexOfSpritePaletteTag(GFX_TAG_TEAM_PREVIEW_TRIGGER) == 0xFF)
+		LoadSpritePalette(&sTeamPreviewTriggerPalette);
 
 	//See if there's an old trigger that hasn't disappeared yet
 	for (i = 0; i < MAX_SPRITES; ++i)
@@ -2451,7 +2451,7 @@ static void DestroyTeamPreviewTrigger(struct Sprite* sprite)
 			return; //Tiles and palette are still in use
 	}
 
-	//FreeSpritePaletteByTag(GFX_TAG_TEAM_PREVIEW_TRIGGER);
+	FreeSpritePaletteByTag(GFX_TAG_TEAM_PREVIEW_TRIGGER);
 	FreeSpriteTilesByTag(GFX_TAG_TEAM_PREVIEW_TRIGGER);
 }
 

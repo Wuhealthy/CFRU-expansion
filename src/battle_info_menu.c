@@ -385,7 +385,6 @@ static void BI_AddSideField(struct BIMenu* d, u8 side, u8 turns, const u8* label
 static void BI_RebuildFieldList(struct BIMenu* d)
 {
 	u8 side;
-	u32 i;
 
 	d->fieldCount = 0;
 

@@ -2231,7 +2231,7 @@ void HandleInputChooseAction(void)
 }
 
 #ifdef TEAM_PREVIEW_TRIGGER
-static void HandleInputTeamPreview(void)
+static void __attribute__((unused)) HandleInputTeamPreview(void) //L 位已让给对战信息屏, 保留本函数待改绑
 {
 	gBattle_BG0_Y = 0; //Keep BG0 hidden so our name text window stays visible
 	if (JOY_NEW(A_BUTTON | B_BUTTON | L_BUTTON | DPAD_ANY))
