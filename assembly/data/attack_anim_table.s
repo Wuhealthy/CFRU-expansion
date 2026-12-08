@@ -6051,34 +6051,49 @@ METEORFALL_METEOR: objtemplate ANIM_TAG_METEOR ANIM_TAG_METEOR sGrowingSuperpowe
 
 .pool
 
-@;浪里寻花: 攻击方染火橙, 火焰在身旁升腾蓄势后化作火浪拍向目标(大地之力火柱/流星坠/炽炎障壁同款组件)
+@;浪里寻花: 水火剑 — 水蓝巨剑直接浮现白光出鞘, 冲前交叉水火双斩劈碎目标(巨兽斩/钢刃闪击/狂澜巨颚同款组件)
 .global ANIM_WAVEBLOSSOM
 ANIM_WAVEBLOSSOM:
-	loadparticle ANIM_TAG_FIRE_PLUME @火柱
-	loadparticle ANIM_TAG_SMALL_EMBER @火苗
+	loadparticle ANIM_TAG_SWORD @巨剑(BEHemoTH_BLADE_SWORD模板)
+	loadparticle ANIM_TAG_CUT @斩痕(BEHemoTH_BLADE_CUT图形)
+	loadparticle ANIM_TAG_HYDRO_PUMP @水蓝调色板(BEHemoTH_BLADE_CUT用其调色板把斩痕染蓝)
+	loadparticle ANIM_TAG_FIRE_PLUME @火苗(Template_MiniFirePlume需要)
+	loadparticle ANIM_TAG_SMALL_EMBER @火苗2(Template_MiniFirePlume需要)
 	loadparticle ANIM_TAG_IMPACT @命中弹坑(Template_Hit不自动加载,缺了会画乱码)
-	pokespritetoBG side_target
-	leftopponentbankBG_over_partnerBG 0x1
+	pokespritetoBG bank_target
 	setblends 0x80c
-	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x0 0xB 0x0B1D @;攻击方染火橙
-	pause 0x8
-	@;火焰在攻击方身旁升腾蓄势
-	soundcomplex 0x8a SOUND_PAN_ATTACKER 0xb 0x3
-	launchtemplate Template_MiniFirePlume 0xc2 0x3 bank_attacker 0xfff8 0x10
-	launchtemplate Template_MiniFirePlume 0xc2 0x3 bank_attacker 0x0 0x10
-	launchtemplate Template_MiniFirePlume 0xc2 0x3 bank_attacker 0x8 0x10
-	pause 0x14
-	@;火浪拍向目标
-	playsound2 0x91 SOUND_PAN_ATTACKER
-	launchtemplate Template_MiniFirePlume 0xc2 0x3 bank_target 0xfff8 0x10
-	launchtemplate Template_MiniFirePlume 0xc2 0x3 bank_target 0x0 0x10
+	@;=== 出鞘: 水蓝巨剑浮现攻击方上方, 白光一闪 ===
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_SWORD 0x0 0xC 0xC 0x7F48 @;剑身染水蓝(狂澜巨颚同款水蓝)
+	launchtemplate BEHEMOTH_BLADE_SWORD TEMPLATE_ATTACKER | 2, 0x2, 25, -25 @;巨剑浮现(巨兽斩同款)
+	pause 0xA
+	launchtask AnimTask_FlashAnimTagWithColor 0x2 0x7 ANIM_TAG_SWORD 0x2 0x2 0x7ff2 0x10 0x0 0x0 @;剑身白光一闪(巨兽斩同款)
+	playsound2 0x9b SOUND_PAN_ATTACKER @;出鞘音(钢刃闪击同款)
+	waitanimation
+	@;=== 水火双斩劈落 ===
+	launchtemplate Template_BowMon 0x2 0x1 0x0 @;攻击方蓄势(铁头同款)
+	waitanimation
+	pause 0x2
+	launchtemplate Template_BowMon 0x2 0x1 0x1 @;攻击方移进(铁头同款)
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x3 0x0 0xa 0x1 @;目标被斩歪(钢刃闪击同款)
+	launchtemplate Template_BowMon 0x2 0x1 0x2 @;攻击方回位(铁头同款)
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4, -30, 0xa bank_target 0x1 @;斜向斩击命中(钢刃闪击同款)
+	launchtemplate BEHEMOTH_BLADE_CUT 0x2 0x3, 0x3C, -0x30, 0x0 @;水蓝斩痕炸裂(巨兽斩同款)
+	launchtemplate Template_MiniFirePlume 0xc2 0x3 bank_target 0xfff8 0x10 @;火苗炸起
+	playsound2 0x96 SOUND_PAN_TARGET @;金属斩击声(钢翼同款)
+	playsound2 0x9A SOUND_PAN_TARGET @;水花命中音(狂澜巨颚同款)
+	pause 0x6
+	@;反向交叉再斩
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4, 30, 0xa bank_target 0x1
+	launchtemplate BEHEMOTH_BLADE_CUT 0x2 0x3, -0x3C, -0x30, 0x0 @;反向水蓝斩痕(交叉双斩)
 	launchtemplate Template_MiniFirePlume 0xc2 0x3 bank_target 0x8 0x10
-	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x0 0x8 bank_target 0x0
-	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x3 0x20 0x1
+	playsound2 0x96 SOUND_PAN_TARGET
+	pause 0x6
+	@;=== 终结: 水火交织全屏白闪 ===
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x10 0x0 0x7FFF @;全屏白闪(钢刃闪击同款)
 	waitanimation
-	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x10 0x0 0x7FFF @;染回
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x0 0x0 0x0 @;白闪褪回
 	waitanimation
-	pokespritefromBG side_target
+	pokespritefromBG bank_target
 	resetblends
 	endanimation
 
