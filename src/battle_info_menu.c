@@ -50,7 +50,7 @@ battle_info_menu.c
 */
 
 #define BI_BG				0
-#define BI_MAX_FIELDS		24
+#define BI_MAX_FIELDS		40
 #define BI_LABEL_LEN		28
 #define BI_FONT				2
 #define BI_FONT_SMALL		0
@@ -186,6 +186,42 @@ static const u8 sLblPsychicSupp[] = CN("精神压制");
 static const u8 sLblNothing[] = CN("场上没有效果");
 static const u8 sLblRemainA[] = CN("剩余");
 static const u8 sLblRemainB[] = CN("回合");
+
+//宝可梦身上的回合性状态 (随 L/R 切换查看对象变化)
+static const u8 sStEncore[] = CN("再来一次");
+static const u8 sStDisable[] = CN("定身法");
+static const u8 sStTaunt[] = CN("挑衅");
+static const u8 sStHealBlock[] = CN("回复封锁");
+static const u8 sStEmbargo[] = CN("查封");
+static const u8 sStMagnetRise[] = CN("电磁飘浮");
+static const u8 sStTelekinesis[] = CN("意念移物");
+static const u8 sStSyrupy[] = CN("满身糖");
+static const u8 sStFutureAttack[] = CN("未来攻击");
+static const u8 sStRecharge[] = CN("反作用力");
+static const u8 sStUproar[] = CN("吵闹");
+static const u8 sStBound[] = CN("束缚");
+static const u8 sStBide[] = CN("忍耐");
+static const u8 sStDestinyBond[] = CN("同命");
+static const u8 sStNightmare[] = CN("恶梦");
+static const u8 sStCurse[] = CN("诅咒");
+static const u8 sStTorment[] = CN("无理取闹");
+static const u8 sStCritBoost[] = CN("易中要害");
+static const u8 sStTransform[] = CN("变身");
+static const u8 sStCharge[] = CN("充电");
+static const u8 sStSmackDown[] = CN("击落");
+static const u8 sStMinimize[] = CN("变小");
+static const u8 sStLeechSeed[] = CN("寄生种子");
+static const u8 sStImprison[] = CN("封印");
+static const u8 sStIngrain[] = CN("扎根");
+static const u8 sStAquaRing[] = CN("水流环");
+static const u8 sStIdentified[] = CN("被识破");
+static const u8 sStLockOn[] = CN("锁定");
+static const u8 sStPerishSong[] = CN("终焉之歌");
+static const u8 sStSaltCure[] = CN("盐腌");
+static const u8 sStAuroraVeil[] = CN("极光幕");
+static const u8 sStRainbow[] = CN("彩虹");
+static const u8 sStSeaOfFire[] = CN("火海");
+static const u8 sStSwamp[] = CN("湿地");
 
 static const struct TextColor ALIGNED(4) sColorNormal =
 {
@@ -401,10 +437,18 @@ static void BI_RebuildFieldList(struct BIMenu* d)
 			BI_AddSideField(d, side, st->reflectTimer, sLblReflect);
 		if (st->lightscreenTimer != 0)
 			BI_AddSideField(d, side, st->lightscreenTimer, sLblLightScreen);
+		if (gNewBS->AuroraVeilTimers[side] != 0)
+			BI_AddSideField(d, side, gNewBS->AuroraVeilTimers[side], sStAuroraVeil);
 		if (st->safeguardTimer != 0)
 			BI_AddSideField(d, side, st->safeguardTimer, sLblSafeguard);
 		if (st->mistTimer != 0)
 			BI_AddSideField(d, side, st->mistTimer, sLblMist);
+		if (gNewBS->RainbowTimers[side] != 0)
+			BI_AddSideField(d, side, gNewBS->RainbowTimers[side], sStRainbow);
+		if (gNewBS->SeaOfFireTimers[side] != 0)
+			BI_AddSideField(d, side, gNewBS->SeaOfFireTimers[side], sStSeaOfFire);
+		if (gNewBS->SwampTimers[side] != 0)
+			BI_AddSideField(d, side, gNewBS->SwampTimers[side], sStSwamp);
 
 		if (st->srAmount != 0)
 			BI_AddSideField(d, side, BI_PERM, sLblStealthRock);
@@ -418,6 +462,75 @@ static void BI_RebuildFieldList(struct BIMenu* d)
 			BI_AddSideField(d, side, BI_PERM, sLblSteelSurge);
 		if (st->psychicSuppression != 0)
 			BI_AddSideField(d, side, BI_PERM, sLblPsychicSupp);
+	}
+
+	// ============ 当前查看宝可梦身上的状态 ============
+	{
+		u8 b = d->battler;
+		u32 s2 = gBattleMons[b].status2;
+		u32 s3 = gStatuses3[b];
+		struct DisableStruct* dis = &gDisableStructs[b];
+
+		if (dis->encoredMove != MOVE_NONE && dis->encoreTimer != 0)
+			BI_AddField(d, dis->encoreTimer, sStEncore);
+		if (dis->disableTimer1 != 0)
+			BI_AddField(d, dis->disableTimer1, sStDisable);
+		if (dis->tauntTimer != 0)
+			BI_AddField(d, dis->tauntTimer, sStTaunt);
+		if (gNewBS->HealBlockTimers[b] != 0)
+			BI_AddField(d, gNewBS->HealBlockTimers[b], sStHealBlock);
+		if (gNewBS->EmbargoTimers[b] != 0)
+			BI_AddField(d, gNewBS->EmbargoTimers[b], sStEmbargo);
+		if (gNewBS->MagnetRiseTimers[b] != 0)
+			BI_AddField(d, gNewBS->MagnetRiseTimers[b], sStMagnetRise);
+		if (gNewBS->TelekinesisTimers[b] != 0)
+			BI_AddField(d, gNewBS->TelekinesisTimers[b], sStTelekinesis);
+		if (gNewBS->syrupBombTimers[b] != 0)
+			BI_AddField(d, gNewBS->syrupBombTimers[b], sStSyrupy);
+		if (gWishFutureKnock.futureSightCounter[b] != 0)
+			BI_AddField(d, gWishFutureKnock.futureSightCounter[b], sStFutureAttack);
+		if (s2 & STATUS2_RECHARGE)
+			BI_AddField(d, dis->rechargeTimer != 0 ? dis->rechargeTimer : BI_PERM, sStRecharge);
+		if (s2 & STATUS2_UPROAR)
+			BI_AddField(d, (s2 & STATUS2_UPROAR) >> 4, sStUproar);
+		if (s2 & STATUS2_WRAPPED)
+			BI_AddField(d, (s2 & STATUS2_WRAPPED) >> 13, sStBound);
+		if (s2 & STATUS2_BIDE)
+			BI_AddField(d, BI_PERM, sStBide);
+		if (s2 & STATUS2_DESTINY_BOND)
+			BI_AddField(d, BI_PERM, sStDestinyBond);
+		if (s2 & STATUS2_NIGHTMARE)
+			BI_AddField(d, BI_PERM, sStNightmare);
+		if (s2 & STATUS2_CURSED)
+			BI_AddField(d, BI_PERM, sStCurse);
+		if (s2 & STATUS2_TORMENT)
+			BI_AddField(d, BI_PERM, sStTorment);
+		if (s2 & STATUS2_FOCUS_ENERGY)
+			BI_AddField(d, BI_PERM, sStCritBoost);
+		if (s2 & STATUS2_TRANSFORMED)
+			BI_AddField(d, BI_PERM, sStTransform);
+		if (s3 & STATUS3_CHARGED_UP)
+			BI_AddField(d, BI_PERM, sStCharge);
+		if (s3 & STATUS3_SMACKED_DOWN)
+			BI_AddField(d, BI_PERM, sStSmackDown);
+		if (s3 & STATUS3_MINIMIZED)
+			BI_AddField(d, BI_PERM, sStMinimize);
+		if (s3 & STATUS3_LEECHSEED)
+			BI_AddField(d, BI_PERM, sStLeechSeed);
+		if (s3 & STATUS3_IMPRISONED)
+			BI_AddField(d, BI_PERM, sStImprison);
+		if (s3 & STATUS3_ROOTED)
+			BI_AddField(d, BI_PERM, sStIngrain);
+		if (s3 & STATUS3_AQUA_RING)
+			BI_AddField(d, BI_PERM, sStAquaRing);
+		if ((s2 & STATUS2_FORESIGHT) || (s3 & STATUS3_MIRACLE_EYED))
+			BI_AddField(d, BI_PERM, sStIdentified);
+		if (s3 & STATUS3_LOCKON)
+			BI_AddField(d, BI_PERM, sStLockOn);
+		if (s3 & STATUS3_PERISH_SONG)
+			BI_AddField(d, dis->perishSongTimer != 0 ? dis->perishSongTimer : BI_PERM, sStPerishSong);
+		if (gNewBS->statuses4[b] & STATUS4_SALTCURE)
+			BI_AddField(d, BI_PERM, sStSaltCure);
 	}
 
 	if (d->fieldCount == 0)
@@ -609,9 +722,25 @@ static void BI_OpenFieldList(struct BIMenu* d, u16 scroll, u16 row)
 
 static void BI_ChangeBattler(struct BIMenu* d, s8 delta)
 {
+	u16 scroll = 0, row = 0;
+
 	d->battler = (d->battler + gBattlersCount + delta) % gBattlersCount;
 	BI_DrawHeader(d);
 	BI_DrawStats(d);
+
+	//状态列表是跟着查看对象走的: 重建并尽量保持光标位置
+	if (d->listTaskId != BI_NO_TASK)
+	{
+		DestroyListMenuTask(d->listTaskId, &scroll, &row);
+		d->listTaskId = BI_NO_TASK;
+	}
+	BI_RebuildFieldList(d);
+	if (scroll >= d->fieldCount || row >= d->fieldCount)
+	{
+		scroll = 0;
+		row = 0;
+	}
+	BI_OpenFieldList(d, scroll, row);
 }
 
 static void Task_BIInput(u8 taskId)
