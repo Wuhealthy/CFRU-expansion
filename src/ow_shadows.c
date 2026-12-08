@@ -344,10 +344,31 @@ struct WeatherCallbacks
 这时绝不能重写，否则会把黑色影子调色板每帧涂到那个槽上，
 表现为某个 NPC 整个变黑且无法自愈。所以先核对 pal ref 的 tag。
 */
+static bool8 OwShadowsRefreshPaletteAllowed(void)
+{
+	//标准调色板渐变/屏幕过渡(切场景黑屏、进战斗黑/白屏)期间必须停手:
+	//本函数每帧强写 faded 缓冲+硬件 PLTT, 会把影子槽从渐变里豁免出来,
+	//残影留在黑/白过渡屏上。SCREEN_FADING_OUT 由原版在战斗过渡启动与
+	//切场景渐出时显式置位(其处理函数本身就是空转等渐变结束),
+	//SCREEN_FADING_IN 是回地图渐入; 两者期间影子槽交给渐变机制正常混色,
+	//渐变结束后本函数恢复运行, 自动接手自愈。
+	if (gPaletteFade->active
+	 || gWeatherPtr->palProcessingState == WEATHER_PAL_STATE_SCREEN_FADING_IN
+	 || gWeatherPtr->palProcessingState == WEATHER_PAL_STATE_SCREEN_FADING_OUT)
+		return FALSE;
+
+	return TRUE;
+}
+
 static void OwShadows_RefreshPalette(void)
 {
 	u8 i, j;
-	u8 shadowSlot = FindPalRef(PalTypeOther, OW_SHADOW_PAL_TAG);
+	u8 shadowSlot;
+
+	if (!OwShadowsRefreshPaletteAllowed())
+		return;
+
+	shadowSlot = FindPalRef(PalTypeOther, OW_SHADOW_PAL_TAG);
 
 	if (shadowSlot == 0xFF)
 	{
