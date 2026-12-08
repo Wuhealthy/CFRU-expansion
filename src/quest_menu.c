@@ -31,7 +31,7 @@
 #define MAX_SHOWED          4
 #define SPRITE_NONE         0xFF
 
-#define QUEST_ICON_X        19
+#define QUEST_ICON_X        24
 #define QUEST_ICON_Y        136
 #define GFX_TAG_QUEST_ICON  0xFDF0
 #define GFX_TAG_ITEM_ICON   102
@@ -118,11 +118,34 @@ extern const u8 gText_QuestSortActive[];
 extern const u8 gText_QuestSortReward[];
 extern const u8 gText_QuestSortDone[];
 
+// 顶部深蓝横带 (#5A82C8) 白字 + 墨色阴影 (同 pinyin_naming_screen)
 static const u8 sTextHeader[4] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GREY, 0};
-static const u8 sTextRed[4] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_RED, TEXT_COLOR_LIGHT_RED, 0};
-static const u8 sTextGreen[4] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_GREEN, TEXT_COLOR_LIGHT_GREEN, 0};
-static const u8 sTextBlue[4] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_LIGHT_BLUE, TEXT_COLOR_BLUE, 0};
-static const u8 sTextWhite[4] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_TRANSPARENT, 0};
+// 白面板 / 奶油地点条扁平无阴影文字 (同 new_bag / save_screen 浅色风格)
+static const u8 sTextInk[4] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GREY, TEXT_COLOR_TRANSPARENT, 0};
+static const u8 sTextRed[4] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_RED, TEXT_COLOR_TRANSPARENT, 0};
+static const u8 sTextGreen[4] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_GREEN, TEXT_COLOR_TRANSPARENT, 0};
+static const u8 sTextBlue[4] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_BLUE, TEXT_COLOR_TRANSPARENT, 0};
+
+// 文字调色板 (BG pal 15): 蓝底横带白字 + 白面板墨字, 保留 10..15 供 [A_BUTTON]/[R_BUTTON] 键帽图标使用
+static const u16 sQuestTextPal[16] =
+{
+    0x0000,            // 0  TEXT_COLOR_TRANSPARENT
+    RGB(31, 31, 31),   // 1  TEXT_COLOR_WHITE      (顶部深蓝横带白字)
+    RGB(7, 7, 7),      // 2  TEXT_COLOR_DARK_GREY  (主文字墨色 #393939, 同 Pinyin/NB_BG)
+    RGB(24, 24, 23),   // 3  TEXT_COLOR_LIGHT_GREY (浅灰)
+    RGB(24, 5, 5),     // 4  TEXT_COLOR_RED        (可领奖)
+    RGB(30, 21, 18),   // 5  TEXT_COLOR_LIGHT_RED
+    RGB(4, 17, 5),     // 6  TEXT_COLOR_GREEN      (完成 / [GREEN] 收藏星标任务)
+    RGB(19, 27, 19),   // 7  TEXT_COLOR_LIGHT_GREEN
+    RGB(6, 11, 24),    // 8  TEXT_COLOR_BLUE       (进行中 - 深蓝, 白底高对比)
+    RGB(20, 24, 30),   // 9  TEXT_COLOR_LIGHT_BLUE
+    0x7FFF,            // 10..15 同 stdpal_get(0), 供 [A_BUTTON]/[R_BUTTON] 图标使用
+    0x7B9A,
+    0x7354,
+    0x7FDC,
+    0x628E,
+    0x51C9,
+};
 
 static const struct BgTemplate sBgTemplates[] =
 {
@@ -154,7 +177,7 @@ static const struct WindowTemplate sWindowTemplates[] =
         .tilemapLeft = 0,
         .tilemapTop = 2,
         .width = 30,
-        .height = 8,
+        .height = 9,
         .paletteNum = 15,
         .baseBlock = 1,
     },
@@ -166,7 +189,7 @@ static const struct WindowTemplate sWindowTemplates[] =
         .width = 30,
         .height = 8,
         .paletteNum = 15,
-        .baseBlock = 241,
+        .baseBlock = 271,
     },
     [WIN_HEADER] =
     {
@@ -176,7 +199,7 @@ static const struct WindowTemplate sWindowTemplates[] =
         .width = 30,
         .height = 2,
         .paletteNum = 15,
-        .baseBlock = 481,
+        .baseBlock = 511,
     },
     DUMMY_WIN_TEMPLATE
 };
@@ -556,7 +579,7 @@ static void ItemPrintFunc(u8 windowId, s32 itemId, u8 y)
 {
     struct QuestMenuData *m = gQuestMenu;
     const u8 *text = NULL;
-    const u8 *color = sTextHeader;
+    const u8 *color = sTextInk;
 
     if (itemId < 0)
         return;
@@ -590,7 +613,10 @@ static void ItemPrintFunc(u8 windowId, s32 itemId, u8 y)
     }
 
     if (text != NULL)
-        AddTextPrinterParameterized4(windowId, 0, 200, y, 0, 0, color, 0xFF, text);
+    {
+        u8 x = (text == gText_QuestStateDone) ? 205 : 201;
+        AddTextPrinterParameterized4(windowId, 0, x, y, 0, 0, color, 0xFF, text);
+    }
 }
 
 static void PrintFooter(s32 id)
@@ -643,10 +669,10 @@ static void PrintFooter(s32 id)
 
         StringCopy(location, gText_QuestLocation);
         StringAppend(location, map);
-        AddTextPrinterParameterized4(WIN_FOOTER, 2, 2, 3, 0, 0, sTextWhite, 0, location);
+        AddTextPrinterParameterized4(WIN_FOOTER, 2, 8, 3, 0, 0, sTextInk, 0, location);
     }
     if (desc != NULL)
-        AddTextPrinterParameterized4(WIN_FOOTER, 2, 40, 19, 0, 0, sTextWhite, 0, desc);
+        AddTextPrinterParameterized4(WIN_FOOTER, 2, 45, 20, 0, 0, sTextInk, 0, desc);
 
     CopyWindowToVram(WIN_FOOTER, COPYWIN_GFX);
 
@@ -689,12 +715,12 @@ static void StartList(bool8 keepCursor)
     t->maxShowed = MAX_SHOWED;
     t->windowId = WIN_LIST;
     t->header_X = 0;
-    t->item_X = 22;
-    t->cursor_X = 12;
-    t->upText_Y = 2;
-    t->cursorPal = TEXT_COLOR_WHITE;
+    t->item_X = 20;
+    t->cursor_X = 10;
+    t->upText_Y = 4;
+    t->cursorPal = TEXT_COLOR_DARK_GREY;
     t->fillValue = TEXT_COLOR_TRANSPARENT;
-    t->cursorShadowPal = TEXT_COLOR_DARK_GREY;
+    t->cursorShadowPal = TEXT_COLOR_TRANSPARENT;
     t->lettersSpacing = 0;
     t->itemVerticalPadding = 2;
     t->scrollMultiple = 0;
@@ -705,7 +731,7 @@ static void StartList(bool8 keepCursor)
 
     m->listTaskId = ListMenuInit(t, m->scroll, m->row);
     maxScroll = (m->numItems > MAX_SHOWED) ? m->numItems - MAX_SHOWED : 0;
-    m->arrowTaskId = AddScrollIndicatorArrowPairParameterized(2, 94, 8, 90, maxScroll, 110, 110, &m->scroll);
+    m->arrowTaskId = AddScrollIndicatorArrowPairParameterized(2, 96, 8, 90, maxScroll, 110, 110, &m->scroll);
 }
 
 static void ReloadList(bool8 keepCursor)
@@ -800,8 +826,8 @@ static void ShowIcon(u16 sprite, u8 type)
         spriteId = AddItemIconSprite(GFX_TAG_ITEM_ICON, GFX_TAG_ITEM_ICON, sprite);
         if (spriteId < MAX_SPRITES)
         {
-            gSprites[spriteId].pos1.x = QUEST_ICON_X;
-            gSprites[spriteId].pos1.y = QUEST_ICON_Y;
+            gSprites[spriteId].pos1.x = QUEST_ICON_X + 4;
+            gSprites[spriteId].pos1.y = QUEST_ICON_Y + 4;
         }
         m->iconTag = GFX_TAG_ITEM_ICON;
         break;
@@ -1010,7 +1036,7 @@ static void LoadMenuBG(void)
     DecompressAndCopyTileDataToVram(BG_BACKGROUND, Menu_BGTiles, 0, 0, 0);
     LZDecompressWram(Menu_BGMap, m->tilemap);
     LoadPalette(Menu_BGPal, 0, 0x20);
-    LoadPalette(stdpal_get(0), 0xF0, 0x20);
+    LoadPalette(sQuestTextPal, 0xF0, 0x20);
 }
 
 static void CB2_QuestMenu(void)
