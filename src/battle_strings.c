@@ -205,6 +205,15 @@ void BufferStringBattle(u16 stringID)
 		stringPtr = sText_SunlightActivatedAbility;
 		break;
 
+	//官方雪天(Snow): Vanilla的冰雹消息改为雪
+	case STRINGID_STARTEDHAIL:
+		stringPtr = gText_SnowStarted;
+		break;
+
+	case STRINGID_HAILCONTINUES:
+		stringPtr = gText_SnowContinues;
+		break;
+
 	case STRINGID_INTROSENDOUT: // poke first send-out
 		if (SIDE(gActiveBattler) == B_SIDE_PLAYER)
 		{

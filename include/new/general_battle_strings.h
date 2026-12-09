@@ -105,3 +105,5 @@ extern const u8 sText_YourCaps[];
 extern const u8 sText_ElectricTerrainActivatedAbility[];
 extern const u8 sText_StatWasHeightened[];
 extern const u8 sText_SunlightActivatedAbility[];
+extern const u8 gText_SnowStarted[];
+extern const u8 gText_SnowContinues[];

@@ -3410,30 +3410,6 @@ bool8 TakesDamageFromSandstorm(u8 bank)
 	return FALSE;
 }
 
-bool8 HailHurts(u8 bank)
-{
-	ability_t ability = ABILITY(bank);
-
-	if (TakesGeneralWeatherDamage(bank))
-	{
-		if (!IsOfType(bank, TYPE_ICE) && ability != ABILITY_ICEBODY && ability != ABILITY_SNOWCLOAK)
-			return TRUE;
-	}
-
-	return FALSE;
-}
-
-bool8 TakesDamageFromHail(u8 bank)
-{
-	if (WEATHER_HAS_EFFECT
-	&&  gBattleWeather & WEATHER_HAIL_ANY)
-	{
-		return HailHurts(bank);
-	}
-
-	return FALSE;
-}
-
 u32 GetSandstormDamage(u8 bank)
 {
 	u32 damage = 0;
@@ -3445,16 +3421,6 @@ u32 GetSandstormDamage(u8 bank)
 		else
 			damage = MathMax(1, GetBaseMaxHP(bank) / 16);
 	}
-
-	return damage;
-}
-
-u32 GetHailDamage(u8 bank)
-{
-	u32 damage = 0;
-
-	if (TakesDamageFromHail(bank))
-		damage = MathMax(1, GetBaseMaxHP(bank) / 16);
 
 	return damage;
 }
@@ -3477,6 +3443,7 @@ void atk96_weatherdamage(void)
 	#endif
 	else
 	{
+		//官方雪天(Snow): 冰雹不再有回合伤害, 仅沙暴保留
 		if (gBattleWeather & WEATHER_SANDSTORM_ANY)
 		{
 			gBattleMoveDamage = GetSandstormDamage(bank);
@@ -3486,10 +3453,6 @@ void atk96_weatherdamage(void)
 				gBattleStringLoader = gText_BuffetedByViciousSandstorm;
 				gBattleCommunication[MULTISTRING_CHOOSER] = 2;
 			}
-		}
-		else if (gBattleWeather & WEATHER_HAIL_ANY)
-		{
-			gBattleMoveDamage = GetHailDamage(bank);
 		}
 	}
 

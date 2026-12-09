@@ -252,3 +252,10 @@
 
 #org @gStatusConditionString_PurifySalt
 异常状态
+
+//官方雪天(Snow): 冰雹天气的Vanilla消息改写为雪
+#org @gText_SnowStarted
+下起了雪！
+
+#org @gText_SnowContinues
+雪仍在继续下。

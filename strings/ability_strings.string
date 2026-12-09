@@ -53,7 +53,7 @@
 [SCRIPTING_BANK]察觉到了\n[EFFECT_BANK]的[LAST_ITEM]！
 
 #org @gText_ItIsHailing
-正在下冰雹。
+正在下雪。
 
 #org @gText_FogIsDeep
 大雾弥漫。

@@ -1963,7 +1963,8 @@ bool8 EnduresAHitFromFullHealth(u8 bankDef, ability_t defAbility, ability_t atkA
 
 bool8 WillFaintFromWeatherSoon(u8 bank)
 {
-	if (TakesDamageFromSandstorm(bank) || TakesDamageFromHail(bank))
+	//官方雪天(Snow): 冰雹无回合伤害, 仅沙暴
+	if (TakesDamageFromSandstorm(bank))
 		return gBattleMons[bank].hp <= GetBaseMaxHP(bank) / 16;
 
 	return FALSE;
@@ -2654,8 +2655,7 @@ static u32 CalcSecondaryEffectDamage(u8 bank)
 	if (ability != ABILITY_MAGICGUARD)
 	{
 		if (gWishFutureKnock.weatherDuration != 1)
-			damage += GetSandstormDamage(bank)
-				    + GetHailDamage(bank); //Weather's not about to end
+			damage += GetSandstormDamage(bank); //Weather's not about to end; 官方雪天: 冰雹无回合伤害
 
 		if ((gBattleMons[bank].status1 & STATUS1_SLEEP) != 1)
 			damage += GetNightmareDamage(bank); //Sleep's not about to end

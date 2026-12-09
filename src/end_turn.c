@@ -406,12 +406,8 @@ u8 TurnBasedEffects(u16 move, u8 bank, struct Pokemon* monAtk)
 
 					if (!effect)
 					{
-						if (gBattleWeather & WEATHER_HAIL_ANY)
-						{
-							if (TakesDamageFromHail(gActiveBattler))
-								effect++;
-						}
-						else if (gBattleWeather & WEATHER_SANDSTORM_ANY)
+						//官方雪天(Snow): 冰雹不再有回合伤害, 仅沙暴保留
+						if (gBattleWeather & WEATHER_SANDSTORM_ANY)
 						{
 							if (TakesDamageFromSandstorm(gActiveBattler))
 								effect++;

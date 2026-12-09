@@ -1459,10 +1459,7 @@ static bool8 ShouldSwitchIfWonderGuard(struct Pokemon* party, u8 firstId, u8 las
 						if (SandstormHurts(bankDef))
 							return FALSE;
 						break;
-					case EFFECT_HAIL:
-						if (HailHurts(bankDef))
-							return FALSE;
-						break;
+					//官方雪天(Snow): 冰雹无回合伤害, 不会击倒
 					case EFFECT_BATON_PASS:
 					case EFFECT_TELEPORT:
 						return FALSE;
