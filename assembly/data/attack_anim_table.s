@@ -1099,13 +1099,13 @@ gMoveAnimations:
 .word 0x81cbeef		@MOVE_VOLCANOBURST @复用原版喷火(ERUPTION)动画
 .word ANIM_NORTHGALE		@MOVE_NORTHGALE
 .word ANIM_BOUNDLESS		@MOVE_BOUNDLESS
-.word 0x81cad1b		@MOVE_RAINBOWFEATHER @复用原版神鸟(SKY_ATTACK)动画
-.word 0x81d32d6		@MOVE_STEELAVALANCHE @复用原版彗星拳(METEOR_MASH)动画
-.word 0x81ce1ee		@MOVE_FRENZYBITE @复用原版啃咬(CRUNCH)动画
-.word ANIM_LAVAPLUME	@MOVE_LAVASURGE @复用原版熔岩爆发(LAVA_PLUME)动画
-.word ANIM_SHADOWCLAW	@MOVE_SHADOWHUNT @复用原版暗影爪(SHADOW_CLAW)动画
-.word ANIM_NIGHTSLASH	@MOVE_DISASTERBLADE @复用原版暗袭要害(NIGHT_SLASH)动画
-.word 0x81c74d0		@MOVE_PUREIMPACT @复用原版泰山压顶(BODY_SLAM)动画
+.word ANIM_RAINBOWFEATHER		@MOVE_RAINBOWFEATHER
+.word ANIM_STEELAVALANCHE		@MOVE_STEELAVALANCHE
+.word ANIM_FRENZYBITE		@MOVE_FRENZYBITE
+.word ANIM_LAVASURGE	@MOVE_LAVASURGE
+.word ANIM_SHADOWHUNT	@MOVE_SHADOWHUNT
+.word ANIM_DISASTERBLADE		@MOVE_DISASTERBLADE
+.word ANIM_PUREIMPACT		@MOVE_PUREIMPACT
 .word ANIM_DRAGONBREATH	@MOVE_DOUBLESOUNDWAVE @复用原版龙息(DRAGON_BREATH)动画
 .word ANIM_FLAREBLITZ	@MOVE_SOLARBLAZE @复用原版闪焰冲锋(FLARE_BLITZ)动画
 .word ANIM_GIGATONHAMMER	@MOVE_SYNCHROHAMMER @复用原版巨力锤(GIGATON_HAMMER)动画
@@ -6193,6 +6193,339 @@ ANIM_BOUNDLESS:
 	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0xC 0x0 0x0 @;暗场褪回
 	waitanimation
 	pokespritefrombg bank_target
+	resetblends
+	endanimation
+
+@;虹羽: 七彩虹光球自凤王周身螺旋聚拢凝于双翼, 白光炸闪中俯冲撞碎目标, 羽毛四溅, 场上架起七彩光弧(Mega进化彩虹光球/钢翼散羽同款组件)
+.global ANIM_RAINBOWFEATHER
+ANIM_RAINBOWFEATHER:
+	loadparticle ANIM_TAG_MEGA_RAINBOW @七彩光球(Mega进化同款图形)
+	loadparticle ANIM_TAG_WHITE_FEATHER @羽毛(WING_ATTACK_SCATTER_FEATHERS需要)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑(Template_Hit不自动加载,缺了会画乱码)
+	pokespritetoBG bank_target
+	setblends 0x80c
+	@;=== 七彩聚翼蓄势: 彩虹光球螺旋环绕聚拢 ===
+	soundcomplex 0x85 SOUND_PAN_ATTACKER 0xd 0x3 @;Mega级蓄势音
+	call RB_RAINBOW_SWIRL
+	call RB_RAINBOW_SWIRL
+	waitanimation
+	@;=== 俯冲撞击: 白光炸闪中冲撞目标 ===
+	playsound2 0x91 SOUND_PAN_ATTACKER @;疾冲音(暗黑爪同款)
+	launchtemplate Template_SlideMonToOffset 0x2 0x5 bank_attacker 0x2a 0x0 0x0 0x5 @;冲向目标(沼泥重锤同款突进)
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x10 0x0 0x7FFF @;全屏白闪(钢刃闪击同款)
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x3 0x0 0xa 0x1 @;目标被撞歪(钢刃闪击同款)
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x0 0x8 bank_target 0x0
+	playsound2 0x74 SOUND_PAN_TARGET @;重击音
+	call WING_ATTACK_SCATTER_FEATHERS @;羽毛四溅(钢翼同款)
+	launchtask AnimTask_ShakeTargetBasedOnMovePowerOrDmg 0x2 0x5 0x0 0x1 0x18 0x1 0x0 @;150BP巨震(无垠同款)
+	pause 0x2
+	call WING_ATTACK_SCATTER_FEATHERS
+	waitanimation
+	launchtemplate Template_SlideMonToOriginalPos 0x2 0x3 bank_attacker 0x0 0x5 @;回位(沼泥重锤同款)
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x0 0x0 0x0 @;白闪褪回
+	@;=== 彩虹架起: 七彩光弧横跨对手侧 ===
+	playsound2 0xC2 SOUND_PAN_TARGET @;Mega闪光音
+	call RB_RAINBOW_ARC
+	waitanimation
+	pokespritefromBG bank_target
+	resetblends
+	endanimation
+
+.align 2
+RB_RAINBOW_SWIRL: @七彩光球环绕攻击方(Mega进化BRING_IN_RAINBOWS_BALLS同款复制)
+	launchtemplate RB_RAINBOW_BALL TEMPLATE_ATTACKER | 2, 0x3 0x28 0xfff6 0xd
+	pause 0x3
+	launchtemplate RB_RAINBOW_BALL TEMPLATE_ATTACKER | 2, 0x3 0xffdd 0xfff6 0xd
+	pause 0x3
+	launchtemplate RB_RAINBOW_BALL TEMPLATE_ATTACKER | 2, 0x3 0xf 0xffd8 0xd
+	pause 0x3
+	launchtemplate RB_RAINBOW_BALL TEMPLATE_ATTACKER | 2, 0x3 0xfff6 0xffe0 0xd
+	pause 0x3
+	launchtemplate RB_RAINBOW_BALL TEMPLATE_ATTACKER | 2, 0x3 0x19 0xffec 0xd
+	pause 0x3
+	launchtemplate RB_RAINBOW_BALL TEMPLATE_ATTACKER | 2, 0x3 0xffd8 0xffec 0xd
+	pause 0x3
+	launchtemplate RB_RAINBOW_BALL TEMPLATE_ATTACKER | 2, 0x3 0x5 0xffd8 0xd
+	pause 0x3
+	return
+
+.align 2
+RB_RAINBOW_ARC: @彩虹光弧横跨对手侧(光球按弧线排布)
+	launchtemplate RB_RAINBOW_BALL TEMPLATE_TARGET | 2, 0x3 0x28 0xffe8 0xd
+	pause 0x3
+	launchtemplate RB_RAINBOW_BALL TEMPLATE_TARGET | 2, 0x3 0x14 0xffdc 0xd
+	pause 0x3
+	launchtemplate RB_RAINBOW_BALL TEMPLATE_TARGET | 2, 0x3 0x0 0xffd4 0xd
+	pause 0x3
+	launchtemplate RB_RAINBOW_BALL TEMPLATE_TARGET | 2, 0x3 0xfff0 0xffdc 0xd
+	pause 0x3
+	launchtemplate RB_RAINBOW_BALL TEMPLATE_TARGET | 2, 0x3 0xffe0 0xffe8 0xd
+	pause 0x3
+	return
+
+.align 2
+RB_RAINBOW_BALL: objtemplate ANIM_TAG_MEGA_RAINBOW ANIM_TAG_MEGA_RAINBOW OAM_NORMAL_BLEND_16x16 0x83E2A40 0x0 0x83E2A54 0x80A2389 @;Mega进化RAINBOW_BALL同款复制
+
+@;亿万吨重压: 钢躯低伏后化作巨型钢躯腾空, 万吨钢躯轰然砸落压扁目标, 尘烟四散+双重大地震颤(重磅冲撞同款骨架, 钢躯模板直接引用)
+.global ANIM_STEELAVALANCHE
+ANIM_STEELAVALANCHE:
+	loadparticle ANIM_TAG_ROUND_SHADOW @钢躯剪影(重磅冲撞同款, GUST调色板染钢色)
+	loadparticle ANIM_TAG_GRAY_SMOKE @尘烟
+	loadparticle ANIM_TAG_GUST @钢色(钢躯调色板)
+	playsound2 0x91 SOUND_PAN_ATTACKER
+	launchtemplate Template_VerticalDip 0x2 0x3 0x6 0x1 bank_attacker @;低伏蓄势
+	pause 0x7
+	launchtemplate HEAVYSLAM_METALUP 0x2 0x4 0x0 0x0 0xd 0x150 @;化作巨型钢躯腾空(重磅冲撞同款件)
+	waitanimation
+	pause 0x2F
+	soundcomplex 0xCF SOUND_PAN_TARGET 0x8 0x2 @;万吨砸落声
+	launchtemplate HEAVYSLAM_METALHIT 0x83 0x0 @;钢躯轰然砸落(重磅冲撞同款件)
+	pause 0x2
+	launchtask AnimTask_SquishTarget 0x2 0x0 @;目标压扁
+	pause 0x7
+	setblends 0xF
+	launchtask AnimTask_screen_shake 0x5 0x3 0x5 0xA 0x1
+	launchtask AnimTask_screen_shake 0x5 0x3 0x4 0xA 0x1 @;双重大地震颤
+	launchtemplate 0x83E36A8 TEMPLATE_TARGET 0x4 0x8 0x8 0x1 0x0 @;尘烟四散(重磅冲撞同款八连)
+	pause 0x2
+	launchtemplate 0x83E36A8 TEMPLATE_TARGET 0x4 0xfff8 0xfff8 0x1 0x0
+	pause 0x2
+	launchtemplate 0x83E36A8 TEMPLATE_TARGET 0x4 0x8 0xfff8 0x1 0x0
+	pause 0x2
+	launchtemplate 0x83E36A8 TEMPLATE_TARGET 0x4 0xfff8 0x8 0x1 0x0
+	pause 0x2
+	launchtemplate 0x83E36A8 TEMPLATE_TARGET 0x4 0x8 0x8 0x1 0x0
+	pause 0x2
+	launchtemplate 0x83E36A8 TEMPLATE_TARGET 0x4 0xfff8 0xfff8 0x1 0x0
+	pause 0x2
+	launchtemplate 0x83E36A8 TEMPLATE_TARGET 0x4 0x8 0xfff8 0x1 0x0
+	pause 0x2
+	launchtemplate 0x83E36A8 TEMPLATE_TARGET 0x4 0xfff8 0x8 0x1 0x0
+	waitanimation
+	resetblends
+	waitanimation
+	endanimation
+
+@;潮汐撕咬: 潮水水环在目标处汇聚, 巨牙鲨乘潮疾冲贴近, 巨颚上下一大一小连番撕咬, 潮水炸裂收尾(狂澜巨颚/暗黑爪同款组件)
+.global ANIM_FRENZYBITE
+ANIM_FRENZYBITE:
+	loadparticle ANIM_TAG_WATER_ORB @水花
+	loadparticle ANIM_TAG_THIN_RING @水环(Template_Ring不自动加载,缺了会画乱码)
+	loadparticle ANIM_TAG_SHARP_TEETH @巨颚(Template_Teeth不自动加载,缺了会画乱码)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑
+	pokespritetoBG side_target
+	leftbankBG_over_partnerBG bank_target
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_THIN_RING 0x0 0xC 0xC 0x7F48 @;水蓝 环
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_SHARP_TEETH 0x0 0xC 0xC 0x7F9C @;淡冰蓝 巨颚
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_WATER_ORB 0x0 0xC 0xC 0x7F48 @;水蓝 命中水花
+	launchsoundtask SoundTask_LoopSEAdjustPanning 0x7 0x87, 0xFF00 | SOUND_PAN_ATTACKER, SOUND_PAN_TARGET 0x5 0x5 0x0 0x5 @;潮汐水浪声(狂澜巨颚同款)
+	@;=== 潮水汇聚 ===
+	playsound2 0x87 SOUND_PAN_ATTACKER
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @水环扩散(狂澜巨颚同款)
+	pause 0xA
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0
+	pause 0x6
+	@;=== 乘潮疾冲 ===
+	playsound2 0x91 SOUND_PAN_ATTACKER @;疾冲音(暗黑爪同款)
+	launchtemplate Template_SlideMonToOffset 0x2 0x5 bank_attacker 0x2a 0x0 0x0 0x3 @;乘潮冲向目标
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x3 0x0 0xa 0x1 @;目标被撞歪(钢刃闪击同款)
+	@;=== 潮汐撕咬: 大颚重咬 + 错位连咬 ===
+	playsound2 0x9A SOUND_PAN_TARGET @;水花命中音
+	launchtemplate Template_Teeth 0x2 0x6 0x0 0xffe0 0x0 0x0 0x333 0xa @上颚(狂澜巨颚同款)
+	launchtemplate Template_Teeth 0x2 0x6 0x0 0x20 0x4 0x0 0xfccd 0xa @下颚
+	pause 0x8
+	launchtemplate RJ_HIT 0x2 0x4 0x0 0x0 0x1 0x2 @;水蓝命中爆裂(狂澜巨颚同款件)
+	pause 0x4
+	playsound2 0x9A SOUND_PAN_TARGET
+	launchtemplate Template_Teeth 0x2 0x6 0x8 0xffe0 0x0 0x0 0x333 0xa @第二口: 上颚错位再咬
+	launchtemplate Template_Teeth 0x2 0x6 0x8 0x20 0x4 0x0 0xfccd 0xa @下颚
+	pause 0x8
+	launchtask AnimTask_ShakeTargetBasedOnMovePowerOrDmg 0x2 0x5 0x0 0x1 0x12 0x1 0x0 @;撕咬震颤
+	waitanimation
+	launchtemplate Template_SlideMonToOriginalPos 0x2 0x3 bank_attacker 0x0 0x5 @;回位
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @潮水散去水环
+	waitanimation
+	pokespritefromBG side_target
+	endanimation
+
+@;熔岩喷涌: 背上火山蓄热震动, 火焰缠身后岩浆自四周轰然冲天喷发, 熔岩火柱砸向对手+双侧命中后仰+余焰再喷, 大地震颤(原始回归火泉/融合火焰火柱/天雷双侧命中同款组件)
+.global ANIM_LAVASURGE
+ANIM_LAVASURGE:
+	loadparticle ANIM_TAG_SMALL_EMBER @火苗(火焰缠身+FIRE_GEYSER火柱图形)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑(Template_Hit不自动加载,缺了会画乱码)
+	pokespritetoBG side_target
+	leftbankBG_over_partnerBG bank_target
+	setblends 0x80C
+	@;=== 火山蓄热: 染熔岩红+火焰缠身+低鸣震动 ===
+	soundcomplex 0x8A SOUND_PAN_ATTACKER 0x8 0x3 @;熔岩起手音(熔岩爆发同款)
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x0 0xB 0x115E @;染熔岩红(原始回归同款橘红)
+	call FLAME_BUFF @;火焰缠身(烈火冲锋同款)
+	launchtask AnimTask_screen_shake 0x5 0x3 0x4 0x4 0x2 @;蓄热小震
+	pause 0x14
+	@;=== 背上喷发: 岩浆自四周轰然冲天 ===
+	playsound2 0x8C SOUND_PAN_ATTACKER @;喷发声(红莲烈空同款)
+	launchtask AnimTask_screen_shake 0x5 0x3 0x5 0xA 0x1 @;喷发大震
+	call RED_PRIMAL_REVERSION_FIRE_GEYSER @;岩浆向四周喷发(原始回归同款火泉, 攻击方位)
+	call RED_PRIMAL_REVERSION_FIRE_GEYSER
+	pause 0x2
+	@;=== 熔岩砸向全体: 对手侧火柱+双侧命中+余焰再喷 ===
+	call FUSION_FLARE_FIRE_GEYSER @;对手侧熔岩火柱×4(融合火焰同款)
+	playsound2 0x74 SOUND_PAN_TARGET @;重击音
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x0 0x0 bank_target 0x0
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x8 0x0 target_partner 0x0 @;另一侧同遭熔岩(单打自动跳过)
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x3 0x14 0x1 @目标后仰
+	launchtask AnimTask_move_bank 0x2 0x5 target_partner 0x0 0x3 0x14 0x1 @另一侧后仰
+	launchtask AnimTask_screen_shake 0x5 0x3 0x4 0x8 0xc @;大地震颤
+	pause 0x2
+	call RED_PRIMAL_REVERSION_FIRE_GEYSER @;余焰再喷(呼应灼伤)
+	waitanimation
+	@;=== 收场: 染回 ===
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x10 0x0 0x7FFF @;攻击方染回
+	waitanimation
+	pokespritefromBG side_target
+	resetblends
+	endanimation
+
+@;暗影咒文: 幽紫咒环缠上目标束缚灵魂, 暗影宝珠环绕咒唱, 诅咒娃娃暗影疾冲穿环施痛, 双道暗紫爪痕交错撕裂, 束缚环碎散收尾(咒诅宝石/暗黑爪/狂澜巨颚同款组件)
+.global ANIM_SHADOWHUNT
+ANIM_SHADOWHUNT:
+	loadparticle ANIM_TAG_THIN_RING @咒环(Template_Ring不自动加载,缺了会画乱码)
+	loadparticle ANIM_TAG_SHADOW_BALL @暗影宝珠(咒唱)
+	loadparticle ANIM_TAG_CUT @爪痕(CS_SLASH模板)
+	loadparticle ANIM_TAG_GOLD_STARS @爪痕配色(palTag不自动加载,缺了会画乱码;随后染暗紫)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑
+	pokespritetoBG side_target
+	leftbankBG_over_partnerBG bank_target
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_THIN_RING 0x0 0xC 0xC 0x3006 @;咒环染暗紫(暗黑爪同款暗紫)
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_SHADOW_BALL 0x0 0xC 0xC 0x3006 @;宝珠染暗紫
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_GOLD_STARS 0x0 0xD 0xD 0x3006 @;爪痕染暗紫
+	@;=== 咒文束缚: 幽紫咒环缠身+暗影宝珠咒唱 ===
+	playsoundwait 0xC8 SOUND_PAN_ATTACKER 0x10 @;咒唱起手音(咒诅宝石同款)
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @咒环缠上目标(狂澜巨颚同款)
+	pause 0x4
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0
+	pause 0x4
+	call SH_SHORBS @;暗影宝珠绕目标咒唱升起
+	pause 0x2
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @束缚环收紧
+	waitanimation
+	@;=== 暗影施痛: 疾冲穿环+双道暗紫爪痕交错撕裂 ===
+	playsound2 0x91 SOUND_PAN_ATTACKER @;暗影疾冲音(暗黑爪同款)
+	launchtemplate Template_SlideMonToOffset 0x2 0x5 bank_attacker 0x1e 0x0 0x0 0x3 @;疾冲近身
+	pause 0x2
+	playsound2 0x79 SOUND_PAN_TARGET @;暗影爪声
+	launchtemplate CS_SLASH_L TEMPLATE_TARGET | 2, 0x5, 50, -10, 100, 4 1 @;左爪(暗黑爪同款件)
+	launchtemplate CS_SLASH_R TEMPLATE_TARGET | 2, 0x5, -50, 10, 100, 4 0x0 @;右爪
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4, -30, 0xa bank_target 0x1 @;斜向命中(钢刃闪击同款)
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x3 0x0 0xa 0x1 @;目标被斩歪
+	pause 0xA
+	playsound2 0x79 SOUND_PAN_TARGET
+	launchtemplate CS_SLASH_R TEMPLATE_TARGET | 2, 0x5, 50, -10, 100, 4 1 @;反向交错再撕
+	launchtemplate CS_SLASH_L TEMPLATE_TARGET | 2, 0x5, -50, 10, 100, 4 0x0
+	launchtask AnimTask_ShakeTargetBasedOnMovePowerOrDmg 0x2 0x5 0x0 0x1 0x14 0x1 0x0 @;施痛震颤
+	waitanimation
+	@;=== 收场: 束缚环碎散+回位 ===
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0
+	pause 0x4
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0
+	waitanimation
+	launchtemplate Template_SlideMonToOriginalPos 0x2 0x3 bank_attacker 0x0 0x5 @;回位
+	waitanimation
+	pokespritefromBG side_target
+	endanimation
+
+.align 2
+SH_SHORBS: @暗影宝珠绕目标咒唱升起(沼泥重锤涌起同款回调)
+	launchtemplate SH_ORB TEMPLATE_TARGET | 2, 0x5 bank_target 0xffec 0x10 0x2 0x14
+	pause 0x2
+	launchtemplate SH_ORB TEMPLATE_TARGET | 2, 0x5 bank_target 0x10 0x10 0x1 0x14
+	pause 0x2
+	launchtemplate SH_ORB TEMPLATE_TARGET | 2, 0x5 bank_target 0x0 0x4 0x0 0x14
+	return
+
+.align 2
+SH_ORB: objtemplate ANIM_TAG_SHADOW_BALL ANIM_TAG_SHADOW_BALL OAM_OFF_32x32 gDummySpriteAnimTable 0x0 gDummySpriteAffineAnimTable SpriteCB_MoveSpriteUpwardsForDuration
+
+@;破灾之刃: 暗黑天幕下灾厄赤环缠翼凝聚, 阿勃梭鲁暗影疾冲, 双道赤红灾刃交错斩碎目标, 白闪中终结一闪(夜刀/暗黑爪/钢刃闪击同款组件)
+.global ANIM_DISASTERBLADE
+ANIM_DISASTERBLADE:
+	loadparticle ANIM_TAG_CUT @灾刃(染赤红)
+	loadparticle ANIM_TAG_THIN_RING @灾厄环(染赤红)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_CUT 0x0 0xC 0xC 0x1D @;灾刃染赤红(灾厄红)
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_THIN_RING 0x0 0xC 0xC 0x1D @;灾厄环染赤红
+	pokespritetoBG bank_target
+	loadBG1 BG_DARK @;暗黑天幕(夜刀同款)
+	waitbgfadein
+	@;=== 灾厄凝聚: 赤环缠翼蓄势 ===
+	playsound2 0xA4 SOUND_PAN_ATTACKER @;灾厄低鸣
+	launchtemplate Template_Ring TEMPLATE_ATTACKER | 3, 0x4 0x0 0x0 0x0 0x0 @;灾厄环缠身
+	pause 0x4
+	launchtemplate Template_Ring TEMPLATE_ATTACKER | 3, 0x4 0x0 0x0 0x0 0x0
+	pause 0x10
+	@;=== 破灾斩: 疾冲+双刃交错 ===
+	playsound2 0x91 SOUND_PAN_ATTACKER @;疾冲音(暗黑爪同款)
+	launchtemplate Template_SlideMonToOffset 0x2 0x5 bank_attacker 0x1e 0x0 0x0 0x3 @;疾冲近身
+	pause 0x2
+	playsound2 0x79 SOUND_PAN_TARGET @;暗影斩声
+	launchtemplate NIGHT_SLASH_LEFT TEMPLATE_TARGET | 2, 0x5, 50, -10, 100, 4 1 @;赤刃左扫(夜刀同款件)
+	pause 0x5
+	launchtemplate NIGHT_SLASH_RIGHT TEMPLATE_TARGET | 2, 0x5, -50, 10, 100, 4 0x0 @;赤刃右扫交错
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x0 0x8 bank_target 0x0 @;命中
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x3 0x0 0xa 0x1 @;目标被斩歪
+	pause 0xA
+	@;=== 终结一闪 ===
+	playsound2 0x79 SOUND_PAN_TARGET
+	launchtemplate NIGHT_SLASH_RIGHT TEMPLATE_TARGET | 2, 0x5, 50, -10, 100, 4 1 @;大上段右起
+	pause 0x5
+	launchtemplate NIGHT_SLASH_LEFT TEMPLATE_TARGET | 2, 0x5, -50, 10, 100, 4 0x0 @;大上段左落
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x4 0xA 0x1 @;目标被斩飞
+	launchtask AnimTask_ShakeTargetBasedOnMovePowerOrDmg 0x2 0x5 0x0 0x1 0x16 0x1 0x0 @;120BP巨震
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x10 0x0 0x7FFF @;终结白闪(钢刃闪击同款)
+	waitanimation
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x0 0x0 0x0 @;白闪褪回
+	waitanimation
+	launchtemplate Template_SlideMonToOriginalPos 0x2 0x3 bank_attacker 0x0 0x5 @;回位
+	waitanimation
+	call UNSET_SCROLLING_BG @;暗黑天幕散去
+	waitanimation
+	pokespritefromBG bank_target
+	endanimation
+
+@;纯粹冲击: 冰鬼护身前凝聚纯白能量球膨大蓄势, 白色冲击弹全速轰向目标, 命中处纯白冲击波层层炸开+目标被轰飞+白闪终结(波弹/波环/白闪同款组件)
+.global ANIM_PUREIMPACT
+ANIM_PUREIMPACT:
+	loadparticle ANIM_TAG_AURA_SPHERE @蓄势能量球(染纯白)
+	loadparticle ANIM_TAG_UNUSED_IMPACT_2 @冲击弹(SNIPE_SHOT_BALL图形)
+	loadparticle ANIM_TAG_THIN_RING @冲击波环(染纯白)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑
+	pokespritetoBG bank_target
+	setblends 0x80C
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_AURA_SPHERE 0x0 0xC 0xC 0x7FFF @;能量球染纯白
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_THIN_RING 0x0 0xC 0xC 0x7FFF @;冲击波环染纯白
+	@;=== 聚能蓄势: 纯白能量球凝聚膨大 ===
+	playsound2 0x85 SOUND_PAN_ATTACKER @;聚能音(波弹同款)
+	launchtemplate AURA_SPHERE_BALL 0x2 0x5 bank_attacker 0x0 0x10 0x35 0x0 @;能量球凝聚膨大(波弹同款)
+	pause 0x30
+	@;=== 纯粹冲击: 白色冲击弹全速轰向目标 ===
+	playsoundpanchange 0xBA SOUND_PAN_ATTACKER SOUND_PAN_TARGET 0x2 0x0 @;发射音转目标(波弹同款)
+	launchtemplate SNIPE_SHOT_BALL TEMPLATE_TARGET | 2, 0x3, 0x0 0x0 0x10 @;冲击弹轰向目标
+	waitanimation
+	@;=== 全额命中: 纯白冲击波层层炸开 ===
+	playsound2 0x74 SOUND_PAN_TARGET @;重击音
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x0 0x0 bank_target 0x0
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @;冲击波环(狂澜巨颚同款件)
+	pause 0x2
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0
+	pause 0x2
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @;三层冲击波(抵抗也吃全额的气势)
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x4 0x28 0x1 @;目标被轰飞
+	launchtask AnimTask_ShakeTargetBasedOnMovePowerOrDmg 0x2 0x5 0x0 0x1 0x16 0x1 0x0 @;120BP巨震
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x10 0x0 0x7FFF @;白闪(钢刃闪击同款)
+	waitanimation
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x0 0x0 0x0 @;白闪褪回
+	waitanimation
+	pokespritefromBG bank_target
 	resetblends
 	endanimation
 
