@@ -4190,7 +4190,7 @@ const struct BattleMove gBattleMoves[] =
 	{
 		.effect = EFFECT_HAIL,
 		.power = 0,
-		.type = TYPE_ICE,
+		.type = TYPE_GHOST,
 		.accuracy = 0,
 		.pp = 10,
 		.secondaryEffectChance = 0,

@@ -409,8 +409,11 @@ for gen, no, zh, en in move_gen_src:
     official_by_en.setdefault(norm_en(en), (gen, no))
     official_by_zh.setdefault(zh, (gen, no))
 GEN_MAX_NO = 10000  # 超极巨招式排在第八世代末尾
+# 改名招式的世代对照: 起雾 = 原冰雹招式改名 (ROM 0x102), 沿用冰雹的官方世代/编号, 避免落进原创(gen 10)区
+MOVE_GEN_OVERRIDE = {"FOGCHANGE": (3, 258)}
 for m in move_list:
-    hit = official_by_en.get(norm_en(re.sub(r"_[PS]$", "", m["en"]))) or official_by_zh.get(m["zh"])
+    hit = MOVE_GEN_OVERRIDE.get(m["en"]) \
+        or official_by_en.get(norm_en(re.sub(r"_[PS]$", "", m["en"]))) or official_by_zh.get(m["zh"])
     if hit:
         m["gen"], m["no"] = hit
     elif m["en"].startswith("G_MAX_"):
