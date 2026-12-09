@@ -1110,7 +1110,7 @@ gMoveAnimations:
 .word ANIM_SOLARBLAZE	@MOVE_SOLARBLAZE
 .word ANIM_SYNCHROHAMMER	@MOVE_SYNCHROHAMMER
 .word ANIM_DYNAMOBARRIER	@MOVE_DYNAMOBARRIER
-.word ANIM_DRAGONPULSE	@MOVE_SYNCROWAVE @复用原版龙之波动(DRAGON_PULSE)动画
+.word ANIM_SYNCROWAVE	@MOVE_SYNCROWAVE
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool
@@ -2878,6 +2878,49 @@ DRAGON_PULSE_CALL:
 .align 2
 PULSE_RING: objtemplate ANIM_TAG_DRAGON_PULSE_RING ANIM_TAG_DRAGON_PULSE_RING OAM_NORMAL_32x32 gDummySpriteAnimTable 0x0 gDummySpriteAffineAnimTable Callback_TranslateAnimSpriteToTargetMonLocation
 PULSE_BALL: objtemplate ANIM_TAG_FLASH_CANNON_BALL ANIM_TAG_FLASH_CANNON_BALL OAM_NORMAL_32x32 gDummySpriteAnimTable 0x0 gDummySpriteAffineAnimTable Callback_TranslateAnimSpriteToTargetMonLocation
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+.pool
+@;同心龙波: 两道龙紫能量波同步轰出, 在目标处叠成蓝紫同心冲击环
+.global ANIM_SYNCROWAVE
+ANIM_SYNCROWAVE:
+	loadparticle ANIM_TAG_FLASH_CANNON_BALL
+	loadparticle ANIM_TAG_DRAGON_PULSE_RING
+	loadparticle ANIM_TAG_THIN_RING
+	loadparticle ANIM_TAG_IMPACT
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_FLASH_CANNON_BALL 0x0 0xC 0xC 0x7F48 @;Blue
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_DRAGON_PULSE_RING 0x0 0xC 0xC 0x6038 @;Dragon purple
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_THIN_RING 0x0 0xC 0xC 0x7F48
+	pokespritetoBG bank_target
+	setblends 0x80C
+	launchtask AnimTask_pal_fade 0xA 0x5 PAL_BG 0x1 0x0 0x4 0x0
+	waitanimation
+	playsound2 0xB6 SOUND_PAN_ATTACKER
+	soundcomplex 0x8A SOUND_PAN_TARGET 0xB 9
+	call SYNCROWAVE_PULSE
+	pause 0x4
+	call SYNCROWAVE_PULSE
+	waitanimation
+	playsound2 0x74 SOUND_PAN_TARGET
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x0 0x8 bank_target 0x0
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0
+	pause 0x3
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x2 0x0 0x18 0x2
+	launchtask AnimTask_screen_shake 0x5 0x3 0x4 0x6 0x2
+	waitanimation
+	launchtask AnimTask_pal_fade 0xA 0x5 PAL_BG 0x1 0x4 0x0 0x0
+	waitanimation
+	pokespritefromBG bank_target
+	resetblends
+	endanimation
+
+SYNCROWAVE_PULSE:
+	launchtemplate PULSE_RING TEMPLATE_TARGET | 2, 0x6 0x10 0x0 0x0 0x0 0x16 0x0
+	pause 0x1
+	launchtemplate PULSE_BALL TEMPLATE_TARGET | 2, 0x6 0x10 0x0 0x0 0x0 0x16 0x0
+	pause 0x1
+	return
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool
