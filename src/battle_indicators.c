@@ -52,66 +52,12 @@ extern const u16 Dynamax_TriggerPal[];
 extern const u8 Raid_ShieldTiles[];
 extern const u8 Last_Ball_TriggerTiles[];
 extern const u16 Last_Ball_TriggerPal[];
-extern const u8 TeamPreviewTriggerTiles[];
+extern const u8 TeamPreviewTriggerTiles[]; //原队伍预览按钮图, 现用作 L 键信息屏提示
 extern const u16 TeamPreviewTriggerPal[];
 extern const u8 CamomonsTypeIconsTiles[];
 extern const u8 CamomonsTypeIcons2Tiles[];
 extern const u16 CamomonsTypeIconsPal[];
 extern const u16 CamomonsTypeIcons2Pal[];
-extern const u8 TeamPreviewInBattleBgTiles[];
-extern const u8 TeamPreviewInBattleBgMap[];
-extern const u8 TeamPreviewFaintedMonIconTiles[];
-extern const u8 TeamPreviewStatusIconsTiles[];
-
-extern const u8 gText_EmptyString[];
-extern const u8 gText_TeamPreviewSingleDoubleText[];
-extern const u8 gText_TeamPreviewSingleDoubleLinkText[];
-extern const u8 gText_TeamPreviewMultiText[];
-extern const u8 gText_TeamPreviewMultiLinkText[];
-extern struct WishFutureKnock gWishFutureKnock;
-
-// Battle status strings
-extern const u8 gText_WeatherRain[];
-extern const u8 gText_WeatherSandstorm[];
-extern const u8 gText_WeatherHail[];
-extern const u8 gText_WeatherSunny[];
-extern const u8 gText_WeatherFog[];
-extern const u8 gText_TerrainElectric[];
-extern const u8 gText_TerrainGrassy[];
-extern const u8 gText_TerrainMisty[];
-extern const u8 gText_TerrainPsychic[];
-extern const u8 gText_ScreenReflect[];
-extern const u8 gText_ScreenLight[];
-extern const u8 gText_ScreenAurora[];
-extern const u8 gText_StatusTailwind[];
-extern const u8 gText_HazardStealthRock[];
-extern const u8 gText_HazardPsychicSuppression[];
-extern const u8 gText_HazardSpikes[];
-extern const u8 gText_HazardStickyWeb[];
-extern const u8 gText_HazardTSpikes[];
-extern const u8 gText_StatAtkUp[];
-extern const u8 gText_StatAtkDown[];
-extern const u8 gText_StatDefUp[];
-extern const u8 gText_StatDefDown[];
-extern const u8 gText_StatSpAtkUp[];
-extern const u8 gText_StatSpAtkDown[];
-extern const u8 gText_StatSpDefUp[];
-extern const u8 gText_StatSpDefDown[];
-extern const u8 gText_StatSpeedUp[];
-extern const u8 gText_StatSpeedDown[];
-extern const u8 gText_StatEvasionUp[];
-extern const u8 gText_StatEvasionDown[];
-extern const u8 gText_StatAccuracyUp[];
-extern const u8 gText_StatAccuracyDown[];
-
-// Inline color control code arrays (0xFC = EXT_CTRL_CODE_BEGIN, 0x01 = set color)
-// 基于背景色285068（R40/G80/B104，深蓝青底）优化，遵循"亮+浊"原则
-static const u8 sColorDefault[] = {0xFC, 0x01, TEXT_COLOR_WHITE, 0xFF};           // 白色（最稳，医疗/科技感）
-static const u8 sColorRed[]     = {0xFC, 0x01, TEXT_COLOR_LIGHT_RED, 0xFF};       // 浅红色（避免纯红，用浊暖色）
-static const u8 sColorBlue[]    = {0xFC, 0x01, TEXT_DYNAMIC_COLOR_6, 0xFF};       // 天蓝色（浅灰蓝，同色系提亮）
-static const u8 sColorGreen[]   = {0xFC, 0x01, TEXT_DYNAMIC_COLOR_4, 0xFF};       // 水绿色（浅青，柔和高级）
-
-static u16 sStatusPanelWinId;
 
 extern const struct SpriteTemplate gHeldItemTemplate;
 extern const struct SpriteSheet gHeldItemSpriteSheet;
@@ -126,7 +72,7 @@ static void SpriteCB_MegaIndicator(struct Sprite* self);
 static void SpriteCB_ZTrigger(struct Sprite* self);
 static void SpriteCB_DynamaxTrigger(struct Sprite* self);
 static void SpriteCB_LastBallTrigger(struct Sprite* self);
-static void SpriteCB_TeamPreviewTrigger(struct Sprite* self);
+static void SpriteCB_InfoScreenHint(struct Sprite* self);
 static void SpriteCB_RaidShield(struct Sprite* sprite);
 static void SpriteCB_CamomonsTypeIcon(struct Sprite* sprite);
 static void DestroyMegaTriggers(struct Sprite* sprite);
@@ -134,7 +80,7 @@ static void DestroyZTrigger(struct Sprite* sprite);
 static void DestroyDynamaxTrigger(struct Sprite* sprite);
 static void DestroyLastBallTrigger(struct Sprite* sprite);
 static void DestroyLastBallTriggerBall(struct Sprite* sprite);
-static void DestroyTeamPreviewTrigger(struct Sprite* sprite);
+static void DestroyInfoScreenHint(struct Sprite* sprite);
 static void DestroyTypeIcon(struct Sprite* sprite);
 
 // For Terastallization - Custom functions in this file
@@ -185,9 +131,7 @@ enum MegaGraphicsTags
     GFX_TAG_RAID_SHIELD,
     GFX_TAG_LAST_BALL_TRIGGER,
     GFX_TAG_LAST_BALL_TRIGGER_BALL,
-    GFX_TAG_TEAM_PREVIEW_TRIGGER,
-    GFX_TAG_FAINTED_TEAM_PREVIEW_ICON,
-    GFX_TAG_TEAM_PREVIEW_STATUS_ICON,
+    GFX_TAG_INFO_HINT,
     GFX_TAG_TERA_TRIGGER,
 };
 
@@ -289,12 +233,9 @@ static const struct CompressedSpriteSheet sRaidShieldSpriteSheet = {Raid_ShieldT
 static const struct CompressedSpriteSheet sLastBallTriggerSpriteSheet = {Last_Ball_TriggerTiles, (32 * 32) / 2, GFX_TAG_LAST_BALL_TRIGGER};
 //static const struct SpritePalette sLastBallTriggerPalette = {Last_Ball_TriggerPal, GFX_TAG_LAST_BALL_TRIGGER};
 
-static const struct CompressedSpriteSheet sTeamPreviewTriggerSpriteSheet = {TeamPreviewTriggerTiles, (32 * 32) / 2, GFX_TAG_TEAM_PREVIEW_TRIGGER};
-static const struct SpritePalette sTeamPreviewTriggerPalette = {TeamPreviewTriggerPal, GFX_TAG_TEAM_PREVIEW_TRIGGER}; //用自己的调色板, 不再借血条框的(游戏里颜色才会和 PNG 一致)
-
-static const struct CompressedSpriteSheet sTeamPreviewFaintedMonIconSpriteSheet __attribute__((unused)) = {TeamPreviewFaintedMonIconTiles, (32 * 32) / 2, GFX_TAG_FAINTED_TEAM_PREVIEW_ICON};
-
-static const struct CompressedSpriteSheet sTeamPreviewStatusIconsSpriteSheet __attribute__((unused)) = {TeamPreviewStatusIconsTiles, (8 * 8 * 6) / 2, GFX_TAG_TEAM_PREVIEW_STATUS_ICON};
+//复用原队伍预览按钮图(图面已是「L 对战信息」), 作为 L 键对战信息屏的提示按钮
+static const struct CompressedSpriteSheet sInfoHintSpriteSheet = {TeamPreviewTriggerTiles, (32 * 32) / 2, GFX_TAG_INFO_HINT};
+static const struct SpritePalette sInfoHintPalette = {TeamPreviewTriggerPal, GFX_TAG_INFO_HINT};
 
 static const struct SpritePalette sTypeIconPalTemplate = {CamomonsTypeIconsPal, TYPE_ICON_TAG};
 static const struct SpritePalette sTypeIconPalTemplate2 = {CamomonsTypeIcons2Pal, TYPE_ICON_TAG_2};
@@ -783,37 +724,15 @@ static const struct SpriteTemplate sLastBallTriggerSpriteTemplate =
 	.callback = SpriteCB_LastBallTrigger,
 };
 
-static const struct SpriteTemplate sTeamPreviewTriggerSpriteTemplate =
+static const struct SpriteTemplate sInfoHintSpriteTemplate =
 {
-	.tileTag = GFX_TAG_TEAM_PREVIEW_TRIGGER,
-	.paletteTag = GFX_TAG_TEAM_PREVIEW_TRIGGER,
+	.tileTag = GFX_TAG_INFO_HINT,
+	.paletteTag = GFX_TAG_INFO_HINT,
 	.oam = &sTriggerOam,
 	.anims = gDummySpriteAnimTable,
 	.images = NULL,
 	.affineAnims = gDummySpriteAffineAnimTable,
-	.callback = SpriteCB_TeamPreviewTrigger,
-};
-
-/*static const struct SpriteTemplate sFaintedMonIconTemplate =
-{
-	.tileTag = GFX_TAG_FAINTED_TEAM_PREVIEW_ICON,
-	.paletteTag = POKE_ICON_BASE_PAL_TAG, //Used same palette as mon icon 0
-	.oam = &sTriggerOam,
-	.anims = gDummySpriteAnimTable,
-	.images = NULL,
-	.affineAnims = gDummySpriteAffineAnimTable,
-	.callback = SpriteCallbackDummy,
-};*/
-
-static const struct SpriteTemplate sStatusIconTemplate __attribute__((unused)) =
-{
-	.tileTag = GFX_TAG_TEAM_PREVIEW_STATUS_ICON,
-	.paletteTag = POKE_ICON_BASE_PAL_TAG, //Used same palette as mon icon 0
-	.oam = &sIndicatorOam,
-	.anims = gDummySpriteAnimTable,
-	.images = NULL,
-	.affineAnims = gDummySpriteAffineAnimTable,
-	.callback = SpriteCallbackDummy,
+	.callback = SpriteCB_InfoScreenHint,
 };
 
 static struct SpriteTemplate sTypeIconSpriteTemplate =
@@ -1472,10 +1391,13 @@ static void SpriteCB_LastBallTrigger(struct Sprite* self)
 	}
 }
 
-static void SpriteCB_TeamPreviewTrigger(struct Sprite* self)
+//L 键对战信息屏提示按钮: 选招画面从左侧弹出, 其余状态收回并自毁
+static void SpriteCB_InfoScreenHint(struct Sprite* self)
 {
 	self->pos2.x = -self->data[3];
 
+	//vanilla 的 HandleChooseActionAfterDma3 写入的是原始地址 0x802E438|1(经 hook 改道进 C 实现),
+	//必须同时比较两个地址, 只比 C 符号会永远不匹配导致图标刚创建就被自毁
 	if (gBattlerControllerFuncs[TRIGGER_BANK] == (void*) (0x802E438 | 1) //Old HandleInputChooseAction
 	||  gBattlerControllerFuncs[TRIGGER_BANK] == HandleInputChooseAction)
 	{
@@ -1484,20 +1406,28 @@ static void SpriteCB_TeamPreviewTrigger(struct Sprite* self)
 		else
 			self->data[3] = 0;
 	}
-	else if (gBattlerControllerFuncs[TRIGGER_BANK] != HandleChooseActionAfterDma3) //Team Preview Trigger should recede and destroy itself otherwise
+	else if (gBattlerControllerFuncs[TRIGGER_BANK] != HandleChooseActionAfterDma3) //Hint should recede and destroy itself otherwise
 	{
 		if (self->data[3] < 32)
 			self->data[3] += 2; //Recede
 		else
-		{
-		#pragma GCC diagnostic push
-		#pragma GCC diagnostic ignored "-Wint-to-pointer-cast"
-			void (*destructionFunc)(struct Sprite*) = (void (*)(struct Sprite*)) (((u16) self->data[6]) | (((u16) self->data[7]) << 16));
-		#pragma GCC diagnostic pop
-			destructionFunc(self);
-			return;
-		}
+			DestroyInfoScreenHint(self);
 	}
+}
+
+static void DestroyInfoScreenHint(struct Sprite* sprite)
+{
+	u32 i;
+	DestroySprite(sprite);
+
+	for (i = 0; i < MAX_SPRITES; ++i)
+	{
+		if (gSprites[i].inUse && gSprites[i].template->tileTag == GFX_TAG_INFO_HINT)
+			return; //Tiles and palette are still in use
+	}
+
+	FreeSpritePaletteByTag(GFX_TAG_INFO_HINT);
+	FreeSpriteTilesByTag(GFX_TAG_INFO_HINT);
 }
 
 static void SpriteCB_RaidShield(struct Sprite* sprite)
@@ -2398,553 +2328,40 @@ bool8 DidPlayerUseLastBallAndTryUpdateControllerFunc(void)
 	return FALSE;
 }
 
-bool8 CantLoadTeamPreviewTrigger(void)
+//L 键对战信息屏提示按钮(复用原队伍预览按钮图): 训练家战选招画面提示可按 L
+void TryLoadInfoScreenHint(void)
+{
+	u8 spriteId, i;
+
+	if (CantOpenBattleInfoMenu())
+		return;
+
+	if (IndexOfSpriteTileTag(GFX_TAG_INFO_HINT) == 0xFF)
+		LoadCompressedSpriteSheetUsingHeap(&sInfoHintSpriteSheet);
+	if (IndexOfSpritePaletteTag(GFX_TAG_INFO_HINT) == 0xFF)
+		LoadSpritePalette(&sInfoHintPalette);
+
+	//See if there's an old hint that hasn't disappeared yet
+	for (i = 0; i < MAX_SPRITES; ++i)
+	{
+		if (gSprites[i].inUse
+		&& gSprites[i].template->tileTag == GFX_TAG_INFO_HINT)
+			return; //Don't create a new hint
+	}
+
+	spriteId = CreateSprite(&sInfoHintSpriteTemplate, 0 + (32 / 2), 72 + (32 / 2), 1);
+	if (spriteId < MAX_SPRITES)
+	{
+		gSprites[spriteId].data[3] = 32; //Start fully receded
+		gSprites[spriteId].data[4] = gActiveBattler;
+	}
+}
+
+// L 键对战信息屏沿用原队伍预览的判定: 仅训练家战斗可打开
+bool8 CantOpenBattleInfoMenu(void)
 {
 	if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER)) //Wild Battle
 		return TRUE; //No enemy team
 
-	// 所有训练家战斗中默认开启Team Preview
 	return FALSE;
-}
-
-void TryLoadTeamPreviewTrigger(void)
-{
-	u8 spriteId, i;
-
-	if (CantLoadTeamPreviewTrigger())
-		return;
-
-	if (IndexOfSpriteTileTag(GFX_TAG_TEAM_PREVIEW_TRIGGER) == 0xFF)
-		LoadCompressedSpriteSheetUsingHeap(&sTeamPreviewTriggerSpriteSheet);
-	if (IndexOfSpritePaletteTag(GFX_TAG_TEAM_PREVIEW_TRIGGER) == 0xFF)
-		LoadSpritePalette(&sTeamPreviewTriggerPalette);
-
-	//See if there's an old trigger that hasn't disappeared yet
-	for (i = 0; i < MAX_SPRITES; ++i)
-	{
-		if (gSprites[i].inUse
-		&& gSprites[i].template->tileTag == GFX_TAG_TEAM_PREVIEW_TRIGGER)
-			return; //Don't create a new trigger
-	}
-
-	spriteId = CreateSprite(&sTeamPreviewTriggerSpriteTemplate, 0 + (32 / 2), 72 + (32 / 2), 1);
-	if (spriteId < MAX_SPRITES)
-	{
-		gSprites[spriteId].data[3] = 32;
-		gSprites[spriteId].data[4] = gActiveBattler;
-		#pragma GCC diagnostic push
-		#pragma GCC diagnostic ignored "-Wpointer-to-int-cast"
-		gSprites[spriteId].data[6] = ((u32) DestroyTeamPreviewTrigger) & 0xFFFF;
-		gSprites[spriteId].data[7] = ((u32) DestroyTeamPreviewTrigger) >> 16;
-		#pragma GCC diagnostic pop
-	}
-}
-
-static void DestroyTeamPreviewTrigger(struct Sprite* sprite)
-{
-	u32 i;
-	DestroySprite(sprite);
-
-	for (i = 0; i < MAX_SPRITES; ++i)
-	{
-		if (gSprites[i].inUse && gSprites[i].template->tileTag == GFX_TAG_TEAM_PREVIEW_TRIGGER)
-			return; //Tiles and palette are still in use
-	}
-
-	FreeSpritePaletteByTag(GFX_TAG_TEAM_PREVIEW_TRIGGER);
-	FreeSpriteTilesByTag(GFX_TAG_TEAM_PREVIEW_TRIGGER);
-}
-
-static bool8 CanShowEnemyMonIcon(u8 monId)
-{
-	#ifdef DEBUG_QUICK_BATTLES
-	return TRUE;
-	#endif
-
-	if (gBattleTypeFlags & BATTLE_TYPE_FRONTIER)
-	{
-		if (!IsRandomBattleTowerBattle()
-		&& BATTLE_FACILITY_NUM != IN_BATTLE_MINE //No team preview here
-		&& VarGet(VAR_BATTLE_FACILITY_POKE_NUM) >= PARTY_SIZE) //Normal 6v6 Battle
-			return TRUE; //Gain access to team preview
-	}
-	else if (gBattleTypeFlags & BATTLE_TYPE_LINK)
-		return TRUE; //Can always see link opponent's team
-	#ifdef FLAG_SANDBOX_MODE
-	else if (FlagGet(FLAG_SANDBOX_MODE)) //Doesn't help in Frontier
-		return TRUE;
-	#endif
-
-	return (gNewBS->revealedEnemyMons & gBitTable[monId]) != 0;
-}
-
-__attribute__((unused)) static bool8 EntireEnemyTeamRevealed(void)
-{
-	u32 i;
-
-	for (i = 0; i < PARTY_SIZE; ++i)
-	{
-		u16 species = GetMonData(&gEnemyParty[i], MON_DATA_SPECIES2, NULL);
-
-		if (species != SPECIES_NONE && species != SPECIES_EGG)
-		{
-			if (!CanShowEnemyMonIcon(i))
-				return FALSE;
-		}
-	}
-
-	return TRUE;
-}
-
-static void Task_DisplayInBattleTeamPreview(u8 taskId)
-{
-	u32 i;
-	s16 x, y;
-
-	//Update Background
-	gBattle_BG0_Y = 0; //Hide action selection - must go before creating icons! Causes sprite bugs otherwise
-	gBattle_BG1_X = 0; //Fix bg offsets if necessary (gets messed up by some battle anims)
-	gBattle_BG1_Y = 0;
-	
-	LZDecompressVram(TeamPreviewInBattleBgTiles, (void *)(BG_CHAR_ADDR(1)));
-	LZDecompressVram(TeamPreviewInBattleBgMap, (void *)(BG_SCREEN_ADDR(28)));
-	//LoadCompressedPalette(TeamPreviewInBattleBgPal, 0xF0, 32);
-
-	REG_BG1CNT |= BGCNT_CHARBASE(1); //Original char base that isn't getting used for some reason
-	REG_DISPCNT |= DISPCNT_BG1_ON; //Can't use ShowBg because that resets the charbase
-
-	//Create Sprites
-	u16 faintedIconPal[16];
-	struct SpritePalette faintedIconSpritePalette = {faintedIconPal, GFX_TAG_FAINTED_TEAM_PREVIEW_ICON};
-
-	for (i = 0; i < NELEMS(faintedIconPal); ++i)
-		faintedIconPal[i] = RGB(31, 31, 31);
-
-	LoadSpriteSheet(&gHeldItemSpriteSheet);
-	LoadCompressedSpriteSheet(&sTeamPreviewFaintedMonIconSpriteSheet);
-	LoadCompressedSpriteSheet(&sTeamPreviewStatusIconsSpriteSheet);
-	LoadSpritePalette(&gHeldItemSpritePalette);
-	LoadSpritePalette(&faintedIconSpritePalette);
-
-	for (i = 0; i < 25; ++i) //Can't use LoadMonIconPalettes() because it loads 3 extra palettes into memory
-		LoadMonIconPalette(i); //Pretty much guaranteed to load all palettes
-
-	u8 faintedIconPalNum = IndexOfSpritePaletteTag(GFX_TAG_FAINTED_TEAM_PREVIEW_ICON);
-
-	for (i = 0; i < PARTY_SIZE; ++i)
-	{
-		u16 species = GetMonData(&gEnemyParty[i], MON_DATA_SPECIES2, NULL);
-
-		if (species != SPECIES_NONE && species != SPECIES_EGG)
-		{
-			if (!CanShowEnemyMonIcon(i))
-				species = SPECIES_NONE;
-			else if (GetMonAbility(&gEnemyParty[i]) == ABILITY_ILLUSION && !EntireEnemyTeamRevealed())
-			{
-				u8 bank;
-				
-				if (i == gBattlerPartyIndexes[bank = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT)])
-					species = GetMonData(GetIllusionPartyData(bank), MON_DATA_SPECIES, NULL);
-				else if (IS_DOUBLE_BATTLE && i == gBattlerPartyIndexes[bank = GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT)])
-					species = GetMonData(GetIllusionPartyData(bank), MON_DATA_SPECIES, NULL);
-			}
-
-			u16 hp = GetMonData(&gEnemyParty[i], MON_DATA_HP, NULL);
-			x = (64 + (32 / 2)) + (40 * (i % 3));
-			y = (20 + (32 / 2)) + (40 * (i / 3));
-			void* callback = hp == 0 ? SpriteCallbackDummy : SpriteCB_PokeIcon;
-
-			LoadMonIconPalette(species);
-			u8 spriteId = CreateMonIcon(species, callback, x, y, 1, GetMonData(&gEnemyParty[i], MON_DATA_PERSONALITY, NULL), FALSE);
-			if (spriteId < MAX_SPRITES)
-			{
-				struct Sprite* sprite = &gSprites[spriteId];
-				sprite->oam.priority = 0;
-
-				if (species != SPECIES_NONE)
-				{
-					if (hp > 0)
-					{
-						if (GetMonData(&gEnemyParty[i], MON_DATA_HELD_ITEM, NULL) != ITEM_NONE)
-						{
-							x = (80 + (8 / 2)) + (40 * (i % 3));
-							y = (44 + (8 / 2)) + (40 * (i / 3));
-							CreateSprite(&gHeldItemTemplate, x, y, 0);
-						}
-
-						u32 status = GetMonData(&gEnemyParty[i], MON_DATA_STATUS, NULL);
-						if (status != 0)
-						{
-							x = (72 + (8 / 2)) + (40 * (i % 3));
-							y = (44 + (8 / 2)) + (40 * (i / 3));
-							spriteId = CreateSprite(&sStatusIconTemplate, x, y, 0);
-
-							if (spriteId < MAX_SPRITES)
-							{
-								u8 tileNum = 0;
-
-								if (status & STATUS1_POISON)
-									tileNum = 1;
-								else if (status & STATUS1_BURN)
-									tileNum = 2;
-								else if (status & STATUS1_FREEZE)
-									tileNum = 3;
-								else if (status & STATUS1_PARALYSIS)
-									tileNum = 4;
-								else if (status & STATUS1_TOXIC_POISON)
-									tileNum = 5;
-
-								gSprites[spriteId].oam.tileNum += (8 / 8) * (8 / 8) * tileNum;
-							}
-						}
-					}
-					else
-					{
-						sprite->oam.paletteNum = faintedIconPalNum;
-						LoadMonIconPalette(species);
-					}
-				}
-			}
-		}
-	}
-
-	// Build battle status string directly (no "XX的队伍")
-	// B_WIN_MSG is 28x2 tiles, each Chinese char = 2 tiles wide, so max ~14 chars per line
-	gDisplayedStringBattle[0] = EOS; // Clear buffer first - battle system may have left content
-	u8* dst = gDisplayedStringBattle;
-
-	// Weather with turn count
-	if (gBattleWeather & WEATHER_RAIN_ANY)
-	{
-		dst = StringAppend(dst, gText_WeatherRain);
-		if (!(gBattleWeather & WEATHER_RAIN_PERMANENT))
-		{ u8 numBuf[4]; ConvertIntToDecimalStringN(numBuf, gWishFutureKnock.weatherDuration, STR_CONV_MODE_LEFT_ALIGN, 2); dst = StringAppend(dst, numBuf); }
-	}
-	else if (gBattleWeather & WEATHER_SANDSTORM_ANY)
-	{
-		dst = StringAppend(dst, gText_WeatherSandstorm);
-		if (!(gBattleWeather & WEATHER_SANDSTORM_PERMANENT))
-		{ u8 numBuf[4]; ConvertIntToDecimalStringN(numBuf, gWishFutureKnock.weatherDuration, STR_CONV_MODE_LEFT_ALIGN, 2); dst = StringAppend(dst, numBuf); }
-	}
-	else if (gBattleWeather & WEATHER_HAIL_ANY)
-	{
-		dst = StringAppend(dst, gText_WeatherHail);
-		if (!(gBattleWeather & WEATHER_HAIL_PERMANENT))
-		{ u8 numBuf[4]; ConvertIntToDecimalStringN(numBuf, gWishFutureKnock.weatherDuration, STR_CONV_MODE_LEFT_ALIGN, 2); dst = StringAppend(dst, numBuf); }
-	}
-	else if (gBattleWeather & WEATHER_SUN_ANY)
-	{
-		dst = StringAppend(dst, gText_WeatherSunny);
-		if (!(gBattleWeather & WEATHER_SUN_PERMANENT))
-		{ u8 numBuf[4]; ConvertIntToDecimalStringN(numBuf, gWishFutureKnock.weatherDuration, STR_CONV_MODE_LEFT_ALIGN, 2); dst = StringAppend(dst, numBuf); }
-	}
-	else if (gBattleWeather & WEATHER_FOG_ANY)
-	{
-		dst = StringAppend(dst, gText_WeatherFog);
-		if (!(gBattleWeather & WEATHER_FOG_PERMANENT))
-		{ u8 numBuf[4]; ConvertIntToDecimalStringN(numBuf, gWishFutureKnock.weatherDuration, STR_CONV_MODE_LEFT_ALIGN, 2); dst = StringAppend(dst, numBuf); }
-	}
-
-	// Terrain (blue - neutral environment) with turn count
-	if (gTerrainType != NO_TERRAIN && gNewBS->TerrainTimer > 0)
-	{
-		u8 numBuf[4];
-		if (gTerrainType == ELECTRIC_TERRAIN)
-			dst = StringAppend(dst, gText_TerrainElectric);
-		else if (gTerrainType == GRASSY_TERRAIN)
-			dst = StringAppend(dst, gText_TerrainGrassy);
-		else if (gTerrainType == MISTY_TERRAIN)
-			dst = StringAppend(dst, gText_TerrainMisty);
-		else if (gTerrainType == PSYCHIC_TERRAIN)
-			dst = StringAppend(dst, gText_TerrainPsychic);
-		ConvertIntToDecimalStringN(numBuf, gNewBS->TerrainTimer, STR_CONV_MODE_LEFT_ALIGN, 2);
-		dst = StringAppend(dst, numBuf);
-	}
-
-	// Player screens with turn count (no color - helps me)
-	if (gSideTimers[SIDE_PLAYER].reflectTimer > 0
-	|| gSideTimers[SIDE_PLAYER].lightscreenTimer > 0
-	|| gNewBS->AuroraVeilTimers[SIDE_PLAYER] > 0)
-	{
-		u8 numBuf[4];
-		if (gSideTimers[SIDE_PLAYER].reflectTimer > 0)
-		{
-			dst = StringAppend(dst, gText_ScreenReflect);
-			ConvertIntToDecimalStringN(numBuf, gSideTimers[SIDE_PLAYER].reflectTimer, STR_CONV_MODE_LEFT_ALIGN, 2);
-			dst = StringAppend(dst, numBuf);
-		}
-		if (gSideTimers[SIDE_PLAYER].lightscreenTimer > 0)
-		{
-			dst = StringAppend(dst, gText_ScreenLight);
-			ConvertIntToDecimalStringN(numBuf, gSideTimers[SIDE_PLAYER].lightscreenTimer, STR_CONV_MODE_LEFT_ALIGN, 2);
-			dst = StringAppend(dst, numBuf);
-		}
-		if (gNewBS->AuroraVeilTimers[SIDE_PLAYER] > 0)
-		{
-			dst = StringAppend(dst, gText_ScreenAurora);
-			ConvertIntToDecimalStringN(numBuf, gNewBS->AuroraVeilTimers[SIDE_PLAYER], STR_CONV_MODE_LEFT_ALIGN, 2);
-			dst = StringAppend(dst, numBuf);
-		}
-	}
-
-	// Enemy screens with turn count (red - helps enemy)
-	if (gSideTimers[SIDE_OPPONENT].reflectTimer > 0
-	|| gSideTimers[SIDE_OPPONENT].lightscreenTimer > 0
-	|| gNewBS->AuroraVeilTimers[SIDE_OPPONENT] > 0)
-	{
-		u8 numBuf[4];
-		if (gSideTimers[SIDE_OPPONENT].reflectTimer > 0)
-		{
-			dst = StringAppend(dst, sColorRed);
-			dst = StringAppend(dst, gText_ScreenReflect);
-			ConvertIntToDecimalStringN(numBuf, gSideTimers[SIDE_OPPONENT].reflectTimer, STR_CONV_MODE_LEFT_ALIGN, 2);
-			dst = StringAppend(dst, numBuf);
-		}
-		if (gSideTimers[SIDE_OPPONENT].lightscreenTimer > 0)
-		{
-			dst = StringAppend(dst, sColorRed);
-			dst = StringAppend(dst, gText_ScreenLight);
-			ConvertIntToDecimalStringN(numBuf, gSideTimers[SIDE_OPPONENT].lightscreenTimer, STR_CONV_MODE_LEFT_ALIGN, 2);
-			dst = StringAppend(dst, numBuf);
-		}
-		if (gNewBS->AuroraVeilTimers[SIDE_OPPONENT] > 0)
-		{
-			dst = StringAppend(dst, sColorRed);
-			dst = StringAppend(dst, gText_ScreenAurora);
-			ConvertIntToDecimalStringN(numBuf, gNewBS->AuroraVeilTimers[SIDE_OPPONENT], STR_CONV_MODE_LEFT_ALIGN, 2);
-			dst = StringAppend(dst, numBuf);
-		}
-	}
-
-	// Player Tailwind (no color - helps me)
-	if (gNewBS->TailwindTimers[SIDE_PLAYER] > 0)
-	{
-		u8 numBuf[4];
-		dst = StringAppend(dst, gText_StatusTailwind);
-		ConvertIntToDecimalStringN(numBuf, gNewBS->TailwindTimers[SIDE_PLAYER], STR_CONV_MODE_LEFT_ALIGN, 2);
-		dst = StringAppend(dst, numBuf);
-	}
-
-	// Enemy Tailwind (red - helps enemy)
-	if (gNewBS->TailwindTimers[SIDE_OPPONENT] > 0)
-	{
-		u8 numBuf[4];
-		dst = StringAppend(dst, sColorRed);
-		dst = StringAppend(dst, gText_StatusTailwind);
-		ConvertIntToDecimalStringN(numBuf, gNewBS->TailwindTimers[SIDE_OPPONENT], STR_CONV_MODE_LEFT_ALIGN, 2);
-		dst = StringAppend(dst, numBuf);
-	}
-
-	// Player-side hazards (red - hurts me)
-	if (gSideTimers[SIDE_PLAYER].srAmount > 0
-	|| gSideTimers[SIDE_PLAYER].spikesAmount > 0
-	|| gSideTimers[SIDE_PLAYER].tspikesAmount > 0
-	|| gSideTimers[SIDE_PLAYER].stickyWeb > 0
-	|| gSideTimers[SIDE_PLAYER].psychicSuppression > 0)
-	{
-		if (gSideTimers[SIDE_PLAYER].srAmount > 0)
-			{ dst = StringAppend(dst, sColorRed); dst = StringAppend(dst, gText_HazardStealthRock); }
-		if (gSideTimers[SIDE_PLAYER].spikesAmount > 0)
-			{ dst = StringAppend(dst, sColorRed); dst = StringAppend(dst, gText_HazardSpikes); }
-		if (gSideTimers[SIDE_PLAYER].tspikesAmount > 0)
-			{ dst = StringAppend(dst, sColorRed); dst = StringAppend(dst, gText_HazardTSpikes); }
-		if (gSideTimers[SIDE_PLAYER].stickyWeb > 0)
-			{ dst = StringAppend(dst, sColorRed); dst = StringAppend(dst, gText_HazardStickyWeb); }
-		if (gSideTimers[SIDE_PLAYER].psychicSuppression > 0)
-			{ dst = StringAppend(dst, sColorRed); dst = StringAppend(dst, gText_HazardPsychicSuppression); }
-	}
-
-	// Opponent-side hazards (no color - hurts enemy)
-	if (gSideTimers[SIDE_OPPONENT].srAmount > 0
-	|| gSideTimers[SIDE_OPPONENT].spikesAmount > 0
-	|| gSideTimers[SIDE_OPPONENT].tspikesAmount > 0
-	|| gSideTimers[SIDE_OPPONENT].stickyWeb > 0
-	|| gSideTimers[SIDE_OPPONENT].psychicSuppression > 0)
-	{
-		if (gSideTimers[SIDE_OPPONENT].srAmount > 0)
-			dst = StringAppend(dst, gText_HazardStealthRock);
-		if (gSideTimers[SIDE_OPPONENT].spikesAmount > 0)
-			dst = StringAppend(dst, gText_HazardSpikes);
-		if (gSideTimers[SIDE_OPPONENT].tspikesAmount > 0)
-			dst = StringAppend(dst, gText_HazardTSpikes);
-		if (gSideTimers[SIDE_OPPONENT].stickyWeb > 0)
-			dst = StringAppend(dst, gText_HazardStickyWeb);
-		if (gSideTimers[SIDE_OPPONENT].psychicSuppression > 0)
-			dst = StringAppend(dst, gText_HazardPsychicSuppression);
-	}
-
-	// Stat changes for active Pokemon (player side)
-	if (gBattleMons[0].hp > 0)
-	{
-		s8* stages = gBattleMons[0].statStages;
-		s8 diff;
-		u8 numBuf[4];
-		// ATK
-		diff = stages[STAT_STAGE_ATK - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, (diff > 0) ? gText_StatAtkUp : gText_StatAtkDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// DEF
-		diff = stages[STAT_STAGE_DEF - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, (diff > 0) ? gText_StatDefUp : gText_StatDefDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// SPATK
-		diff = stages[STAT_STAGE_SPATK - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, (diff > 0) ? gText_StatSpAtkUp : gText_StatSpAtkDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// SPDEF
-		diff = stages[STAT_STAGE_SPDEF - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, (diff > 0) ? gText_StatSpDefUp : gText_StatSpDefDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// SPEED
-		diff = stages[STAT_STAGE_SPEED - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, (diff > 0) ? gText_StatSpeedUp : gText_StatSpeedDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// ACC
-		diff = stages[STAT_STAGE_ACC - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, (diff > 0) ? gText_StatAccuracyUp : gText_StatAccuracyDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// EVASION
-		diff = stages[STAT_STAGE_EVASION - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, (diff > 0) ? gText_StatEvasionUp : gText_StatEvasionDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-	}
-
-	// Stat changes for active Pokemon (opponent side) - red color
-	if (gBattleMons[1].hp > 0)
-	{
-		s8* stages = gBattleMons[1].statStages;
-		s8 diff;
-		u8 numBuf[4];
-		// ATK
-		diff = stages[STAT_STAGE_ATK - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorRed); dst = StringAppend(dst, (diff > 0) ? gText_StatAtkUp : gText_StatAtkDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// DEF
-		diff = stages[STAT_STAGE_DEF - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorRed); dst = StringAppend(dst, (diff > 0) ? gText_StatDefUp : gText_StatDefDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// SPATK
-		diff = stages[STAT_STAGE_SPATK - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorRed); dst = StringAppend(dst, (diff > 0) ? gText_StatSpAtkUp : gText_StatSpAtkDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// SPDEF
-		diff = stages[STAT_STAGE_SPDEF - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorRed); dst = StringAppend(dst, (diff > 0) ? gText_StatSpDefUp : gText_StatSpDefDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// SPEED
-		diff = stages[STAT_STAGE_SPEED - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorRed); dst = StringAppend(dst, (diff > 0) ? gText_StatSpeedUp : gText_StatSpeedDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// ACC
-		diff = stages[STAT_STAGE_ACC - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorRed); dst = StringAppend(dst, (diff > 0) ? gText_StatAccuracyUp : gText_StatAccuracyDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// EVASION
-		diff = stages[STAT_STAGE_EVASION - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorRed); dst = StringAppend(dst, (diff > 0) ? gText_StatEvasionUp : gText_StatEvasionDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-	}
-
-	// Stat changes for active Pokemon (player right - double battle) - blue color
-	if (IS_DOUBLE_BATTLE && gBattleMons[2].hp > 0)
-	{
-		s8* stages = gBattleMons[2].statStages;
-		s8 diff;
-		u8 numBuf[4];
-		// ATK
-		diff = stages[STAT_STAGE_ATK - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorBlue); dst = StringAppend(dst, (diff > 0) ? gText_StatAtkUp : gText_StatAtkDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// DEF
-		diff = stages[STAT_STAGE_DEF - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorBlue); dst = StringAppend(dst, (diff > 0) ? gText_StatDefUp : gText_StatDefDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// SPATK
-		diff = stages[STAT_STAGE_SPATK - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorBlue); dst = StringAppend(dst, (diff > 0) ? gText_StatSpAtkUp : gText_StatSpAtkDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// SPDEF
-		diff = stages[STAT_STAGE_SPDEF - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorBlue); dst = StringAppend(dst, (diff > 0) ? gText_StatSpDefUp : gText_StatSpDefDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// SPEED
-		diff = stages[STAT_STAGE_SPEED - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorBlue); dst = StringAppend(dst, (diff > 0) ? gText_StatSpeedUp : gText_StatSpeedDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// ACC
-		diff = stages[STAT_STAGE_ACC - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorBlue); dst = StringAppend(dst, (diff > 0) ? gText_StatAccuracyUp : gText_StatAccuracyDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// EVASION
-		diff = stages[STAT_STAGE_EVASION - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorBlue); dst = StringAppend(dst, (diff > 0) ? gText_StatEvasionUp : gText_StatEvasionDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-	}
-
-	// Stat changes for active Pokemon (opponent right - double battle) - green color
-	if (IS_DOUBLE_BATTLE && gBattleMons[3].hp > 0)
-	{
-		s8* stages = gBattleMons[3].statStages;
-		s8 diff;
-		u8 numBuf[4];
-		// ATK
-		diff = stages[STAT_STAGE_ATK - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorGreen); dst = StringAppend(dst, (diff > 0) ? gText_StatAtkUp : gText_StatAtkDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// DEF
-		diff = stages[STAT_STAGE_DEF - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorGreen); dst = StringAppend(dst, (diff > 0) ? gText_StatDefUp : gText_StatDefDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// SPATK
-		diff = stages[STAT_STAGE_SPATK - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorGreen); dst = StringAppend(dst, (diff > 0) ? gText_StatSpAtkUp : gText_StatSpAtkDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// SPDEF
-		diff = stages[STAT_STAGE_SPDEF - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorGreen); dst = StringAppend(dst, (diff > 0) ? gText_StatSpDefUp : gText_StatSpDefDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// SPEED
-		diff = stages[STAT_STAGE_SPEED - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorGreen); dst = StringAppend(dst, (diff > 0) ? gText_StatSpeedUp : gText_StatSpeedDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// ACC
-		diff = stages[STAT_STAGE_ACC - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorGreen); dst = StringAppend(dst, (diff > 0) ? gText_StatAccuracyUp : gText_StatAccuracyDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-		// EVASION
-		diff = stages[STAT_STAGE_EVASION - 1] - 6;
-		if (diff != 0) { dst = StringAppend(dst, sColorGreen); dst = StringAppend(dst, (diff > 0) ? gText_StatEvasionUp : gText_StatEvasionDown); ConvertIntToDecimalStringN(numBuf, (diff > 0) ? diff : -diff, STR_CONV_MODE_LEFT_ALIGN, 1); dst = StringAppend(dst, numBuf); }
-	}
-
-	// Reset to default color at end
-	dst = StringAppend(dst, sColorDefault);
-
-	BattlePutTextOnWindow(gDisplayedStringBattle, 0);
-	DestroyTask(taskId);
-}
-
-void DisplayInBattleTeamPreview(void)
-{
-	CreateTask(Task_DisplayInBattleTeamPreview, 0); //Hide sprites and then load the BG
-}
-
-void HideInBattleTeamPreview(void)
-{
-	u32 i;
-	u8 pal0 = IndexOfSpritePaletteTag(POKE_ICON_BASE_PAL_TAG + 0); 
-	u8 pal1 = IndexOfSpritePaletteTag(POKE_ICON_BASE_PAL_TAG + 1);
-	u8 pal2 = IndexOfSpritePaletteTag(POKE_ICON_BASE_PAL_TAG + 2);
-	u8 pal3 = IndexOfSpritePaletteTag(GFX_TAG_FAINTED_TEAM_PREVIEW_ICON); //Fainted palette
-
-	//Hide BG
-	gBattle_BG0_Y = 160; //Show action selection
-	RequestDma3Fill(0, (void*)(BG_SCREEN_ADDR(28)), 0x1000, DMA3_32BIT); //Wipe tilemap (tiles don't need to be wiped)
-
-	//Remove name text window
-	if (sStatusPanelWinId != 0)
-	{
-		RemoveWindow(sStatusPanelWinId);
-		sStatusPanelWinId = 0;
-	}
-
-	//Destroy Sprites
-	for (i = 0; i < MAX_SPRITES; ++i)
-	{
-		if (gSprites[i].inUse)
-		{
-			if (gSprites[i].template->tileTag == GFX_TAG_TEAM_PREVIEW_STATUS_ICON
-			|| gSprites[i].template->tileTag == GFX_TAG_FAINTED_TEAM_PREVIEW_ICON
-			|| gSprites[i].template->tileTag == GFX_TAG_HELD_ITEM)
-				DestroySprite(&gSprites[i]);
-			else if (gSprites[i].oam.paletteNum == pal0
-			|| gSprites[i].oam.paletteNum == pal1
-			|| gSprites[i].oam.paletteNum == pal2
-			|| gSprites[i].oam.paletteNum == pal3)
-				DestroyMonIcon(&gSprites[i]);
-		}
-	}
-
-	//Free Palettes
-	FreeSpriteTilesByTag(GFX_TAG_HELD_ITEM);
-	FreeSpriteTilesByTag(GFX_TAG_FAINTED_TEAM_PREVIEW_ICON);
-	FreeSpriteTilesByTag(GFX_TAG_TEAM_PREVIEW_STATUS_ICON);
-	FreeSpritePaletteByTag(GFX_TAG_HELD_ITEM);
-	FreeSpritePaletteByTag(GFX_TAG_FAINTED_TEAM_PREVIEW_ICON);
-	FreeMonIconPalettes();
-
-	//Clear Textbox
-	BattlePutTextOnWindow(gText_EmptyString, 0); //Wipes the old string
 }

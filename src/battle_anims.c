@@ -6444,11 +6444,11 @@ void UpdateOamPriorityInAllHealthboxes(u8 priority)
 			break;
 
 		case CONTROLLER_CHOOSEACTION:
-			#ifdef TEAM_PREVIEW_TRIGGER
-			if (!CantLoadTeamPreviewTrigger())
+			#ifdef BATTLE_INFO_MENU
+			if (!CantOpenBattleInfoMenu()) //信息屏提示按钮弹出时不挪动血条
 				break;
 			#endif
-			goto DEFAULT_CASE; 
+			goto DEFAULT_CASE;
 
 		case CONTROLLER_BATTLEANIMATION:
 			switch (gBattleBufferA[gBattleAnimAttacker][1]) {

@@ -69,10 +69,6 @@ static void CloseZMoveDetails(void);
 static void CloseMaxMoveDetails(void);
 static void HighlightPossibleTargets(void);
 static void LoadShadowColourForGreyedOutBagText(void);
-#ifdef TEAM_PREVIEW_TRIGGER
-static void HandleInputTeamPreview(void);
-static void ChangeBattlerSpritesInvisibilities(bool8 invisible);
-#endif
 extern void TryLoadTypeIcons(void);
 
 const u8 gText_EmptyString[] = {EOS};
@@ -2027,8 +2023,8 @@ void PlayerHandleChooseAction(void)
 	#ifdef LAST_USED_BALL_TRIGGER
 	TryLoadLastUsedBallTrigger();
 	#endif
-	#ifdef TEAM_PREVIEW_TRIGGER
-	TryLoadTeamPreviewTrigger();
+	#ifdef BATTLE_INFO_MENU
+	TryLoadInfoScreenHint();
 	#endif
 }
 
@@ -2210,7 +2206,7 @@ void HandleInputChooseAction(void)
 		#endif
 
 		#ifdef BATTLE_INFO_MENU
-		if (!CantLoadTeamPreviewTrigger()) //训练家战: 原队伍预览的 L 位改为打开只读对战信息屏
+		if (!CantOpenBattleInfoMenu()) //仅训练家战斗可打开只读对战信息屏
 			BattleInfoMenu_Open();
 		#endif
 	}
@@ -2229,43 +2225,6 @@ void HandleInputChooseAction(void)
 		}
 	}
 }
-
-#ifdef TEAM_PREVIEW_TRIGGER
-static void __attribute__((unused)) HandleInputTeamPreview(void) //L 位已让给对战信息屏, 保留本函数待改绑
-{
-	gBattle_BG0_Y = 0; //Keep BG0 hidden so our name text window stays visible
-	if (JOY_NEW(A_BUTTON | B_BUTTON | L_BUTTON | DPAD_ANY))
-	{
-		PlaySE(SE_SELECT);
-		TryLoadTeamPreviewTrigger();;
-		gBattleAnimAttacker = gActiveBattler;
-		UpdateOamPriorityInAllHealthboxes(1);
-		ChangeBattlerSpritesInvisibilities(FALSE);
-		HideInBattleTeamPreview();
-		gBattlerControllerFuncs[gActiveBattler] = HandleInputChooseAction;
-	}
-}
-
-static void ChangeBattlerSpritesInvisibilities(bool8 invisible)
-{
-	u32 i;
-
-	for (i = 0; i < gBattlersCount; ++i)
-	{
-		u8 spriteId = gBattlerSpriteIds[i];
-
-		if (spriteId == 0xFF || !IsBattlerSpriteVisible(i)) //Pokemon that are already hidden
-		{
-			if (invisible) //Hide sprite
-				gNewBS->hiddenAnimBattlerSprites |= gBitTable[i]; //Set bit to keep hidden after closing team preview
-			else
-				gNewBS->hiddenAnimBattlerSprites &= ~gBitTable[i]; //Clear bit to keep hidden after closing team preview
-		}
-		else
-			gSprites[spriteId].invisible = invisible;
-	}
-}
-#endif
 
 bool8 CheckCantMoveThisTurn(void)
 {

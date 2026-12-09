@@ -196,18 +196,6 @@
 #org @gText_CaptureRaidMon
 [FD][06]变弱了！\n现在就投掷精灵球吧！
 
-#org @gText_TeamPreviewSingleDoubleText
-[FD][1C][FD][1D]的阵容
-
-#org @gText_TeamPreviewSingleDoubleLinkText
-[FD][20]的阵容
-
-#org @gText_TeamPreviewMultiText
-[FD][1C][FD][1D]的阵容\n[FD][2E][FD][2F]的阵容
-
-#org @gText_TeamPreviewMultiLinkText
-[FD][20]的阵容\n[FD][21]的阵容
-
 //Exp String
 
 #org @String_TeamExpGain

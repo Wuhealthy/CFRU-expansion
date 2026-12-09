@@ -890,7 +890,6 @@ struct NewBattleStruct
 	//Bit Fields for Party
 	u8 canBelch[NUM_BATTLE_SIDES];
 	u8 corrodedItems[NUM_BATTLE_SIDES];
-	u8 revealedEnemyMons;
 
 	//Other Helpers
 	u8 switchOutAbilitiesState; //For tracking effects that happen on switch-out

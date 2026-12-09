@@ -21,10 +21,8 @@ void TryLoadDynamaxTrigger(void);
 void TryLoadLastUsedBallTrigger(void);
 u16 GetLastUsedBall(void);
 bool8 CantLoadLastBallTrigger(void);
-void TryLoadTeamPreviewTrigger(void);
-bool8 CantLoadTeamPreviewTrigger(void);
-void DisplayInBattleTeamPreview(void);
-void HideInBattleTeamPreview(void);
+bool8 CantOpenBattleInfoMenu(void);
+void TryLoadInfoScreenHint(void);
 void DestroyRaidShieldSprite(void);
 void TryLoadTeraTrigger(void); // For Terastallization
 

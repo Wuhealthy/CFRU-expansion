@@ -649,8 +649,6 @@ void atk52_switchineffects(void)
 					gNewBS->ai.previousMonIn[bank] = 0xFF;
 					gNewBS->ai.secondPreviousMonIn[bank] = 0xFF;
 				}
-
-				gNewBS->revealedEnemyMons |= gBitTable[gBattlerPartyIndexes[gActiveBattler]]; //Add to team preview
 			}
 
 			gNewBS->ai.pivotTo[FOE(gActiveBattler)] = PARTY_SIZE; //Throw the old pivot out the window if the mon to be pivoted against has changed
