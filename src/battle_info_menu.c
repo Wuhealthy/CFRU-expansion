@@ -614,7 +614,7 @@ static void BI_DrawStats(struct BIMenu* d)
 		u8 y = 4 + i * 12;
 
 		BI_Print(WIN_STATS, BI_FONT_SMALL, 4, y, &sColorNormal, sStageLabels[i]);
-		BI_BlitGauge(WIN_STATS, (s8) bm->statStages[i] - 6, BI_GAUGE_X, y + 4); //下移2px: 与9px小字墨迹垂直居中
+		BI_BlitGauge(WIN_STATS, (s8) bm->statStages[i] - 6, BI_GAUGE_X, y + 5); //下移3px: 与9px小字墨迹垂直居中, 再降1px
 	}
 
 	CopyWindowToVram(WIN_STATS, COPYWIN_BOTH);
