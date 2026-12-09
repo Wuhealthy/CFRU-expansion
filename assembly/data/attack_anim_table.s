@@ -1107,8 +1107,8 @@ gMoveAnimations:
 .word ANIM_DISASTERBLADE		@MOVE_DISASTERBLADE
 .word ANIM_PUREIMPACT		@MOVE_PUREIMPACT
 .word ANIM_DOUBLESOUNDWAVE		@MOVE_DOUBLESOUNDWAVE
-.word ANIM_FLAREBLITZ	@MOVE_SOLARBLAZE @复用原版闪焰冲锋(FLARE_BLITZ)动画
-.word ANIM_GIGATONHAMMER	@MOVE_SYNCHROHAMMER @复用原版巨力锤(GIGATON_HAMMER)动画
+.word ANIM_SOLARBLAZE	@MOVE_SOLARBLAZE
+.word ANIM_SYNCHROHAMMER	@MOVE_SYNCHROHAMMER
 .word ANIM_DYNAMOBARRIER	@MOVE_DYNAMOBARRIER
 .word ANIM_DRAGONPULSE	@MOVE_SYNCROWAVE @复用原版龙之波动(DRAGON_PULSE)动画
 
@@ -31421,6 +31421,38 @@ ANIM_GIGATONHAMMER:
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool
+@;同步重锤: 紫色念力环绕蓄势, 巨型钢锤自空中砸落
+.global ANIM_SYNCHROHAMMER
+ANIM_SYNCHROHAMMER:
+	loadparticle ANIM_TAG_ELECTRIC_ORBS
+	loadparticle ANIM_TAG_ROUND_SHADOW
+	loadparticle ANIM_TAG_GUST
+	loadparticle ANIM_TAG_IMPACT
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_ELECTRIC_ORBS 0x0 0xC 0xC 0x640B @;Psychic purple
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_GUST 0x0 0xA 0xA 0x640B
+	pokespritetoBG bank_target
+	setblends 0x80C
+	playsound2 0xCE SOUND_PAN_ATTACKER
+	launchtask AnimTask_ChargeBalls 0x2 0x4 bank_attacker 0x14 0x0 0x2
+	waitanimation
+	playsound2 0x91 SOUND_PAN_ATTACKER
+	launchtemplate Template_VerticalDip 0x2 0x3 0x6 0x1 bank_attacker
+	pause 0x7
+	launchtemplate HEAVYSLAM_METALUP 0x2 0x4 0x0 0x0 0xD 0x150
+	waitanimation
+	pause 0x2F
+	soundcomplex 0xCF SOUND_PAN_TARGET 0x8 0x2
+	launchtemplate HEAVYSLAM_METALHIT 0x83 0x0
+	launchtemplate Template_Hit TEMPLATE_TARGET | 1, 0x4, 0x0 0x0 bank_target 0x1
+	launchtask AnimTask_SquishTarget 0x2 0x0
+	launchtask AnimTask_screen_shake 0x5 0x3 0x4 0x8 0xC
+	waitanimation
+	resetblends
+	pokespritefromBG bank_target
+	endanimation
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+.pool
 @Credits to Andre Freitas
 ANIM_GLAIVERUSH:
 	loadparticle ANIM_TAG_PURPLE_DRAKE
@@ -33856,6 +33888,34 @@ ANIM_FRENZYBLAZE:
 	waitanimation
 	resetblends
 	pokespritefromBG bank_target
+	call UNSET_SCROLLING_BG
+	endanimation
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+.pool
+@;阳炎星耀: 金色日芒汇聚, 日光背景下爆发灼热火浪
+.global ANIM_SOLARBLAZE
+ANIM_SOLARBLAZE:
+	loadparticle ANIM_TAG_IMPACT
+	loadparticle ANIM_TAG_SMALL_EMBER
+	loadparticle ANIM_TAG_SUNLIGHT
+	loadparticle ANIM_TAG_SPARK_2
+	pokespritetoBG side_target
+	setblends 0x80C
+	playsound2 0xB8 SOUND_PAN_ATTACKER
+	call SOLARBLADE_SUNRAYS
+	call SOLARBLADE_SUNRAYS
+	call SOLARBLADE_SUNRAYS
+	waitanimation
+	call 0x81D5A07 @Solarbeam background
+	playsound2 0x91 SOUND_PAN_ATTACKER
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x3 0x20 0x1
+	call FLARE_BLITZ_HITS
+	playsound2 0x8C SOUND_PAN_TARGET
+	call FLAME_BURST_SPREAD
+	waitanimation
+	pokespritefromBG side_target
+	resetblends
 	call UNSET_SCROLLING_BG
 	endanimation
 
