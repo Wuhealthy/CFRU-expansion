@@ -1106,7 +1106,7 @@ gMoveAnimations:
 .word ANIM_SHADOWHUNT	@MOVE_SHADOWHUNT
 .word ANIM_DISASTERBLADE		@MOVE_DISASTERBLADE
 .word ANIM_PUREIMPACT		@MOVE_PUREIMPACT
-.word ANIM_DRAGONBREATH	@MOVE_DOUBLESOUNDWAVE @复用原版龙息(DRAGON_BREATH)动画
+.word ANIM_DOUBLESOUNDWAVE		@MOVE_DOUBLESOUNDWAVE
 .word ANIM_FLAREBLITZ	@MOVE_SOLARBLAZE @复用原版闪焰冲锋(FLARE_BLITZ)动画
 .word ANIM_GIGATONHAMMER	@MOVE_SYNCHROHAMMER @复用原版巨力锤(GIGATON_HAMMER)动画
 .word ANIM_DYNAMOBARRIER	@MOVE_DYNAMOBARRIER
@@ -6524,6 +6524,32 @@ ANIM_PUREIMPACT:
 	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x10 0x0 0x7FFF @;白闪(钢刃闪击同款)
 	waitanimation
 	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x0 0x0 0x0 @;白闪褪回
+	waitanimation
+	pokespritefromBG bank_target
+	resetblends
+	endanimation
+
+@;双重音波: 暴飞龙振翅发出龙之音波, 音波扭曲扩散轰向目标炸开成冲击波环(虫鸣音波环/音波扭曲同款组件; 连续攻击每击重播本段)
+.global ANIM_DOUBLESOUNDWAVE
+ANIM_DOUBLESOUNDWAVE:
+	loadparticle ANIM_TAG_JAGGED_MUSIC_NOTE @音波环(虫鸣同款件, 染龙紫)
+	loadparticle ANIM_TAG_THIN_RING @冲击波环(Template_Ring不自动加载,缺了会画乱码)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑
+	pokespritetoBG bank_target
+	setblends 0x80C
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_JAGGED_MUSIC_NOTE 0x0 0xC 0xC 0x6038 @;音波环染龙紫
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_THIN_RING 0x0 0xC 0xC 0x6038 @;冲击波环染龙紫
+	@;=== 振翅发波: 音波扭曲+龙之音波环扩散 ===
+	playsound2 0x52 SOUND_PAN_ATTACKER @;音波声(虫鸣同款)
+	launchtask AnimTask_UproarDistortion 0x2 0x1 bank_attacker @;音波扭曲(虫鸣同款)
+	launchtemplate Template_UproarRing 0x3 0x6 0x0 0x0 0x0 0x0 0x1f 0x8 @;龙之音波环扩散(虫鸣同款件)
+	pause 0x8
+	@;=== 音波炸开: 命中+冲击波环+震退 ===
+	playsound2 0x74 SOUND_PAN_TARGET @;重击音
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x0 0x8 bank_target 0x0
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @;音波炸开环(狂澜巨颚同款件)
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x3 0x14 0x1 @;目标被音波震退
+	launchtask AnimTask_ShakeTargetBasedOnMovePowerOrDmg 0x2 0x5 0x0 0x1 0x10 0x1 0x0 @;音波震颤
 	waitanimation
 	pokespritefromBG bank_target
 	resetblends
