@@ -4186,7 +4186,7 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = 0
 	},
 
-	[MOVE_HAIL] =
+	[MOVE_FOGCHANGE] =
 	{
 		.effect = EFFECT_HAIL,
 		.power = 0,

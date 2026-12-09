@@ -300,7 +300,7 @@ gMoveAnimations:
 .word 0x81d2622		@MOVE_SPITUP
 .word 0x81d2765		@MOVE_SWALLOW
 .word 0x81cb766		@MOVE_HEATWAVE
-.word 0x81cb816		@MOVE_HAIL
+.word 0x81d0821		@MOVE_FOGCHANGE @起雾(复用原版白雾动画)
 .word 0x81cb84e		@MOVE_TORMENT
 .word 0x81d2ae9		@MOVE_FLATTER
 .word 0x81d2340		@MOVE_WILLOWISP

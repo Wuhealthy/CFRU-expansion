@@ -2756,6 +2756,13 @@ bool8 SetFogWeather(void)
 	return TRUE;
 }
 
+//起雾(原冰雹位)脚本用: callasm 版包装, 失败时设结果标志(裸 callasm SetFogWeather 不会设, cf. atkC8_sethail)
+void TrySetFogWeather(void)
+{
+	if (!SetFogWeather())
+		gMoveResultFlags |= MOVE_RESULT_FAILED;
+}
+
 void atk7D_setrain(void)
 {
 	if (!SetRainyWeather())

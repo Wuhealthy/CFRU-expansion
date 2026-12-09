@@ -776,8 +776,8 @@ FILL_FF=True
 #org @NAME_HEAT_WAVE
 热风
 
-#org @NAME_HAIL
-冰雹
+#org @NAME_FOGCHANGE
+起雾
 
 #org @NAME_TORMENT
 无理取闹

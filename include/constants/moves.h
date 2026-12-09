@@ -260,7 +260,7 @@
 #define MOVE_SPITUP 0xFF//喷出
 #define MOVE_SWALLOW 0x100//吞下
 #define MOVE_HEATWAVE 0x101//热风
-#define MOVE_HAIL 0x102//冰雹
+#define MOVE_FOGCHANGE 0x102//起雾
 #define MOVE_TORMENT 0x103//无理取闹
 #define MOVE_FLATTER 0x104//吹捧
 #define MOVE_WILLOWISP 0x105//磷火

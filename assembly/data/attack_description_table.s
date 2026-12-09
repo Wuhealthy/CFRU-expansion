@@ -266,7 +266,7 @@ gMoveDescriptions:
 .word DESC_SPITUP
 .word DESC_SWALLOW
 .word DESC_HEATWAVE
-.word DESC_HAIL
+.word DESC_FOGCHANGE
 .word DESC_TORMENT
 .word DESC_FLATTER
 .word DESC_WILLOWISP

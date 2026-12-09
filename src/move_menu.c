@@ -1698,7 +1698,8 @@ static void HighlightPossibleTargets(void)
 					case MOVE_PERISHSONG:
 					case MOVE_RAINDANCE:
 					case MOVE_SUNNYDAY:
-					case MOVE_HAIL:
+					case MOVE_FOGCHANGE:
+					case MOVE_SNOWSCAPE:
 					case MOVE_MUDSPORT:
 					case MOVE_WATERSPORT:
 					case MOVE_FLOWERSHIELD:

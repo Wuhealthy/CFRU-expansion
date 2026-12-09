@@ -3910,6 +3910,7 @@ BS_164_SetHail:
 	attackstringnoprotean
 	ppreduce
 	jumpifmove MOVE_CHILLYRECEPTION ChillyReceptionSetWeather
+	jumpifmove MOVE_FOGCHANGE FogSetWeatherPath @;起雾: 场上天气变为5回合浓雾
 	jumpifweather WEATHER_HAIL_ANY, HailSkipPrimalWeatherCheck @;Fails normally
 	tryblockweatherwithprimalweather
 HailSkipPrimalWeatherCheck:
@@ -3921,6 +3922,28 @@ HailSkipPrimalWeatherCheck:
 	waitmessage DELAY_1SECOND
 	jumpifmovehadnoeffect BS_MOVE_END @;Prevents Ice Face from activatig on fail
 	call BS_WEATHER_FORM_CHANGES
+	goto BS_MOVE_END
+
+@;起雾(原冰雹位改招): 复用雾天全套基础设施 — callasm TrySetFogWeather(包装: 失败设MOVE_RESULT_FAILED; 成功 FOG_TEMPORARY+5回合+animArg1=B_ANIM_FOG_CONTINUES), 攻击动画播雾天延续雾效;
+@;雾天机制已内建: 5回合雾散(end_turn)/非幽灵系命中率0.8倍(accuracy_calc)/ debug菜单可手动设雾
+FogSetWeatherPath:
+	jumpifweather WEATHER_FOG_ANY, FogFailPrint @;已是雾天则走失败
+	tryblockweatherwithprimalweather
+	callasm TrySetFogWeather
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 FogFailPrint @;失败即走: 不触发变换者不播动画(chooser=2=SetFogWeather失败信号, 幻影迷障同款)
+	tryactivateprotean
+	attackanimation @;播 animArg1=B_ANIM_FOG_CONTINUES(SetFogWeather内设)
+	waitanimation
+	setword BATTLE_STRING_LOADER gText_FogIsDeep @;成功串「大雾弥漫。」与雾天能力/幻影迷障统一
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	call BS_WEATHER_FORM_CHANGES
+	goto BS_MOVE_END
+FogFailPrint:
+	pause DELAY_HALFSECOND
+	setword BATTLE_STRING_LOADER ButFailedString
+	printstring 0x184
+	waitmessage DELAY_1SECOND
 	goto BS_MOVE_END
 
 @;冷笑话(官方行为): 已下雪或被原始天气拦截时招式无效果, 但使用者仍与后备替换;

@@ -7239,7 +7239,7 @@ static const struct TrainerMonItemCustomMoves sShowdownParty_EliteFourLorelei[] 
         .ivSpread = {31, 31, 31, 31, 31, 31},
         .evSpread = {85, 85, 85, 85, 85, 85},
         .heldItem = ITEM_NONE,
-        .moves = {MOVE_ICEBEAM, MOVE_SURF, MOVE_HAIL, MOVE_SAFEGUARD},
+        .moves = {MOVE_ICEBEAM, MOVE_SURF, MOVE_FOGCHANGE, MOVE_SAFEGUARD},
         .teraType = TYPE_ICE,
     },
     {
@@ -7251,7 +7251,7 @@ static const struct TrainerMonItemCustomMoves sShowdownParty_EliteFourLorelei[] 
         .ivSpread = {31, 31, 31, 31, 31, 31},
         .evSpread = {85, 85, 85, 85, 85, 85},
         .heldItem = ITEM_NONE,
-        .moves = {MOVE_SPIKES, MOVE_PROTECT, MOVE_HAIL, MOVE_DIVE},
+        .moves = {MOVE_SPIKES, MOVE_PROTECT, MOVE_FOGCHANGE, MOVE_DIVE},
         .teraType = TYPE_ICE,
     },
     {

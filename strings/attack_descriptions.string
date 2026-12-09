@@ -800,8 +800,8 @@
 #org @DESC_HEATWAVE
 将炎热的气息吹向对\n手进行攻击。有时会\n让对手陷入灼伤状态。
 
-#org @DESC_HAIL
-在5回合内会下雪。\n冰属性的防御会提高。
+#org @DESC_FOGCHANGE
+在5回合内会起雾，\n幽灵属性以外的宝可\n梦的招式命中率会降\n低。
 
 #org @DESC_TORMENT
 向对手无理取闹，令\n其不能连续2次使出\n相同招式。
