@@ -1098,7 +1098,7 @@ gMoveAnimations:
 .word ANIM_SKYTHUNDER	@MOVE_SKYTHUNDER
 .word 0x81cbeef		@MOVE_VOLCANOBURST @复用原版喷火(ERUPTION)动画
 .word ANIM_NORTHGALE		@MOVE_NORTHGALE
-.word 0x81ccb48		@MOVE_BOUNDLESS @复用原版喷水(WATER_SPOUT)动画
+.word ANIM_BOUNDLESS		@MOVE_BOUNDLESS
 .word 0x81cad1b		@MOVE_RAINBOWFEATHER @复用原版神鸟(SKY_ATTACK)动画
 .word 0x81d32d6		@MOVE_STEELAVALANCHE @复用原版彗星拳(METEOR_MASH)动画
 .word 0x81ce1ee		@MOVE_FRENZYBITE @复用原版啃咬(CRUNCH)动画
@@ -6146,6 +6146,55 @@ NG_GUST:
 
 .align 2
 NG_HIT: objtemplate ANIM_TAG_IMPACT ANIM_TAG_WATER_ORB OAM_NORMAL_BLEND_32x32 gDummySpriteAnimTable 0x0 0x83E7BF8 0x80BA561 @;命中图形+水花调色板(狂澜巨颚RJ_HIT同款)
+
+@;无垠: 洛奇亚将全身海洋能量凝成深蓝巨球蓄势(水环脉动), 隐身化作巨球划弧升空砸落目标, 深海爆裂水花四溅巨震(雷击电球FUSION_BOLT同款骨架), 能量耗尽现身褪色
+.global ANIM_BOUNDLESS
+ANIM_BOUNDLESS:
+	loadparticle ANIM_TAG_CIRCLE_OF_LIGHT @海洋能量球(FUSION_BOLT_BALL/EXPLOSION图形)
+	loadparticle ANIM_TAG_THIN_RING @水环(Template_Ring不自动加载,缺了会画乱码)
+	loadparticle ANIM_TAG_WATER_ORB @水花(NG_HIT调色板用)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑(Template_Hit/NG_HIT图形)
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_CIRCLE_OF_LIGHT 0x0 0xC 0xC 0x7F48 @;能量球染深海蓝
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_THIN_RING 0x0 0xC 0xC 0x7F48 @;水环染深海蓝
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_WATER_ORB 0x0 0xC 0xC 0x7F48 @;水花染深海蓝
+	@;=== 蓄势: 洛奇亚染深海蓝, 水环脉动凝聚全身海洋能量 ===
+	playsound2 0xCE SOUND_PAN_ATTACKER
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x2 0x0 0xB 0x7F48 @;攻击方染深海蓝
+	launchtemplate Template_Ring 0x3 0x4 0x0 0x0 0x0 0x0 @;能量水环脉动(雷击电球强化蓄势同款)
+	pause 0x4
+	launchtemplate Template_Ring 0x3 0x4 0x0 0x0 0x0 0x0
+	pause 0x4
+	launchtemplate Template_Ring 0x3 0x4 0x0 0x0 0x0 0x0
+	pause 0x1A
+	@;=== 释放: 隐身离体, 巨球划弧升空砸落 ===
+	playsound2 0xBA SOUND_PAN_ATTACKER
+	makebankinvisible bank_attacker @;能量尽数离体(呼应失去水属性)
+	launchtask AnimTask_pal_fade 0x2 0x5 PAL_ATK 0x0 0x0 0x0 0x7F48 @;蓝色褪去
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x2 0x0 0xC 0x0 @;深海暗场
+	launchtemplate FUSION_BOLT_BALL TEMPLATE_TARGET | 3, 0x7, 0, 0, 20, -40, FUSION_BOLT_PAUSE_AFTER_ARC, FUSION_BOLT_ARC_DURATION, -20 @;巨球划弧(雷击电球同款)
+	pause FUSION_BOLT_ARC_DURATION
+	soundcomplex 0xce SOUND_PAN_ABOVE 0xA 5
+	pause 15 + FUSION_BOLT_PAUSE_AFTER_ARC - FUSION_BOLT_ARC_DURATION
+	pause (FUSION_BOLT_ARC_DURATION / 2) + 5
+	pokespritetobg bank_target
+	leftbankBG_over_partnerBG bank_target
+	playsound2 0xAB SOUND_PAN_TARGET @;砸落爆响
+	playsound2 0x9A SOUND_PAN_TARGET @;水花爆响
+	launchtemplate FUSION_BOLT_EXPLOSION TEMPLATE_TARGET | 1, 0x4, 0, 0, bank_target, FALSE @;深海爆裂(雷击电球同款)
+	launchtemplate NG_HIT 0x2 0x4 0x0 0x0 0x1 0x2 @;水蓝命中爆裂(北风急流同款件)
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @;冲击水环(狂澜巨颚同款)
+	launchtask AnimTask_FadeOutParticles 0x2 0x1 1
+	launchtask AnimTask_pal_fade 0x2 0x5 PAL_DEF 0x1 0x0 0xB 0x7F48 @;目标染深海蓝
+	makebankvisible bank_attacker @;洛奇亚能量耗尽现身
+	launchtask AnimTask_ShakeTargetBasedOnMovePowerOrDmg 0x2 0x5 0x0 0x1 0x18 0x1 0x0 @;150BP巨震
+	@;=== 收场: 暗场褪回, 目标褪色 ===
+	waitanimation
+	launchtask AnimTask_pal_fade 0x2 0x5 PAL_DEF 0x1 0xB 0x0 0x7F48 @;目标蓝色褪去
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0xC 0x0 0x0 @;暗场褪回
+	waitanimation
+	pokespritefrombg bank_target
+	resetblends
+	endanimation
 
 @;天雷: 乌云蔽空压境(打雷同款雷电云背景), 电球蓄势后巨雷劈落双侧对手(打雷同款落雷), 再由脚下地隙闪电与火花喷泉冲天收尾(电力上升同款)
 .global ANIM_SKYTHUNDER
