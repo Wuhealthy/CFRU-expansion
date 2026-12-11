@@ -2920,3 +2920,6 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 
 #org @DESC_DRAGONDESTRUCTION
 以巨龙之力撞击对手。\n还能破坏光墙、反射\n壁和极光幕。
+
+#org @DESC_EARTHHEADBUTT
+下一回合自身将无法\n动弹。若本回合自身\n最后行动，则下一回\n合不会有此负面。

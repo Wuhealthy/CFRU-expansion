@@ -677,6 +677,11 @@ void SetMoveEffect(bool8 primary, u8 certain)
 			*/
 
 			case MOVE_EFFECT_RECHARGE:
+				if (gCurrentMove == MOVE_EARTHHEADBUTT && IsLastAttacker(gEffectBank))
+				{
+					gBattlescriptCurrInstr++;
+					break;
+				}
 				gBattleMons[gEffectBank].status2 |= STATUS2_RECHARGE;
 				gDisableStructs[gEffectBank].rechargeTimer = 2;
 				gLockedMoves[gEffectBank] = gCurrentMove;

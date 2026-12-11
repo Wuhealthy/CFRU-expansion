@@ -95,6 +95,7 @@ u16 GetWishHPRecovery(u8 bank, bool8 ignoreWishTimer);
 bool8 BankMovedBefore(u8 bank1, u8 bank2);
 bool8 BankMovedBeforeIgnoreSwitch(u8 bank1, u8 bank2);
 bool8 IsFirstAttacker(u8 bank);
+bool8 IsLastAttacker(u8 bank);
 bool8 CanTransferItem(u16 species, u16 item);
 bool8 CanFling(u16 item, u16 species, ability_t ability, u8 bankOnSide, u8 embargoTimer);
 bool8 SymbiosisCanActivate(u8 giverBank, u8 receiverBank);

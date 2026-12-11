@@ -1384,6 +1384,21 @@ bool8 IsFirstAttacker(u8 bank)
 	return FALSE; //Should never be reached
 }
 
+bool8 IsLastAttacker(u8 bank)
+{
+	for (u8 i = gBattlersCount; i > 0; --i)
+	{
+		u8 index = i - 1;
+		if (gActionsByTurnOrder[index] == ACTION_USE_ITEM
+		||  gActionsByTurnOrder[index] == ACTION_SWITCH)
+			continue;
+
+		return gBanksByTurnOrder[index] == bank;
+	}
+
+	return FALSE; //Should never be reached
+}
+
 bool8 CanTransferItem(u16 species, u16 item)
 {
 	u16 dexNum = SpeciesToNationalPokedexNum(species);
