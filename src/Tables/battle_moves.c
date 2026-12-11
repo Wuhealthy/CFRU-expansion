@@ -17206,6 +17206,22 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_power = 200,
 		.split = SPLIT_PHYSICAL,
 		.z_move_effect = 0
+	},
+
+	[MOVE_BLAZESTRIKE] =
+	{
+		.effect = EFFECT_DEFENSE_DOWN_HIT, //Same as Triple Arrows: crit up, 50% Def down, 30% flinch
+		.power = 130,
+		.type = TYPE_FIRE,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 50,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 190,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
 	}
 };
 
@@ -17866,5 +17882,6 @@ const u8 gDynamaxMovePowers[MOVES_COUNT] =
  	[MOVE_SYNCROWAVE] = 130,
 	[MOVE_DRAGONDESTRUCTION] = 150,
 	[MOVE_EARTHHEADBUTT] = 160,
+	[MOVE_BLAZESTRIKE] = 130,
 };
 #endif

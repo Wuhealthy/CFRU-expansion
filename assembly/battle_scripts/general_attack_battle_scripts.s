@@ -1564,6 +1564,7 @@ BS_068_LowerTargetAtk1Chance:
 BS_069_LowerTargetDef1Chance:
 	setmoveeffect MOVE_EFFECT_DEF_MINUS_1
 	jumpifmove MOVE_TRIPLEARROWS TripleArrowsBS
+	jumpifmove MOVE_BLAZESTRIKE TripleArrowsBS
 	goto BS_STANDARD_HIT
 
 TripleArrowsBS:

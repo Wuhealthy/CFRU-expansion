@@ -1113,6 +1113,7 @@ gMoveAnimations:
 .word ANIM_SYNCROWAVE	@MOVE_SYNCROWAVE
 .word ANIM_DRAGONDESTRUCTION	@MOVE_DRAGONDESTRUCTION
 .word ANIM_GIGAIMPACT	@MOVE_EARTHHEADBUTT
+.word ANIM_FLAREBLITZ	@MOVE_BLAZESTRIKE
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool

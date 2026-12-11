@@ -2923,3 +2923,6 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 
 #org @DESC_EARTHHEADBUTT
 下一回合自身将无法\n动弹。若本回合自身\n最后行动，则下一回\n合不会有此负面。
+
+#org @DESC_BLAZESTRIKE
+以烈火之蹴猛击对手。\n有时会降低对手的防\n御或使对手畏缩。容\n易击中要害。
