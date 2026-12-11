@@ -1111,6 +1111,7 @@ gMoveAnimations:
 .word ANIM_SYNCHROHAMMER	@MOVE_SYNCHROHAMMER
 .word ANIM_DYNAMOBARRIER	@MOVE_DYNAMOBARRIER
 .word ANIM_SYNCROWAVE	@MOVE_SYNCROWAVE
+.word ANIM_DRAGONDESTRUCTION	@MOVE_DRAGONDESTRUCTION
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool
@@ -2916,6 +2917,70 @@ ANIM_SYNCROWAVE:
 	endanimation
 
 SYNCROWAVE_PULSE:
+	launchtemplate PULSE_RING TEMPLATE_TARGET | 2, 0x6 0x10 0x0 0x0 0x0 0x16 0x0
+	pause 0x1
+	launchtemplate PULSE_BALL TEMPLATE_TARGET | 2, 0x6 0x10 0x0 0x0 0x0 0x16 0x0
+	pause 0x1
+	return
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+.pool
+@;巨龙破坏：龙紫能量在攻击方汇聚成冲击环，化作巨龙利爪连续撕裂目标，
+@;命中时爆发白光与冲击，并震碎对手的屏障（光墙/反射壁/极光幕）。
+.global ANIM_DRAGONDESTRUCTION
+ANIM_DRAGONDESTRUCTION:
+	loadparticle ANIM_TAG_CLAW_SLASH @;巨龙爪痕
+	loadparticle ANIM_TAG_DRAGON_PULSE_RING @;龙系冲击环
+	loadparticle ANIM_TAG_FLASH_CANNON_BALL @;能量球
+	loadparticle ANIM_TAG_IMPACT @;命中冲击(Template_Hit需要)
+	loadparticle ANIM_TAG_EXPLOSION @;爆发(Template_Explosion需要)
+	loadparticle ANIM_TAG_TORN_METAL @;屏障碎片
+	loadparticle ANIM_TAG_BLUE_LIGHT_WALL @;光墙碎片配色
+	pokespritetoBG bank_target
+	setblends 0x80c
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x0 0x8 0x6038 @;龙紫底色
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_DRAGON_PULSE_RING 0x0 0xC 0xC 0x6038 @;龙紫
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_FLASH_CANNON_BALL 0x0 0xC 0xC 0x7F48 @;能量蓝
+	waitanimation
+	soundcomplex 0x8A SOUND_PAN_ATTACKER 0xB 0x9 @;能量汇聚
+	call DRAGONDESTROY_CHARGE
+	pause 0x4
+	call DRAGONDESTROY_CHARGE
+	waitanimation
+	launchtemplate Template_HorizontalLunge 0x2 0x2 0x6 0x4
+	pause 0x2
+	playsound2 0x81 SOUND_PAN_TARGET @;利爪撕裂
+	launchtemplate Template_Claws TEMPLATE_TARGET | 2, 0x3, 0xfff6 0xfff6 0x0
+	launchtemplate Template_Claws TEMPLATE_TARGET | 2, 0x3, 0xfff6 0xa 0x0
+	launchtask AnimTask_screen_shake 0x5 0x3 0x4 0x6 0x2
+	pause 0xA
+	launchtemplate Template_HorizontalLunge 0x2 0x2 0x6 0x4
+	pause 0x2
+	playsound2 0x81 SOUND_PAN_TARGET
+	launchtemplate Template_Claws TEMPLATE_TARGET | 2, 0x3, 0xa 0xfff6 0x1
+	launchtemplate Template_Claws TEMPLATE_TARGET | 2, 0x3, 0xa 0xa 0x1
+	launchtask AnimTask_screen_shake 0x5 0x3 0x4 0x6 0x2
+	waitanimation
+	stopmusic
+	playsound2 0x7C SOUND_PAN_TARGET @;巨龙冲击
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x0 0x8 bank_target 0x0
+	launchtemplate Template_Explosion TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x1 0x1
+	launchtemplate Template_Explosion TEMPLATE_TARGET | 3, 0x4 0x18 0xffe8 0x1 0x1
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK | PAL_BG 0x1 0x10 0x10 0x7FFF @;白光闪烁
+	launchtask AnimTask_screen_shake 0x5 0x3 0x5 0x5 0x1
+	launchtemplate Template_BrickBreakWallShard 0x2 0x4 0x1 0x0 0xfff8 0xfff4
+	launchtemplate Template_BrickBreakWallShard 0x2 0x4 0x1 0x1 0x8 0xfff4
+	launchtemplate Template_BrickBreakWallShard 0x2 0x4 0x1 0x2 0xfff8 0xc
+	launchtemplate Template_BrickBreakWallShard 0x2 0x4 0x1 0x3 0x8 0xc
+	playsound2 0xBF SOUND_PAN_TARGET @;屏障碎裂
+	pause 0x14
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK | PAL_BG 0x1 0x10 0x0 0x7FFF @;白光褪去
+	waitanimation
+	resetblends
+	pokespritefromBG bank_target
+	endanimation
+
+DRAGONDESTROY_CHARGE:
 	launchtemplate PULSE_RING TEMPLATE_TARGET | 2, 0x6 0x10 0x0 0x0 0x0 0x16 0x0
 	pause 0x1
 	launchtemplate PULSE_BALL TEMPLATE_TARGET | 2, 0x6 0x10 0x0 0x0 0x0 0x16 0x0

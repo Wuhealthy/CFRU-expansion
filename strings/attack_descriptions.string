@@ -426,7 +426,7 @@
 发射星形的光攻击对\n手。攻击必定会命中。
 
 #org @DESC_SKULLBASH
-把头缩进去攻击对手。\n下一回合自己将无法\n动弹。
+第1回合把头缩进去，\n从而提高防御。\n第2回合攻击对手。
 
 #org @DESC_SPIKECANNON
 向对手发射锐针进行\n攻击。连续攻击2至5\n次。
@@ -2917,3 +2917,6 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 
 #org @DESC_SYNCROWAVE
 若场上有同伴宝可梦，\n则同伴会紧接着以一\n半的威力使用此招式。
+
+#org @DESC_DRAGONDESTRUCTION
+以巨龙之力撞击对手。\n还能破坏光墙、反射\n壁和极光幕。
