@@ -62,9 +62,10 @@
   .emu-recent-tip { margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.7; }
   .emu-stage-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
   .emu-stage-name { font-size: 14px; font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .emu-game {
-    width: 100%; max-width: 960px; margin: 0 auto; min-height: 300px;
-    background: #000; border-radius: 8px; overflow: hidden;
+  .emu-game-frame {
+    display: block; width: 100%; max-width: 960px; margin: 0 auto;
+    height: min(860px, max(540px, 82vh));
+    border: 0; border-radius: 8px; background: #101014; overflow: hidden;
   }
   .emu-foot { margin-top: 16px; font-size: 12px; color: var(--muted); line-height: 1.8; }
   @media (max-width: 600px) {
@@ -73,6 +74,7 @@
     .emu-pick, .emu-recent { padding: 16px 14px; }
     .emu-recent-size { display: none; }
     .emu-recent-del { padding: 4px 8px; }
+    .emu-game-frame { height: max(520px, 88vh); }
   }
 </style>
 </head>
@@ -81,7 +83,7 @@
   <div class="emu-head">
     <div>
       <div class="page-title">GBA 模拟器</div>
-      <div class="page-sub" style="margin-bottom:0">mGBA 内核（与悠GBA 同核心）· 游戏文件只在你的设备本地运行，不会上传</div>
+      <div class="page-sub" style="margin-bottom:0">悠GBA 网页版（mGBA 内核）· 游戏文件只在你的设备本地运行，不会上传</div>
     </div>
     <button type="button" class="emu-back" onclick="emuBackToDex()">← 返回图鉴</button>
   </div>
@@ -96,9 +98,9 @@
     </div>
     <div id="emu-status" class="emu-status hidden"></div>
     <div class="emu-note">
-      <b>关于内核</b>：本页使用网页版 mGBA 核心，与「悠GBA」为同一模拟内核，兼容性接近。悠GBA 是 Android 原生应用，无法直接嵌入网页；需要联机、GLSL 滤镜、存档同步等原生功能请使用悠GBA App。<br>
+      <b>关于内核</b>：本页内置「悠GBA 网页版」（mGBA 内核，与安卓版悠GBA 同核心、同作者），已随站点完整自带，无需第三方 CDN。支持触屏虚拟按键、即时存档槽、金手指、0.2～6 倍速、键盘自定义与全屏，可打开模拟器界面的「菜单」使用这些功能。<br>
       <b>关于 ROM</b>：本页不提供任何游戏 ROM，请选择你自己合法拥有的游戏备份；文件由浏览器本地读取，不会上传到本站。选择过的游戏会保存在浏览器本地记录中，下次打开自动继续，也可以随时在下方列表手动切换。<br>
-      <b>关于存档</b>：游戏存档保存在当前浏览器中，清除浏览器数据会同时丢失游戏记录与存档。首次加载模拟器内核需联网（约数 MB），之后由浏览器缓存。<br>
+      <b>关于存档</b>：游戏内保存与即时存档槽都保存在当前浏览器中，清除浏览器数据会同时丢失游戏记录与存档。模拟器运行时会把存档快照备份到站点数据库，供「HOME 存档」「存档分析」与「浏览器数据导出导入」读取。<br>
       <b>关于转移</b>：「浏览器数据导出导入」页导出的备份已包含模拟器的游戏记录与存档快照（不含 ROM 文件）；导入备份后点击游戏，按提示重新选择 ROM 即可带着存档继续玩。
     </div>
   </div>
@@ -114,24 +116,26 @@
       <span id="emu-game-name" class="emu-stage-name"></span>
       <button type="button" class="emu-back" onclick="emuChangeGame()">更换游戏</button>
     </div>
-    <div id="game" class="emu-game"></div>
-    <div class="emu-foot">按模拟器界面上的菜单可存档 / 读档、调整按键与倍速；手机上可直接使用屏幕虚拟按键。</div>
+    <iframe id="emu-frame" class="emu-game-frame" src="yogba/index.html" title="悠GBA" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    <div class="emu-foot">游戏画面与「菜单」（即时存档 / 金手指 / 倍速 / 按键设置 / 全屏）都在上方的模拟器界面里；手机上可直接使用屏幕虚拟按键。</div>
   </div>
 </div>
 <script>
 (function () {
   "use strict";
-  var EJS_DATA = "https://cdn.emulatorjs.org/stable/data/";
   var DB_NAME = "pkdx_emu";
   var STORE = "roms";
   var LAST_KEY = "pkdx_emu_last";
-  var blobUrl = null;
-  var launching = false;
   var currentGame = null;
+  var launching = false;
   var savTimer = null;
-  var pendingPlay = null;  // 等待补选 ROM 的游戏记录 (来自备份导入, 只有 sav 没有 blob)
+  var restoreTimer = null;
+  var yogbaReady = false;   // iframe 内悠GBA 模块加载完成 (收到 yogba-ready 消息)
+  var pendingFile = null;   // 内核尚未就绪时暂存待启动的 ROM
+  var pendingPlay = null;   // 等待补选 ROM 的游戏记录 (来自备份导入, 只有 sav 没有 blob)
   var pick = document.getElementById("emu-pick");
   var stage = document.getElementById("emu-stage");
+  var frame = document.getElementById("emu-frame");
   var fileInput = document.getElementById("emu-file");
   var drop = document.getElementById("emu-drop");
   var statusEl = document.getElementById("emu-status");
@@ -217,13 +221,41 @@
     });
   }
 
-  /* ---- 把当前 sav 快照写入 pkdx_emu, 供 HOME / 存档分析页读取 ---- */
+  /* ---- 同源桥接: 调用 iframe 内悠GBA (yogba/js/app.js 末尾的 __yogbaBridge) ---- */
+  function bridge() {
+    try {
+      var w = frame.contentWindow;
+      return (w && w.__yogbaBridge) || null;
+    } catch (e) { return null; }
+  }
+
+  window.addEventListener("message", function (e) {
+    if (e.origin !== location.origin) return;
+    if (!frame || e.source !== frame.contentWindow) return;
+    if (e.data && e.data.type === "yogba-ready") {
+      yogbaReady = true;
+      if (pendingFile) {
+        var f = pendingFile;
+        pendingFile = null;
+        startInFrame(f);
+      }
+    }
+  });
+
+  /* 把当前 sav 快照写入 pkdx_emu, 供 HOME / 存档分析 / 浏览器数据导出导入读取 */
   function saveSavNow() {
-    var ejs = window.EJS_emulator;
-    if (!ejs || !ejs.started || !ejs.gameManager || !currentGame) return Promise.resolve();
+    var b = bridge();
+    // sourceName() 把运行中的实例精确配对到本次启动的 ROM 文件 (zip 内部名与记录名可能不同),
+    // 避免切换游戏的间隙把上一个游戏的存档写进新游戏的记录
+    if (!b || !currentGame || b.sourceName() !== currentGame) return Promise.resolve();
     var bytes = null;
-    try { bytes = ejs.gameManager.getSaveFile(true); } catch (err) { return Promise.resolve(); }
+    try { bytes = b.exportBattery(); } catch (err) { return Promise.resolve(); }
+    // 全零 SRAM = 尚未产生过存档, 不覆盖真实快照
     if (!bytes || !bytes.length) return Promise.resolve();
+    for (var i = 0; i < bytes.length; i++) {
+      if (bytes[i]) break;
+      if (i === bytes.length - 1) return Promise.resolve();
+    }
     return dbGet(currentGame).then(function (rec) {
       if (!rec) return;
       rec.sav = bytes;
@@ -240,57 +272,60 @@
     }, 5000);
   }
 
-  /* 从「浏览器数据导出导入」备份导入的 sav 快照恢复: 仅当本机 IDBFS 里没有这个游戏的存档时写入
-     (本机已有则以本机为准, 避免把最新进度回退成旧快照) */
-  function restoreSavIfNeeded() {
-    var ejs = window.EJS_emulator;
-    if (!ejs || !ejs.started || !ejs.gameManager || !currentGame) return;
-    dbGet(currentGame).then(function (rec) {
-      if (!rec || !rec.sav || !rec.sav.length) return;
-      var gm = ejs.gameManager;
-      var p = gm.getSaveFilePath();
-      if (gm.FS.analyzePath(p).exists) return;
-      try {
-        gm.FS.writeFile(p, rec.sav);
-        gm.loadSaveFiles();
-      } catch (err) {}
-    }).catch(function () {});
+  /* 从「浏览器数据导出导入」备份导入的 sav 快照恢复: 仅当本机 OPFS 里没有这个游戏的电池存档时写入
+     (本机已有则以本机为准, 避免把最新进度回退成旧快照); 内核加载完成 (实例就绪) 才执行 */
+  function scheduleRestore() {
+    if (restoreTimer) clearInterval(restoreTimer);
+    var tries = 0;
+    restoreTimer = setInterval(function () {
+      tries++;
+      var b = bridge();
+      if (!b || b.sourceName() !== currentGame) {
+        if (tries > 40) { clearInterval(restoreTimer); restoreTimer = null; }  // 最多等 20s
+        return;
+      }
+      clearInterval(restoreTimer);
+      restoreTimer = null;
+      b.hasLocalBattery().then(function (has) {
+        if (has) return;
+        return dbGet(currentGame).then(function (rec) {
+          if (rec && rec.sav && rec.sav.length && b.importBattery(rec.sav)) b.persist();
+        });
+      }).catch(function () {});
+    }, 500);
   }
 
-  /* ---- 启动 EmulatorJS ---- */
+  /* ---- 启动悠GBA ---- */
   function startEmulator(file) {
     launching = true;
     currentGame = file.name;
-    setStatus("正在准备游戏…");
-    if (blobUrl) URL.revokeObjectURL(blobUrl);
-    blobUrl = URL.createObjectURL(file);
-    window.EJS_player = "#game";
-    window.EJS_core = "gba";          // EmulatorJS 的 gba 核心即 mGBA，与悠GBA 同内核
-    window.EJS_gameName = file.name;  // blob URL 下必须带扩展名，否则前端/核心无法识别
-    window.EJS_gameUrl = blobUrl;
-    window.EJS_pathtodata = EJS_DATA;
-    window.EJS_biosUrl = "";          // GBA BIOS 可选，留空也能运行大多数游戏
-    window.EJS_startOnLoaded = true;
-    window.EJS_onGameStart = function () {
-      startSavWatcher();
-      setTimeout(restoreSavIfNeeded, 1200);  // 等 IDBFS syncfs 完成后再检查是否需要恢复快照
-    };
     document.getElementById("emu-game-name").textContent = file.name;
     pick.classList.add("hidden");
     recent.classList.add("hidden");
     stage.classList.remove("hidden");
     setStatus("");
+    var b = bridge();
+    if (yogbaReady && b) startInFrame(file);
+    else {
+      pendingFile = file;
+      setStatus("正在加载模拟器内核…");
+    }
+  }
 
-    var script = document.createElement("script");
-    script.src = EJS_DATA + "loader.js";
-    script.onerror = function () {
+  function startInFrame(file) {
+    setStatus("");
+    var b = bridge();
+    if (!b || !b.startGame(file)) {
       launching = false;
       stage.classList.add("hidden");
       pick.classList.remove("hidden");
-      setStatus("模拟器内核加载失败，请检查网络后再试（首次加载需要联网）");
+      setStatus("模拟器内核加载失败，请刷新页面重试");
       renderList();
-    };
-    document.body.appendChild(script);
+      return;
+    }
+    launching = false;
+    startSavWatcher();
+    scheduleRestore();
   }
 
   function launch(file) {
@@ -426,8 +461,11 @@
     launch(e.dataTransfer.files && e.dataTransfer.files[0]);
   });
   window.addEventListener("beforeunload", function () {
-    if (blobUrl) URL.revokeObjectURL(blobUrl);
-    if (window.EJS_emulator && window.EJS_emulator.started) saveSavNow();
+    var b = bridge();
+    if (b && currentGame) {
+      try { saveSavNow(); } catch (err) {}
+      b.persist();  // best-effort: 让内核把电池档落盘到 OPFS
+    }
   });
 
   window.emuChangeGame = function () { location.href = "emu.html?pick=1"; };
