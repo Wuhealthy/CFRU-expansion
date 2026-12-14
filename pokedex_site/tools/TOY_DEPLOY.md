@@ -20,19 +20,19 @@
 ## 每次更新发布
 
 ```powershell
-# 1. 打包 (含官方清单预检: 入口体积/绝对路径; 产物 tools/toy_upload.zip)
+# 1. 打包 (含官方清单预检: 入口体积/绝对路径; 产物 pokedex_site_toy_upload.zip)
 python pokedex_site/tools/build_toy.py
 
 # 2. 首次发布 (slug 一旦发布不可修改, 建议 cfru-dex)
-toy create pokedex_site/tools/toy_upload.zip --slug cfru-dex --visibility public
+toy create pokedex_site_toy_upload.zip --slug cfru-dex --visibility public
 #    → CLI 返回 preview_url, 在浏览器确认无误后再提交:
 
 # 3. 确认后用相同参数加 --yes 提交审核 (两段式, 官方安全模型)
-toy create pokedex_site/tools/toy_upload.zip --slug cfru-dex --visibility public --yes
+toy create pokedex_site_toy_upload.zip --slug cfru-dex --visibility public --yes
 
 # 后续更新 (id 来自首次 create 的输出, 也可用 toy mylist 查)
-toy update <id> pokedex_site/tools/toy_upload.zip          # 预览
-toy update <id> pokedex_site/tools/toy_upload.zip --yes    # 提交审核
+toy update <id> pokedex_site_toy_upload.zip          # 预览
+toy update <id> pokedex_site_toy_upload.zip --yes    # 提交审核
 ```
 
 审核状态: `toy stats <id>` / B 站站内作品页。分享链接记得带 `index.html`。

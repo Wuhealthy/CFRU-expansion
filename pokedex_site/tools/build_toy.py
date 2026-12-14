@@ -15,7 +15,7 @@ Toy 平台约束 (官方 content-checklist.md):
   4. 打包 zip (forward-slash 条目名, UTF-8 文件名)
 
 用法: python build_toy.py  (在 pokedex_site 目录或任意位置运行, 路径相对脚本定位)
-产物: tools/toy_upload.zip
+产物: 工程根 pokedex_site_toy_upload.zip (与 pokedex_site/ 同级)
 """
 
 import hashlib
@@ -25,7 +25,7 @@ import zipfile
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
-OUT = SITE / "tools" / "toy_upload.zip"
+OUT = SITE.parent / "pokedex_site_toy_upload.zip"  # 输出到站点文件夹外: 站点目录保持干净 (zip 不能留在里面, 否则整个文件夹 >50MB 没法直接上传)
 
 # 与 deploy_pages.ps1 的镜像清单一致, 另排除 sw.js (Toy 下 pwa.js 不注册 SW)
 ROOT_FILES = ["index.html", "style.css", "app.js", "pwa.js", "emu.html", "manifest.webmanifest"]
@@ -134,7 +134,7 @@ def main():
     print(f"打包完成: {OUT}")
     print(f"  文件数: {len(files)}  解压总大小: {total / 1048576:.1f} MB  zip: {OUT.stat().st_size / 1048576:.1f} MB")
     print(f"  入口 index.html: {index_size} 字节 (上限 1MB)")
-    print("发布: 见 tools/TOY_DEPLOY.md  (toy create 首次 / toy update 后续)")
+    print("上传: 把这个 zip 上传到 Toy (网页拖入或 toy CLI); 发布说明见 tools/TOY_DEPLOY.md")
 
 
 if __name__ == "__main__":
