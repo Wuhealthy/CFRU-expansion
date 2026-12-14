@@ -1,29 +1,32 @@
 @charset "UTF-8";
 
 :root {
-  --bg: #eef1f5;
+  /* GBA 风格主题: 配色取自 graphics/QuestMenu / Save_Screen / pinyin / NewBag 四张官方 UI 底图
+     背景蓝 #6a9cd5 / 暗蓝 #5a82c8 / 面板白 + #393939 边框 / 高亮黄 #f6eec5 / 浅蓝灰 #d8e4f4 */
+  --bg: #6a9cd5;
   --card: #ffffff;
-  --ink: #22303f;
-  --muted: #6b7a8c;
-  --line: #dde4ec;
-  --bar-track: #d0d9e4;
+  --ink: #393939;
+  --muted: #4a6a99;
+  --line: #393939;
+  --line-soft: #9db6dd;
+  --bar-track: #d8e4f4;
   --accent: #ee1515;
   --accent-dark: #b31212;
-  --blue: #3d7dca;
-  --radius: 14px;
+  --blue: #3a5a9c;
+  --radius: 2px;
   --topbar-bg: #ffffff;
-  --nav-hover: #f0f3f8;
-  --nav-active-bg: #fdeaea;
-  --shadow: rgba(20, 40, 80, .08);
-  --shadow-strong: rgba(20, 40, 80, .24);
-  --chip-blue: #4a7a8c;
-  --chip-gray: #5a6b7d;
+  --nav-hover: #dbe7f8;
+  --nav-active-bg: #f6eec5;
+  --shadow: transparent;
+  --shadow-strong: rgba(10, 25, 60, .35);
+  --chip-blue: #5a82c8;
+  --chip-gray: #6b7684;
   --evo-badge: #a17bb8;
-  --evo-chain-bg: #6a9e8f;
+  --evo-chain-bg: #dbe7f8;
   --type-atk0: #6b7684;
-  --evo-stage-ink: #12302a;
-  --evo-arrow-ink: #12302a;
-  --evo-name-bg: rgba(255,255,255,.5);
+  --evo-stage-ink: #393939;
+  --evo-arrow-ink: #393939;
+  --evo-name-bg: rgba(255,255,255,.72);
   --evo-name-ink: var(--muted);
   --chart-th-bg: var(--nav-hover);
   --chart-atk2-bg: #d9f2d9;
@@ -33,6 +36,7 @@
 }
 [data-theme="dark"] {
   --bg: #1a1d24;
+  --line-soft: #556073;
   --card: #252932;
   --ink: #e0e4ea;
   --muted: #8a94a3;
@@ -63,6 +67,7 @@
 }
 [data-theme="sepia"] {
   --bg: #f0e6d2;
+  --line-soft: #c8b898;
   --card: #faf3e0;
   --ink: #5a4a3a;
   --muted: #8a7a6a;
@@ -1442,7 +1447,8 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 4
 /* ================= 宝可梦主题装饰 (2026-11-22): 全站精灵球元素, 三主题适配 ================= */
 /* 页面背景: 超淡精灵球线稿平铺 (每主题单独配色, 卡片间隙里隐约可见) */
 :root {
-  --pkmn-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190' viewBox='0 0 190 190'%3E%3Cg fill='none' stroke='%231a2b4a' stroke-opacity='.05' stroke-width='2.5'%3E%3Ccircle cx='46' cy='46' r='17'/%3E%3Cpath d='M29 46h11M52 46h11'/%3E%3Ccircle cx='46' cy='46' r='4' fill='%231a2b4a' fill-opacity='.05' stroke='none'/%3E%3Cg transform='rotate(24 134 132)'%3E%3Ccircle cx='134' cy='132' r='11'/%3E%3Cpath d='M123 132h5M140 132h5'/%3E%3Ccircle cx='134' cy='132' r='3' fill='%231a2b4a' fill-opacity='.05' stroke='none'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  /* GBA 蓝底用白线稿 (隐约可见即可) */
+  --pkmn-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190' viewBox='0 0 190 190'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='2.5'%3E%3Ccircle cx='46' cy='46' r='17'/%3E%3Cpath d='M29 46h11M52 46h11'/%3E%3Ccircle cx='46' cy='46' r='4' fill='%23ffffff' fill-opacity='.09' stroke='none'/%3E%3Cg transform='rotate(24 134 132)'%3E%3Ccircle cx='134' cy='132' r='11'/%3E%3Cpath d='M123 132h5M140 132h5'/%3E%3Ccircle cx='134' cy='132' r='3' fill='%23ffffff' fill-opacity='.09' stroke='none'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
 }
 [data-theme="dark"] {
   --pkmn-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190' viewBox='0 0 190 190'%3E%3Cg fill='none' stroke='%23dfe6f0' stroke-opacity='.045' stroke-width='2.5'%3E%3Ccircle cx='46' cy='46' r='17'/%3E%3Cpath d='M29 46h11M52 46h11'/%3E%3Ccircle cx='46' cy='46' r='4' fill='%23dfe6f0' fill-opacity='.045' stroke='none'/%3E%3Cg transform='rotate(24 134 132)'%3E%3Ccircle cx='134' cy='132' r='11'/%3E%3Cpath d='M123 132h5M140 132h5'/%3E%3Ccircle cx='134' cy='132' r='3' fill='%23dfe6f0' fill-opacity='.045' stroke='none'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
@@ -1569,3 +1575,129 @@ body {
   }
   .mrow-arrow { flex: none; color: var(--muted); font-size: 16px; }
 }
+
+/* ================= GBA 风格修饰层 (2026-12-14): 参考官方 UI 底图 (QuestMenu/Save_Screen/pinyin/NewBag)
+   蓝底 #6a9cd5 + 白面板 + #393939 边框 + 高亮黄 #f6eec5, 扁平无阴影直角 ================= */
+
+/* --- 扁平化: 全站去阴影 (面板靠边框分层, 不靠投影) --- */
+.topbar, .card, .search-box, .search-box:focus-within, .mon-card:hover, .hero,
+.hero-card-btn:hover, .ftoc, .cm-controls, #cm-card, .feature-card, .feature-shot img,
+.daily-banner:hover, .daily-banner, .guess-submit, .guess-suggest, .gacha-pack, .gacha-ball,
+.album-card:hover, .breed-sp-list, .breed-pick-list, .home-drag-ghost, #gsp,
+.poster-box canvas, .emu-frame, .bottom-nav, .back-to-top, .page-title::before,
+#mega-move-tip, .cm-btn:hover, .install-app-button:hover, .topbar-extras, .popup,
+.cm-cur-box, .mv-desc, .sync-item, .cm-pick, .team-chip, .offline-status {
+  box-shadow: none !important;
+}
+
+/* --- 面板: 主容器 2px 深边框 (参考图的白面板描边), 小卡片保持 1px --- */
+.topbar, .card, .feature-card, .popup, .ftoc, .cm-controls, .search-box, .guess-table-wrap,
+.sync-section, .breed-form, .breed-preview, .home-panel, .home-detail, .emu-frame,
+.topbar-extras, .daily-banner, #gsp {
+  border: 2px solid var(--line);
+}
+.mon-card, .home-cell, .home-pmon, .menu-toggle, .ftoc-toggle, .ftoc-handle,
+.cm-sp-list, .cm-mv-list, .cm-cmv-row, .cm-input, .breed-input, .breed-ctl select,
+.sync-textarea, .tabs button, .cat-pill, .form-badge {
+  border-color: var(--line);
+}
+
+/* --- 表格分隔线: 面板内表格用浅蓝灰细线 (参考图面板内的行线), 不跟着变深 --- */
+.move-table th, .move-table td, .list-table th, .list-table td,
+.ftoc-sub, .ability-row, .breed-row, .stat-total, .feature-section, .cm-row,
+.home-hp, .guess-row, .mrow {
+  border-color: var(--line-soft);
+}
+.move-table th, .list-table th { border-bottom: 2px solid var(--line-soft); }
+.guess-row { gap: 1px; }
+
+/* --- 悬停反馈: GBA 高亮黄 (选中条), 代替浮起+投影 --- */
+.mon-card:hover, .list-table tbody tr:hover, .move-table tbody tr:hover,
+.cm-row:hover, .gsp-item:hover, .guess-sug-item:hover, .breed-sp-item:hover,
+.ab-mons .m:hover, .menu-nav a:hover {
+  background: var(--nav-active-bg);
+}
+.mon-card:hover { transform: none; }
+
+/* --- 操作按钮: 直角 + 深描边 (GBA 按钮感), 品牌红底保留 --- */
+.cm-btn, .guess-submit, .daily-pop-actions button, .install-app-button,
+.guess-result-link, .back-to-top, .emu-pick-btn, .hero-jump button {
+  border-radius: 2px;
+  border: 2px solid #393939;
+}
+.cm-btn.ghost, .lang-switch, .theme-switch, .hero-form-switch select,
+.hero-nav-btn, .hero-jump input, .search-box input, .guess-search input {
+  border-radius: 2px;
+}
+
+/* --- 页签/下拉菜单项: 选中态用高亮黄底深字 (参考图的黄色条), 非红底白字 --- */
+.tabs button.on { background: #f6eec5; border-color: #393939; color: #393939; }
+.cm-row.on { background: #f6eec5; }
+.cm-pick.on { border-color: #393939; background: #f6eec5; }
+.cm-style-btn.on { background: #f6eec5; border-color: #393939; color: #393939; }
+.cm-ord { border-radius: 2px; }
+.cm-row.on .cm-ord { background: #393939; border-color: #393939; color: #fff; }
+
+/* --- 蓝底区域文字: 白字 + 细描影 (GBA 游戏蓝底上全部白字) --- */
+.page-title, .page-sub, .group-h, .gen-h, .gen-cnt, .count-hint, .back-link,
+.chip-label, .toc-note, .emu-stage-name, .emu-foot, .emu-head .page-title,
+.guess-remain, .gacha-remain, .home-save-line, .ana-hint, .emu-note, .emu-recent-tip {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(20, 40, 80, .45);
+}
+.page-sub, .emu-note, .emu-recent-tip, .toc-note, .gen-cnt, .count-hint,
+.guess-remain, .gacha-remain, .home-save-line, .ana-hint { color: #eef4fc; }
+.page-title::before { box-shadow: 0 1px 2px rgba(20, 40, 80, .45); }
+.guess-remain b, .gacha-remain b, .home-save-line b, .ana-dex-count b { color: #fff; }
+.gacha-remain a { color: #fff; text-decoration: underline; }
+.guess-remain b { text-shadow: inherit; }
+/* 蓝底上的链接与返回按钮 */
+.back-link { color: #fff; }
+.back-link:hover { color: #f6eec5; }
+.muted { color: var(--muted); }
+
+/* --- 搜索框: 直角, 聚焦光环改黄色 --- */
+.search-box { border-radius: 2px; }
+.search-box:focus-within {
+  border-color: #b8860b;
+  box-shadow: 0 0 0 3px rgba(246, 238, 197, .55) !important;
+}
+.search-clear:hover { background: var(--nav-hover); }
+
+/* --- 进化链区块: 浅蓝面板 + 白色名字框 (变量已改), 当前节点描边用深色 --- */
+.evo-node.cur .evo-pic { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px #393939; }
+
+/* --- 相性表: 表头浅蓝, 边线浅色已由上面统一 --- */
+.chart thead th, .chart tbody th { background: var(--nav-hover); }
+
+/* --- 顶栏底边加粗 (参考图顶部蓝色条的分界) --- */
+.topbar { border-bottom-width: 2px; }
+.nav a { border-radius: 2px; }
+.nav a.active { background: #f6eec5; color: #b31212; }
+.menu-nav a:hover, .menu-nav a.active { background: #f6eec5; color: #b31212; }
+
+/* --- 弹窗: 直角 + 深边 (同面板) --- */
+.popup { border-radius: 2px; }
+.popup .mv-desc, .popup .mv-mega-changes, .sec .mv-desc, .sec .mv-mega-changes,
+.cm-cur-box { background: var(--nav-hover); border: 1px solid var(--line-soft); border-radius: 2px; }
+
+/* --- 每日横幅: 高亮黄条 (参考图 QuestMenu 中部黄条) --- */
+.daily-banner { background: #f6eec5; }
+.daily-banner-tag { background: var(--accent); }
+
+/* --- 图鉴卡片: 悬停黄底时保持边框深色, 稀有度发光边框保留 (游戏性识别) --- */
+
+/* --- 骨架屏: 蓝底上白色骨架块 --- */
+.sk-bar, .sk-spr, .sk-line { background: rgba(255, 255, 255, .55); }
+.sk-bar, .sk-line { border-radius: 2px; }
+.sk-card { border-radius: 2px; }
+
+/* --- 选择高亮: 黄色 --- */
+::selection { background: rgba(246, 238, 197, .8); }
+
+/* --- 焦点环: 深色更清晰 (蓝底/白面板通用) --- */
+:focus-visible { outline-color: #393939; }
+
+/* GBA 蓝底上的相性图例/补充说明 (在 card 外时) —— 补白字 */
+.legend { color: #fff; text-shadow: 0 1px 2px rgba(20, 40, 80, .45); }
+.toc-list a.empty { color: #fff; opacity: .6; }
