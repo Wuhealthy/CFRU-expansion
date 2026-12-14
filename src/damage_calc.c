@@ -1511,9 +1511,21 @@ static void TypeDamageModificationByDefTypes(ability_t atkAbility, u8 bankDef, u
 	s32 originalDamage = gBattleMoveDamage;
 
 TYPE_LOOP:
-	multiplier1 = gTypeEffectiveness[moveType][defType1];
-	multiplier2 = gTypeEffectiveness[moveType][defType2];
-	multiplier3 = gTypeEffectiveness[moveType][defType3];
+	//浪花之拳: 拳类招式已变为水属性 (GetMoveTypeSpecialPostAbility), 但保留原属性克制——
+	//逐目标属性取「水 vs 原属性」中更高的倍率 (如雷电拳打水系: 水0.5 vs 电2 -> 2倍)
+	if (atkAbility == ABILITY_WAVEFIST && moveType == TYPE_WATER && gSpecialMoveFlags[move].gPunchingMoves)
+	{
+		u8 origType = gBattleMoves[move].type;
+		multiplier1 = MathMax(gTypeEffectiveness[TYPE_WATER][defType1], gTypeEffectiveness[origType][defType1]);
+		multiplier2 = MathMax(gTypeEffectiveness[TYPE_WATER][defType2], gTypeEffectiveness[origType][defType2]);
+		multiplier3 = MathMax(gTypeEffectiveness[TYPE_WATER][defType3], gTypeEffectiveness[origType][defType3]);
+	}
+	else
+	{
+		multiplier1 = gTypeEffectiveness[moveType][defType1];
+		multiplier2 = gTypeEffectiveness[moveType][defType2];
+		multiplier3 = gTypeEffectiveness[moveType][defType3];
+	}
 	
 	//If the multiplier is 0, that means normal damage. No effect is 1 (it is modified to 0 later).
 	ModulateDmgByType(multiplier1, move, moveType, defType1, bankDef, atkAbility, flags, monDef);
@@ -1546,8 +1558,18 @@ void TypeDamageModificationPartyMon(ability_t atkAbility, struct Pokemon* monDef
 	defType2 = GetMonType(monDef, 1);
 
 TYPE_LOOP_AI:
-	multiplier1 = gTypeEffectiveness[moveType][defType1];
-	multiplier2 = gTypeEffectiveness[moveType][defType2];
+	//浪花之拳: 同 TypeDamageModificationByDefTypes——水 vs 原属性取更高倍率 (AI 感知一致)
+	if (atkAbility == ABILITY_WAVEFIST && moveType == TYPE_WATER && gSpecialMoveFlags[move].gPunchingMoves)
+	{
+		u8 origType = gBattleMoves[move].type;
+		multiplier1 = MathMax(gTypeEffectiveness[TYPE_WATER][defType1], gTypeEffectiveness[origType][defType1]);
+		multiplier2 = MathMax(gTypeEffectiveness[TYPE_WATER][defType2], gTypeEffectiveness[origType][defType2]);
+	}
+	else
+	{
+		multiplier1 = gTypeEffectiveness[moveType][defType1];
+		multiplier2 = gTypeEffectiveness[moveType][defType2];
+	}
 
 	ModulateDmgByType(multiplier1, move, moveType, defType1, 0, atkAbility, flags, monDef);
 
@@ -1659,8 +1681,7 @@ static void ModulateDmgByType(u8 multiplier, const u16 move, const u8 moveType, 
 	if (move == MOVE_FANTASYFORCE && defType == TYPE_PSYCHIC)
 		multiplier = TYPE_MUL_SUPER_EFFECTIVE;
 
-	if (atkAbility == ABILITY_WAVEFIST && moveType == TYPE_FIGHTING && (defType == TYPE_FIRE || defType == TYPE_GROUND)) //Always Super-Effective, even in Inverse Battles
-		multiplier = TYPE_MUL_SUPER_EFFECTIVE;
+	//旧浪花之拳效果 (格斗招打火/地强制2倍) 已删除: 新效果 = 拳变水属性 + 保留原属性克制取最高 (见 TypeDamageModification*)
 
 	if (moveType == TYPE_FIRE && gNewBS->tarShotBits & gBitTable[bankDef]) //Fire always Super-Effective if covered in tar
 		multiplier = TYPE_MUL_SUPER_EFFECTIVE;
@@ -1855,6 +1876,10 @@ u8 GetMoveTypeSpecialPostAbility(u16 move, ability_t atkAbility, bool8 zMoveActi
 				return TYPE_NORMAL;
 			case ABILITY_LIQUIDVOICE:
 				if (CheckSoundMove(move)) //Change Sound Moves
+					return TYPE_WATER;
+				break;
+			case ABILITY_WAVEFIST:
+				if (gSpecialMoveFlags[move].gPunchingMoves) //浪花之拳: 拳类招式变为水属性 (克制保留由 TypeDamageModification* 取 max 实现)
 					return TYPE_WATER;
 				break;
 		}
