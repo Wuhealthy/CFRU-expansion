@@ -1114,6 +1114,7 @@ gMoveAnimations:
 .word ANIM_DRAGONDESTRUCTION	@MOVE_DRAGONDESTRUCTION
 .word ANIM_EARTHHEADBUTT		@MOVE_EARTHHEADBUTT
 .word ANIM_BLAZESTRIKE		@MOVE_BLAZESTRIKE
+.word ANIM_AQUAFALL		@MOVE_AQUAFALL
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool
@@ -6736,6 +6737,54 @@ ANIM_BLAZESTRIKE:
 	pokespritefromBG bank_target
 	resetblends
 	endanimation
+
+@;水流坠落: 海色天幕下目标上空水滴引聚坠落, 巨大水流自高空轰然砸落目标, 水蓝命中爆裂+水环层层炸开+目标被砸沉(海色天幕/波弹位移回调/狂澜巨颚水环同款组件)
+.global ANIM_AQUAFALL
+ANIM_AQUAFALL:
+	loadparticle ANIM_TAG_WATER_ORB @水体(坠落水流+水花调色)
+	loadparticle ANIM_TAG_THIN_RING @水环(Template_Ring不自动加载,缺了会画乱码)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑
+	pokespritetoBG bank_target
+	setblends 0x80C
+	loadBG1 BG_HYDRO_CANNON @;海色天幕(水炮同款)
+	waitbgfadeout
+	waitbgfadein
+	@;=== 引落: 目标上空水滴坠落聚集 ===
+	playsound2 0x85 SOUND_PAN_ATTACKER @;聚水音
+	launchtemplate AF_FALLDROP TEMPLATE_TARGET | 2, 0x6, 0x18, 0xffb8, 0x0, 0x0, 0x10, 0x0 @;水滴自右上高空坠向目标(波弹位移回调)
+	pause 0x2
+	launchtemplate AF_FALLDROP TEMPLATE_TARGET | 2, 0x6, 0xffe0, 0xffb0, 0x0, 0x0, 0x10, 0x0 @;水滴自左上高空坠落
+	pause 0x4
+	playsound2 0x9A SOUND_PAN_TARGET @;水花声
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @;落点水环(狂澜巨颚同款件)
+	pause 0x6
+	@;=== 巨大水流砸落 ===
+	playsound2 0x9d SOUND_PAN_TARGET @;巨流轰落音(水炮同款)
+	launchtemplate AF_FALLDROP TEMPLATE_TARGET | 2, 0x6, 0x0, 0xff90, 0x0, 0x0, 0x14, 0x0 @;巨大水流=四颗水珠纵列自高空同时砸落汇聚
+	launchtemplate AF_FALLDROP TEMPLATE_TARGET | 2, 0x6, 0x0, 0xffb0, 0x0, 0x0, 0x14, 0x0
+	launchtemplate AF_FALLDROP TEMPLATE_TARGET | 2, 0x6, 0x0, 0xffd0, 0x0, 0x0, 0x14, 0x0
+	launchtemplate AF_FALLDROP TEMPLATE_TARGET | 2, 0x6, 0x0, 0xfff0, 0x0, 0x0, 0x14, 0x0
+	waitanimation
+	@;=== 水花炸裂 ===
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x0 0x8 bank_target 0x0
+	launchtemplate NG_HIT 0x2 0x4 0x0 0x0 0x1 0x2 @;水蓝命中爆裂(北风急流同款件)
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0
+	pause 0x2
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @;水环层层炸开
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x4 0x28 0x1 @;目标被砸沉
+	launchtask AnimTask_ShakeTargetBasedOnMovePowerOrDmg 0x2 0x5 0x0 0x1 0x16 0x1 0x0 @;100BP巨震
+	launchtask AnimTask_screen_shake 0x5 0x3 0x4 0x8 0xc
+	waitanimation
+	@;=== 收场 ===
+	call UNSET_SCROLLING_BG @;海色天幕散去
+	waitanimation
+	pokespritefromBG bank_target
+	resetblends
+	endanimation
+
+.align 2
+AF_FALLDROP: objtemplate ANIM_TAG_WATER_ORB ANIM_TAG_WATER_ORB OAM_NORMAL_BLEND_16x16 gDummySpriteAnimTable 0x0 gDummySpriteAffineAnimTable Callback_TranslateAnimSpriteToTargetMonLocation @;坠落水珠(WATER_ORB原生16x16, OAM超界=乱码块)
+.align 2
 
 @;天雷: 乌云蔽空压境(打雷同款雷电云背景), 电球蓄势后巨雷劈落双侧对手(打雷同款落雷), 再由脚下地隙闪电与火花喷泉冲天收尾(电力上升同款)
 .global ANIM_SKYTHUNDER

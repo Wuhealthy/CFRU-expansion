@@ -6919,8 +6919,32 @@ CurseGemPrintCustomMessage:
 	
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-@;共鸣刃：精神力量汇聚于肘刃斩击。命中后自身下次使用的切割类招式威力提升50%
-@;（巨剑突击同款流程：命中才置状态；end_turn 按 lastMove=切割类消费，共鸣刃自身重置当回合跳过）
-.global BS_255_Blank
-BS_255_Blank:
-	goto BS_STANDARD_HIT
+@;水流坠落: 水流砸落攻击, 若成功击中我方全体特攻提升1级(Mega帝王拿波专属, 指导的队友强化写法)
+.global BS_255_AquaFall
+BS_255_AquaFall:
+	attackcanceler
+	call STANDARD_DAMAGE
+	jumpifmovehadnoeffect AquaFallSkip
+	@;命中成功: 我方全体特攻+1 (本体)
+	setbyte STAT_ANIM_PLAYED 0x0
+	playstatchangeanimation BANK_ATTACKER, STAT_ANIM_SPATK, STAT_ANIM_UP | STAT_ANIM_IGNORE_ABILITIES
+	setstatchanger STAT_SPATK | INCREASE_1
+	statbuffchange STAT_ATTACKER | STAT_BS_PTR | STAT_CERTAIN AquaFall_Partner @;STAT_ATTACKER=作用于使用者(漏了会打到攻击目标)
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 AquaFall_Partner
+	printfromtable gStatUpStringIds
+	waitmessage DELAY_1SECOND
+AquaFall_Partner:
+	jumpifbyte NOTANDS BATTLE_TYPE BATTLE_DOUBLE AquaFallSkip @;单打只提升本体
+	callasm SetTargetPartner @;gBankTarget=同伴(指导同款)
+	jumpiffainted BANK_TARGET AquaFallSkip @;同伴倒下不提升
+	setbyte STAT_ANIM_PLAYED 0x0
+	playstatchangeanimation BANK_TARGET, STAT_ANIM_SPATK, STAT_ANIM_UP | STAT_ANIM_IGNORE_ABILITIES
+	setstatchanger STAT_SPATK | INCREASE_1
+	statbuffchange STAT_TARGET | STAT_BS_PTR | STAT_CERTAIN AquaFallSkip
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 AquaFallSkip
+	printfromtable gStatUpStringIds
+	waitmessage DELAY_1SECOND
+AquaFallSkip:
+	prefaintmoveendeffects 0x0
+	faintpokemonaftermove
+	goto BS_MOVE_END
