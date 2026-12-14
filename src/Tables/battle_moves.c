@@ -17211,7 +17211,7 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_BLAZESTRIKE] =
 	{
 		.effect = EFFECT_DEFENSE_DOWN_HIT, //Same as Triple Arrows: crit up, 50% Def down, 30% flinch
-		.power = 130,
+		.power = 110,
 		.type = TYPE_FIRE,
 		.accuracy = 100,
 		.pp = 10,

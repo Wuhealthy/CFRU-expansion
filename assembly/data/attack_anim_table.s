@@ -1112,8 +1112,8 @@ gMoveAnimations:
 .word ANIM_DYNAMOBARRIER	@MOVE_DYNAMOBARRIER
 .word ANIM_SYNCROWAVE	@MOVE_SYNCROWAVE
 .word ANIM_DRAGONDESTRUCTION	@MOVE_DRAGONDESTRUCTION
-.word ANIM_GIGAIMPACT	@MOVE_EARTHHEADBUTT
-.word ANIM_FLAREBLITZ	@MOVE_BLAZESTRIKE
+.word ANIM_EARTHHEADBUTT		@MOVE_EARTHHEADBUTT
+.word ANIM_BLAZESTRIKE		@MOVE_BLAZESTRIKE
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool
@@ -2927,13 +2927,11 @@ SYNCROWAVE_PULSE:
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool
-@;巨龙破坏：龙紫能量在攻击方汇聚成冲击环，化作巨龙利爪连续撕裂目标，
+@;巨龙破坏：巨龙利爪直接起手连续撕裂目标，
 @;命中时爆发白光与冲击，并震碎对手的屏障（光墙/反射壁/极光幕）。
 .global ANIM_DRAGONDESTRUCTION
 ANIM_DRAGONDESTRUCTION:
 	loadparticle ANIM_TAG_CLAW_SLASH @;巨龙爪痕
-	loadparticle ANIM_TAG_DRAGON_PULSE_RING @;龙系冲击环
-	loadparticle ANIM_TAG_FLASH_CANNON_BALL @;能量球
 	loadparticle ANIM_TAG_IMPACT @;命中冲击(Template_Hit需要)
 	loadparticle ANIM_TAG_EXPLOSION @;爆发(Template_Explosion需要)
 	loadparticle ANIM_TAG_TORN_METAL @;屏障碎片
@@ -2941,13 +2939,6 @@ ANIM_DRAGONDESTRUCTION:
 	pokespritetoBG bank_target
 	setblends 0x80c
 	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x0 0x8 0x6038 @;龙紫底色
-	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_DRAGON_PULSE_RING 0x0 0xC 0xC 0x6038 @;龙紫
-	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_FLASH_CANNON_BALL 0x0 0xC 0xC 0x7F48 @;能量蓝
-	waitanimation
-	soundcomplex 0x8A SOUND_PAN_ATTACKER 0xB 0x9 @;能量汇聚
-	call DRAGONDESTROY_CHARGE
-	pause 0x4
-	call DRAGONDESTROY_CHARGE
 	waitanimation
 	launchtemplate Template_HorizontalLunge 0x2 0x2 0x6 0x4
 	pause 0x2
@@ -2981,13 +2972,6 @@ ANIM_DRAGONDESTRUCTION:
 	resetblends
 	pokespritefromBG bank_target
 	endanimation
-
-DRAGONDESTROY_CHARGE:
-	launchtemplate PULSE_RING TEMPLATE_TARGET | 2, 0x6 0x10 0x0 0x0 0x0 0x16 0x0
-	pause 0x1
-	launchtemplate PULSE_BALL TEMPLATE_TARGET | 2, 0x6 0x10 0x0 0x0 0x0 0x16 0x0
-	pause 0x1
-	return
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool
@@ -6660,6 +6644,94 @@ ANIM_DOUBLESOUNDWAVE:
 	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @;音波炸开环(狂澜巨颚同款件)
 	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x3 0x14 0x1 @;目标被音波震退
 	launchtask AnimTask_ShakeTargetBasedOnMovePowerOrDmg 0x2 0x5 0x0 0x1 0x10 0x1 0x0 @;音波震颤
+	waitanimation
+	pokespritefromBG bank_target
+	resetblends
+	endanimation
+
+@;大地头槌: 大地天幕压境, 土台龟低伏蓄势后大陆冲撞, 山脊头槌纵向砸落压扁目标, 巨大地刺冲顶+双重巨震(沼泥重锤/天崩地裂同款组件)
+.global ANIM_EARTHHEADBUTT
+ANIM_EARTHHEADBUTT:
+	loadparticle ANIM_TAG_LARGE_SPIKE @地裂尖刺(LARGE_PRECIPICE_SPIKE需要,天崩地裂同款)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑
+	pokespritetoBG bank_target
+	setblends 0x80C
+	loadBG1 BG_TECTONIC_RAGE @;大地天幕(土震Z同款)
+	waitbgfadeout
+	waitbgfadein
+	@;=== 大地蓄势 ===
+	playsound2 0xA4 SOUND_PAN_ATTACKER @;大地低鸣
+	launchtask AnimTask_screen_shake 0x5 0x3 0x4 0x4 0x2 @;蓄势小震
+	pause 0x4
+	playsound2 0x91 SOUND_PAN_ATTACKER
+	launchtemplate Template_VerticalDip 0x2 0x3 0x6 0x1 bank_attacker @;低伏蓄势(沼泥重锤同款)
+	pause 0x14
+	@;=== 大陆冲撞+头槌砸击 ===
+	playsound2 0x91 SOUND_PAN_ATTACKER
+	launchtemplate Template_SlideMonToOffset 0x2 0x5 bank_attacker 0x2a 0x0 0x0 0x6 @;大陆缓缓推进(低速=重量感)
+	pause 0x2
+	soundcomplex 0x86 SOUND_PAN_TARGET 0x2 0x5 @;山脊砸落声
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4, 0x0, 0xfff8 bank_target 0x1 @;纵向头槌重砸
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x4 0x28 0x1 @;目标被砸入地
+	launchtask AnimTask_SquishTarget 0x2 0x0 @;目标压扁
+	launchtask AnimTask_screen_shake 0x5 0x3 0x5 0xA 0x1
+	launchtask AnimTask_screen_shake 0x5 0x3 0x4 0xA 0x1 @;双重巨震
+	pause 0x6
+	@;=== 地刺冲顶 ===
+	playsound2 0xCF SOUND_PAN_TARGET @;大地爆裂音(天崩地裂终结同款)
+	launchtemplate LARGE_PRECIPICE_SPIKE TEMPLATE_TARGET | 2, 0x5, bank_target, 0, -25, 40, 0x0 @;巨大地刺自目标脚下冲顶(天崩地裂终结件原参,勿改选择器)
+	waitanimation
+	@;=== 收场(顺序照抄沼泥重锤: 先还原目标怪再换背景, 次序反了waitbgfadein会卡死) ===
+	pokespritefromBG bank_target @;目标怪还原(此前pokespritetoBG压入背景层, 不还原loaddefaultBG会挂)
+	launchtemplate Template_SlideMonToOriginalPos 0x2 0x3 bank_attacker 0x0 0x5 @;回位
+	waitanimation
+	loaddefaultBG @;大地天幕散去(沼泥重锤同款)
+	waitbgfadein
+	resetblends
+	endanimation
+
+@;烈火蹴击: 火焰缠身蓄势, 烈焰猴疾冲近身, 红色残影烈焰蹴击两连踢, 火苗炸起+白闪终结(火焰缠身/红色残影踢/钢刃闪击白闪同款组件)
+.global ANIM_BLAZESTRIKE
+ANIM_BLAZESTRIKE:
+	loadparticle ANIM_TAG_SMALL_EMBER @火苗(FLAME_BUFF/Template_MiniFirePlume需要)
+	loadparticle ANIM_TAG_FIRE_PLUME @火苗2(Template_MiniFirePlume需要)
+	loadparticle ANIM_TAG_HANDS_AND_FEET @踢击残影(AnimTask_AttackerPunchWithTrace需要)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑
+	pokespritetoBG bank_target
+	setblends 0x80C
+	@;=== 火焰缠身蓄势 ===
+	soundcomplex 0x8A SOUND_PAN_ATTACKER 0x8 0x3 @;火焰蓄势音
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x0 0xB 0x0B1D @;攻击方染火橙
+	call FLAME_BUFF @;火焰缠身(烈火冲锋同款)
+	pause 0x8
+	@;=== 疾冲近身 ===
+	playsound2 0x91 SOUND_PAN_ATTACKER @;疾冲音(暗黑爪同款)
+	launchtemplate Template_SlideMonToOffset 0x2 0x5 bank_attacker 0x1e 0x0 0x0 0x3 @;冲向目标
+	pause 0x2
+	@;=== 烈焰蹴击: 红色残影两连踢 ===
+	launchtask AnimTask_AttackerPunchWithTrace 0x2 0x2 0x7128 0xa @;红色残影踢击(气合拳同款红_trace)
+	playsound2 0x88 SOUND_PAN_ATTACKER @;踢击破空音
+	pause 0x2
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x3 0x0 0x15 0x1 @;目标被踢歪(钢刃闪击同款)
+	playsound2 0x74 SOUND_PAN_TARGET @;重击音
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0xA 0x0 0x1 0x1 @;斜向踢中(钢刃闪击同款)
+	launchtemplate Template_MiniFirePlume 0xc2 0x3 bank_target 0x0 0x10 @;火苗炸起
+	pause 0x6
+	launchtask AnimTask_AttackerPunchWithTrace 0x2 0x2 0x7128 0xa @;第二段踢击
+	playsound2 0x88 SOUND_PAN_ATTACKER
+	pause 0x2
+	playsound2 0x74 SOUND_PAN_TARGET
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0xFFF0 0x10 0x1 0x1 @;反向踢中
+	launchtemplate Template_MiniFirePlume 0xc2 0x3 bank_target 0x8 0x10
+	launchtask AnimTask_ShakeTargetBasedOnMovePowerOrDmg 0x2 0x5 0x0 0x1 0x14 0x1 0x0 @;踢击震颤
+	pause 0x4
+	@;=== 白闪终结 ===
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x10 0x0 0x7FFF @;全屏白闪(钢刃闪击同款)
+	waitanimation
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x0 0x0 0x0 @;白闪褪回
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_ATK 0x1 0x10 0x0 0x7FFF @;火橙染回
+	waitanimation
+	launchtemplate Template_SlideMonToOriginalPos 0x2 0x3 bank_attacker 0x0 0x5 @;回位
 	waitanimation
 	pokespritefromBG bank_target
 	resetblends
