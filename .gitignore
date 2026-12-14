@@ -56,3 +56,6 @@ Cover Art.png
 pokedex_site/data/*
 !pokedex_site/data/features/
 pokedex_site/sprites/
+
+# Toy 打包产物 (build_toy.py 生成, 不进库)
+pokedex_site/tools/toy_upload.zip

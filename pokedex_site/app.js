@@ -2820,7 +2820,7 @@ function renderCardMaker(speciesId) {
   cmRefresh();
 }
 
-/* ---------------- GBA 模拟器 (独立页面 emu.html, iframe 隔离避免 EmulatorJS 全局状态污染 SPA) ---------------- */
+/* ---------------- GBA 模拟器 (独立页面 emu.html, iframe 隔离避免模拟器全局状态污染 SPA) ---------------- */
 function renderEmulator() {
   app.innerHTML = `
     <iframe class="emu-frame" src="emu.html" title="GBA 模拟器" allow="autoplay; fullscreen"></iframe>`;
@@ -3501,7 +3501,7 @@ window.homeDelete = function () {
   renderPkHome();
 };
 /* ---- 读取「GBA 模拟器」当前游戏的存档 ----
-   emu.html 游戏启动后每 2.5s 把 sav 快照写入 IndexedDB pkdx_emu (roms store 的 sav 字段),
+   emu.html 游戏启动后每 5s 把 sav 快照写入 IndexedDB pkdx_emu (roms store 的 sav 字段),
    此处按 pkdx_emu_last 找到当前游戏记录, 包装成 File 复用上传解析流程 */
 function emuOpenDb() {
   return new Promise((resolve, reject) => {
@@ -3543,7 +3543,7 @@ window.emuLoadSav = async function (scope) {
 };
 /* ---- 模拟器数据并入「浏览器数据导出导入」----
    备份携带游戏记录 (名称/时间) 与 sav 快照 (base64); ROM blob 体积大不随备份转移,
-   导入端补选同名 ROM 后即可带存档游玩 (emu.html: matchPendingRom / restoreSavIfNeeded) */
+   导入端补选同名 ROM 后即可带存档游玩 (emu.html: matchPendingRom / scheduleRestore) */
 function emuU8ToB64(u8) {
   let s = "";
   for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));

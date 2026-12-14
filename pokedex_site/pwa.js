@@ -106,7 +106,11 @@ if (installButton) {
   updateInstallButton();
 }
 
-if ("serviceWorker" in navigator) {
+// bilibili Toy 环境 (/toy/<slug>/ 子路径, 可能被 B站 iframe 嵌入): 不注册 SW。
+// Toy 的更新走 B站 CDN, SW 缓存反而会卡更新; 且 iframe 内 SW 注册必失败, 拦在源头避免误导提示
+const isToyHost = /\/toy\/[^/]+\//.test(location.pathname);
+
+if ("serviceWorker" in navigator && !isToyHost) {
   const prepareOfflineCache = () => {
     if (navigator.serviceWorker.controller) {
       navigator.serviceWorker.controller.postMessage({ type: "prepare-offline" });
