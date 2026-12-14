@@ -470,7 +470,9 @@
 
   window.emuChangeGame = function () { location.href = "emu.html?pick=1"; };
   window.emuBackToDex = function () {
-    if (window.top && window.top !== window) window.top.location.hash = "#/";
+    // 用 parent 不用 top: SPA 嵌套时 parent 就是 SPA 页面; 在 bilibili Toy 下 top 是 B站页面,
+    // 改它的 hash 会破坏 B站自身路由, parent (SPA 文档) 才是安全目标
+    if (window.parent && window.parent !== window) window.parent.location.hash = "#/";
     else location.hash = "#/";
   };
 
