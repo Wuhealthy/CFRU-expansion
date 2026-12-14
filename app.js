@@ -428,6 +428,7 @@ const SPECIES_NAME_SUFFIX = {
 const MEGA_BASE_SPECIES = {
   ZYGARDE_MEGA: "ZYGARDE_COMPLETE",
   ZYGARDE50_MEGA: "ZYGARDE",
+  ZYGARDE_MEGA_Z: "ZYGARDE_COMPLETE",
 };
 /* 官方译名整体替换 (后缀拼不出的独立物种名, 如暗黑酋雷姆/焰白酋雷姆) */
 const SPECIES_FULL_NAME = { KYUREM_BLACK: "暗黑酋雷姆", KYUREM_WHITE: "焰白酋雷姆" };
