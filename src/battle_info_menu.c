@@ -38,6 +38,8 @@
 
 #ifdef BATTLE_INFO_MENU
 
+extern const u8 gStatStageRatios[][2];  //battle_start_turn_start.c: 能力等级倍率表 {分子, 分母}
+
 /*
 battle_info_menu.c
 	战斗中的只读对战信息屏 (L 键打开, 参考 debug_battle_menu.c 的界面骨架):
@@ -227,6 +229,14 @@ static const struct TextColor ALIGNED(4) sColorNormal =
 {
 	.bgColor = TEXT_COLOR_TRANSPARENT,
 	.fgColor = TEXT_COLOR_DARK_GREY,
+	.shadowColor = TEXT_COLOR_LIGHT_GREY,
+};
+
+//下降倍率数字用的朱紫式橙色: fg 指向 BG 调色板 15 的空槽 12 (在加载调色板时覆写为橙)
+static const struct TextColor ALIGNED(4) sColorDrop =
+{
+	.bgColor = TEXT_COLOR_TRANSPARENT,
+	.fgColor = 12,
 	.shadowColor = TEXT_COLOR_LIGHT_GREY,
 };
 
@@ -571,6 +581,7 @@ static void BI_DrawTurns(struct BIMenu* d)
 //仪表图形: 5x3px 箭头 / 2x2px 圆点, 用窗口原语直接画, 墨色=index 2(同文字)
 #define BI_GLYPH_PITCH	7			//5px 字形 + 2px 间隔
 #define BI_INK			2
+#define WIN_STATS_WIDTH	128			//WIN_STATS 窗口宽 (16 tiles)
 
 //把 6 格仪表(0级=6圆点 / +N=前N格上箭头 / -N=下箭头)画入窗口
 static void BI_BlitGauge(u8 windowId, s8 stage, u8 x, u8 y)
@@ -608,13 +619,32 @@ static void BI_DrawStats(struct BIMenu* d)
 
 	FillWindowPixelBuffer(WIN_STATS, PIXEL_FILL(1));
 
-	//七项能力等级仪表 (0级=6圆点 / +N=前N格上箭头 / -N=下箭头)
+	//七项能力等级仪表 (0级=6圆点 / +N=前N格上箭头 / -N=下箭头), 行尾标注当前实际倍率
+	//倍率从引擎 gStatStageRatios 表实时换算 (显示与伤害计算严格一致): x2.0 / x1.0 / x0.67 / x0.25 …
 	for (i = 0; i < 7; ++i)
 	{
 		u8 y = 4 + i * 12;
+		s8 stage = (s8) bm->statStages[i] - 6;
+		const u8* ratio = gStatStageRatios[stage + 6];
+		u32 v100 = (ratio[0] * 200u + ratio[1]) / (ratio[1] * 2u);  //倍率x100, 四舍五入到两位小数
+		u8 buf[16];
+		u8* ptr = buf;
 
 		BI_Print(WIN_STATS, BI_FONT_SMALL, 4, y, &sColorNormal, sStageLabels[i]);
-		BI_BlitGauge(WIN_STATS, (s8) bm->statStages[i] - 6, BI_GAUGE_X, y + 5); //下移3px: 与9px小字墨迹垂直居中, 再降1px
+		BI_BlitGauge(WIN_STATS, stage, BI_GAUGE_X, y + 5); //下移3px: 与9px小字墨迹垂直居中, 再降1px
+
+		//倍率文本: "x" + 整数 + "." + 小数 (两位; 去尾零保一位, 2.00->2.0, 0.67->0.67, 1.50->1.5)
+		//右对齐到窗口右缘 (留 2px 边距); 下降时用橙色 (参考朱紫)
+		*ptr++ = CHAR_x;
+		ptr = ConvertIntToDecimalStringN(ptr, v100 / 100, STR_CONV_MODE_LEFT_ALIGN, 2);
+		*ptr++ = CHAR_PERIOD;
+		*ptr++ = CHAR_0 + (v100 % 100) / 10;
+		if (v100 % 10)
+			*ptr++ = CHAR_0 + v100 % 10;
+		*ptr = EOS;
+		BI_Print(WIN_STATS, BI_FONT_SMALL,
+			WIN_STATS_WIDTH - GetStringWidth(BI_FONT_SMALL, buf, 0) - 2, y - 1,
+			stage < 0 ? &sColorDrop : &sColorNormal, buf);
 	}
 
 	CopyWindowToVram(WIN_STATS, COPYWIN_BOTH);
@@ -859,6 +889,7 @@ static void CB2_BattleInfoMenu(void)
 	case 3:
 		LoadPalette(sBgColor, 0, sizeof(sBgColor));
 		LoadPalette(stdpal_get(0), 0xF0, 0x20);
+		gPlttBufferUnfaded[0xF0 + 12] = RGB(31, 17, 0);  //槽12 -> 朱紫式橙 #FF8800 (下降倍率数字用)
 		gMain.state++;
 		break;
 	case 4:
