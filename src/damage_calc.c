@@ -3894,6 +3894,11 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			if (data->moveSplit == SPLIT_SPECIAL)
 				damage /= 2;
 			break;
+
+		case ABILITY_STEELDEFENSE: //钢铁防守: 受到的物理招式伤害减少20%
+			if (data->moveSplit == SPLIT_PHYSICAL)
+				damage = (damage * 8) / 10; //20% reduction
+			break;
 	}
 
 	//Second Target Partner Ability Checks

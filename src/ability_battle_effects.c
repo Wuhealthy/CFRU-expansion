@@ -408,6 +408,7 @@ const s8 gAbilityRatings[ABILITIES_COUNT] =
 	[ABILITY_SONILATE] = 7,
 	[ABILITY_IMPROVISE] = 5,
 	[ABILITY_WAVEFIST] = 7,
+	[ABILITY_STEELDEFENSE] = 7,
 	[ABILITY_DESPERATESTRIKE] = 5,
 	[ABILITY_PSYGRAVITY] = 5,
 	[ABILITY_VOLATILEEXPLOSION] = 5,
@@ -2550,6 +2551,12 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 							effect = 1;
 						break;
 
+					case ABILITY_STEELDEFENSE: //钢铁防守: 我方受到的全体攻击招式无效
+						if (SPLIT(move) != SPLIT_STATUS
+						&& (gBattleMoves[move].target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY)))
+							effect = 1;
+						break;
+
 					case ABILITY_DAZZLING:
 					case ABILITY_ARMORTAIL:
 					case ABILITY_QUEENLYMAJESTY: //Cannot use
@@ -2566,6 +2573,12 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 							effect = 1;
 						break;
 				}
+
+				//钢铁防守: 我方任一成员持有即整侧免疫全体攻击招式 (上面的 switch 只查到 bank 自己的特性, 同伴持有也要保护)
+				if (!effect && SPLIT(move) != SPLIT_STATUS
+				&& (gBattleMoves[move].target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY))
+				&& IS_DOUBLE_BATTLE && ABILITY(PARTNER(bank)) == ABILITY_STEELDEFENSE)
+					effect = 1;
 
 				if (effect)
 				{

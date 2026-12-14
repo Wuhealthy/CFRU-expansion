@@ -381,5 +381,6 @@
 #define ABILITY_FRIGIDBODY                           375 // 极寒之躯
 #define ABILITY_PSYCHOCALC                           376 // 超能演算
 #define ABILITY_SPECIALORDER                         377 // 特级
+#define ABILITY_STEELDEFENSE                         378 // 钢铁防守
 
-#define ABILITIES_COUNT (ABILITY_SPECIALORDER + 1)
+#define ABILITIES_COUNT (ABILITY_STEELDEFENSE + 1)

@@ -343,6 +343,15 @@ u8 AIScript_Negatives(const u8 bankAtk, const u8 bankDef, const u16 originalMove
 	//Target Ability Checks
 	if (NO_MOLD_BREAKERS(data->atkAbility, move))
 	{
+		//钢铁防守: 我方任一成员持有, 全体攻击招式即无效
+		if (SPLIT(move) != SPLIT_STATUS
+		&& (gBattleMoves[move].target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY))
+		&& (data->defAbility == ABILITY_STEELDEFENSE || data->defPartnerAbility == ABILITY_STEELDEFENSE))
+		{
+			DECREASE_VIABILITY(10);
+			return viability;
+		}
+
 		switch (data->defAbility) //Type-specific ability checks - Primordial weather handled separately
 		{
 			case ABILITY_PSYCHOREBOUND:

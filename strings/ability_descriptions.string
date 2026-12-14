@@ -1069,3 +1069,6 @@ HP越少，使出招式的威力就越高。\n最高可达2倍。
 
 #org @DESC_SPECIALORDER
 出场时，特攻会提高1阶。
+
+#org @DESC_STEELDEFENSE
+我方受到的全体攻击招式将无效。\n自身受到的物理招式伤害减少20%。

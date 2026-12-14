@@ -2232,6 +2232,12 @@ bool8 IsDamagingMoveUnusable(u16 move, u8 bankAtk, u8 bankDef)
 {
 	if (NO_MOLD_BREAKERS(ABILITY(bankAtk), move))
 	{
+		//钢铁防守: 我方任一成员持有, 全体攻击招式即无效
+		if (SPLIT(move) != SPLIT_STATUS
+		&& (gBattleMoves[move].target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY))
+		&& (ABILITY(bankDef) == ABILITY_STEELDEFENSE || (IS_DOUBLE_BATTLE && ABILITY(PARTNER(bankDef)) == ABILITY_STEELDEFENSE)))
+			return TRUE;
+
 		switch (ABILITY(bankDef))
 		{
 			//Electric
@@ -2363,6 +2369,12 @@ bool8 IsDamagingMoveUnusableByMon(u16 move, struct Pokemon* monAtk, u8 bankDef)
 {
 	if (NO_MOLD_BREAKERS(GetMonAbilityAfterTrace(monAtk, bankDef), move))
 	{
+		//钢铁防守: 我方任一成员持有, 全体攻击招式即无效
+		if (SPLIT(move) != SPLIT_STATUS
+		&& (gBattleMoves[move].target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY))
+		&& (ABILITY(bankDef) == ABILITY_STEELDEFENSE || (IS_DOUBLE_BATTLE && ABILITY(PARTNER(bankDef)) == ABILITY_STEELDEFENSE)))
+			return TRUE;
+
 		switch (ABILITY(bankDef))
 		{
 			//Electric
