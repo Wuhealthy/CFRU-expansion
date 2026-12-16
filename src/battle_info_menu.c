@@ -436,7 +436,8 @@ static void BI_RebuildFieldList(struct BIMenu* d)
 	if (gNewBS->GravityTimer != 0)
 		BI_AddField(d, gNewBS->GravityTimer, sLblGravity);
 
-	for (side = 0; side < NUM_BATTLE_SIDES; ++side)
+	//只显示当前查看宝可梦所在侧的场地状态 (对手侧的墙壁/陷阱对我方信息屏无意义, 不显示)
+	for (side = SIDE(d->battler); side < NUM_BATTLE_SIDES; ++side)
 	{
 		struct SideTimer* st = &gSideTimers[side];
 
