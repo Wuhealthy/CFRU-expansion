@@ -697,6 +697,34 @@ bool8 TryReactivateCommanderForDondozo(u8 dondozo)
 	return ActivateCommanderInner(PARTNER(dondozo), TRUE);
 }
 
+//盾之防守专用: 该招式对 bankDef 一侧是否构成「全体攻击」
+//以静态 target 表为准 + 显式补充双炮管 (运行时把单体攻击招式变为全体, 静态表看不到);
+//不用 GetBaseMoveTarget: 它还会叠广域战力/天崩地裂等招式特例扩散, 实测冲浪场景行为与静态语义不一致
+static bool8 IsSpreadAttackForSteelDefense(u16 move, u8 bankAtk)
+{
+	u8 target = gBattleMoves[move].target;
+
+	if (ABILITY(bankAtk) == ABILITY_DOUBLEBARREL
+	&& target == MOVE_TARGET_SELECTED
+	&& SPLIT(move) != SPLIT_STATUS)
+		target = MOVE_TARGET_BOTH;
+
+	//广域战力(精神场地)/天崩地裂(沙暴): 运行时扩散为全体攻击, 盾之防守同样拦截
+	if (move == MOVE_EXPANDINGFORCE
+	&& IS_DOUBLE_BATTLE
+	&& gTerrainType == PSYCHIC_TERRAIN
+	&& CheckGrounding(bankAtk))
+		target = MOVE_TARGET_BOTH;
+
+	if (move == MOVE_TYRANTQUAKE
+	&& IS_DOUBLE_BATTLE
+	&& gBattleWeather & WEATHER_SANDSTORM_ANY
+	&& WEATHER_HAS_EFFECT)
+		target = MOVE_TARGET_BOTH;
+
+	return target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY);
+}
+
 u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special, u16 moveArg)
 {
 	int i;
@@ -1952,6 +1980,7 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 			if (STAT_STAGE(bank, statToRaise) < STAT_STAGE_MAX)
         	{
             	gBankAttacker = bank;
+            	gBattleScripting.bank = bank;  //特性弹窗 (TransferAbilityPopUpHelper) 按 gBattleScripting.bank 取位置与特性名, 不设会显示成别的宝可梦的特性
             	STAT_STAGE(bank, statToRaise)++;
             	QueueOpportunistCopies(bank, statToRaise, 1);
             	gBattleScripting.statChanger = statToRaise | INCREASE_1;
@@ -2533,6 +2562,8 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 		case ABILITYEFFECT_MOVES_BLOCK: // 2
 			if (gBankAttacker != bank) //Can't block against self
 			{
+				u8 popupBank = bank; //特性弹窗显示的宝可梦 (同伴持盾时指向同伴, 见下方盾之防守分支)
+
 				switch (gLastUsedAbility) {
 					case ABILITY_SOUNDPROOF:
 						if (IsSoundMoveByMon(move, gBankAttacker))
@@ -2552,8 +2583,7 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 						break;
 
 					case ABILITY_STEELDEFENSE: //盾之防守: 我方受到的全体攻击招式无效
-						if (SPLIT(move) != SPLIT_STATUS
-						&& (gBattleMoves[move].target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY)))
+						if (IsSpreadAttackForSteelDefense(move, gBankAttacker))
 							effect = 1;
 						break;
 
@@ -2575,16 +2605,19 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 				}
 
 				//盾之防守: 我方任一成员持有即整侧免疫全体攻击招式 (上面的 switch 只查到 bank 自己的特性, 同伴持有也要保护)
-				if (!effect && SPLIT(move) != SPLIT_STATUS
-				&& (gBattleMoves[move].target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY))
+				//同伴持有时 bank 自己没有该特性, 无效提示弹窗必须显示同伴的宝可梦与盾之防守
+				if (!effect && IsSpreadAttackForSteelDefense(move, gBankAttacker)
 				&& IS_DOUBLE_BATTLE && ABILITY(PARTNER(bank)) == ABILITY_STEELDEFENSE)
+				{
 					effect = 1;
+					popupBank = PARTNER(bank);
+				}
 
 				if (effect)
 				{
 					if (gBattleMons[gBankAttacker].status2 & STATUS2_MULTIPLETURNS)
 						gHitMarker |= HITMARKER_NO_PPDEDUCT;
-					gBattleScripting.bank = bank;
+					gBattleScripting.bank = popupBank;
 
 					if (effect == 1)
 						gBattlescriptCurrInstr = BattleScript_MonMadeMoveUseless_PPLoss;

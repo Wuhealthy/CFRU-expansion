@@ -2232,9 +2232,13 @@ bool8 IsDamagingMoveUnusable(u16 move, u8 bankAtk, u8 bankDef)
 {
 	if (NO_MOLD_BREAKERS(ABILITY(bankAtk), move))
 	{
-		//盾之防守: 我方任一成员持有, 全体攻击招式即无效
+		//盾之防守: 我方任一成员持有, 全体攻击招式即无效 (静态 target 表 + 双炮管/广域战力/天崩地裂运行时扩散)
 		if (SPLIT(move) != SPLIT_STATUS
-		&& (gBattleMoves[move].target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY))
+		&& ((gBattleMoves[move].target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY))
+		|| (ABILITY(bankAtk) == ABILITY_DOUBLEBARREL
+		&& gBattleMoves[move].target == MOVE_TARGET_SELECTED)
+		|| (move == MOVE_EXPANDINGFORCE && IS_DOUBLE_BATTLE && gTerrainType == PSYCHIC_TERRAIN && CheckGrounding(bankAtk))
+		|| (move == MOVE_TYRANTQUAKE && IS_DOUBLE_BATTLE && gBattleWeather & WEATHER_SANDSTORM_ANY && WEATHER_HAS_EFFECT))
 		&& (ABILITY(bankDef) == ABILITY_STEELDEFENSE || (IS_DOUBLE_BATTLE && ABILITY(PARTNER(bankDef)) == ABILITY_STEELDEFENSE)))
 			return TRUE;
 
@@ -2369,9 +2373,11 @@ bool8 IsDamagingMoveUnusableByMon(u16 move, struct Pokemon* monAtk, u8 bankDef)
 {
 	if (NO_MOLD_BREAKERS(GetMonAbilityAfterTrace(monAtk, bankDef), move))
 	{
-		//盾之防守: 我方任一成员持有, 全体攻击招式即无效
+		//盾之防守: 我方任一成员持有, 全体攻击招式即无效 (静态 target 表 + 双炮管运行时扩散)
 		if (SPLIT(move) != SPLIT_STATUS
-		&& (gBattleMoves[move].target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY))
+		&& ((gBattleMoves[move].target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY))
+		|| (GetMonAbility(monAtk) == ABILITY_DOUBLEBARREL
+		&& gBattleMoves[move].target == MOVE_TARGET_SELECTED))
 		&& (ABILITY(bankDef) == ABILITY_STEELDEFENSE || (IS_DOUBLE_BATTLE && ABILITY(PARTNER(bankDef)) == ABILITY_STEELDEFENSE)))
 			return TRUE;
 

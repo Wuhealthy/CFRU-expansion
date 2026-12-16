@@ -343,9 +343,13 @@ u8 AIScript_Negatives(const u8 bankAtk, const u8 bankDef, const u16 originalMove
 	//Target Ability Checks
 	if (NO_MOLD_BREAKERS(data->atkAbility, move))
 	{
-		//盾之防守: 我方任一成员持有, 全体攻击招式即无效
+		//盾之防守: 我方任一成员持有, 全体攻击招式即无效 (静态 target 表 + 双炮管/广域战力/天崩地裂运行时扩散)
 		if (SPLIT(move) != SPLIT_STATUS
-		&& (gBattleMoves[move].target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY))
+		&& ((gBattleMoves[move].target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY))
+		|| (ABILITY(bankAtk) == ABILITY_DOUBLEBARREL
+		&& gBattleMoves[move].target == MOVE_TARGET_SELECTED)
+		|| (move == MOVE_EXPANDINGFORCE && IS_DOUBLE_BATTLE && gTerrainType == PSYCHIC_TERRAIN && CheckGrounding(bankAtk))
+		|| (move == MOVE_TYRANTQUAKE && IS_DOUBLE_BATTLE && gBattleWeather & WEATHER_SANDSTORM_ANY && WEATHER_HAS_EFFECT))
 		&& (data->defAbility == ABILITY_STEELDEFENSE || data->defPartnerAbility == ABILITY_STEELDEFENSE))
 		{
 			DECREASE_VIABILITY(10);
