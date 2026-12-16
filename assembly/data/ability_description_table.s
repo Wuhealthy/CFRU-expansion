@@ -386,3 +386,4 @@ gAbilityDescriptions:
 .word DESC_FRIGIDBODY                            @ 375 ABILITY_FRIGIDBODY
 .word DESC_PSYCHOCALC                            @ 376 ABILITY_PSYCHOCALC
 .word DESC_SPECIALORDER                          @ 377 ABILITY_SPECIALORDER
+.word DESC_STEELDEFENSE                          @ 378 ABILITY_STEELDEFENSE

@@ -2551,7 +2551,7 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 							effect = 1;
 						break;
 
-					case ABILITY_STEELDEFENSE: //钢铁防守: 我方受到的全体攻击招式无效
+					case ABILITY_STEELDEFENSE: //盾之防守: 我方受到的全体攻击招式无效
 						if (SPLIT(move) != SPLIT_STATUS
 						&& (gBattleMoves[move].target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY)))
 							effect = 1;
@@ -2574,7 +2574,7 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 						break;
 				}
 
-				//钢铁防守: 我方任一成员持有即整侧免疫全体攻击招式 (上面的 switch 只查到 bank 自己的特性, 同伴持有也要保护)
+				//盾之防守: 我方任一成员持有即整侧免疫全体攻击招式 (上面的 switch 只查到 bank 自己的特性, 同伴持有也要保护)
 				if (!effect && SPLIT(move) != SPLIT_STATUS
 				&& (gBattleMoves[move].target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY))
 				&& IS_DOUBLE_BATTLE && ABILITY(PARTNER(bank)) == ABILITY_STEELDEFENSE)
