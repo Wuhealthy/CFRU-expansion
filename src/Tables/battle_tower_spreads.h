@@ -84023,7 +84023,7 @@ const struct BattleTowerSpread gPikachuSpreads[] =
 		.gigantamax = TRUE,
 	},
 	{
-		.species = SPECIES_PIKACHU_ROCK_STAR,
+		.species = SPECIES_ARBOLIVA_J,
 		.nature = NATURE_ADAMANT,
 		.hpIv = 31,
 		.atkIv = 31,

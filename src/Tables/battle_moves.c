@@ -2301,27 +2301,15 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_LEECHLIFE] =
 	{
 		.effect = EFFECT_ABSORB,
-		#ifdef BUFFED_LEECH_LIFE
 		.power = 80,
-		#else
-		.power = 20,
-		#endif
 		.type = TYPE_BUG,
 		.accuracy = 100,
-		#ifdef BUFFED_LEECH_LIFE
 		.pp = 10,
-		#else
-		.pp = 15,
-		#endif
 		.secondaryEffectChance = 0,
 		.target = MOVE_TARGET_SELECTED,
 		.priority = 0,
 		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED | FLAG_TRIAGE_AFFECTED,
-		#ifdef BUFFED_LEECH_LIFE
 		.z_move_power = 160,
-		#else
-		.z_move_power = 100,
-		#endif
 		.split = SPLIT_PHYSICAL,
 		.z_move_effect = 0
 	},
@@ -15754,7 +15742,7 @@ const struct BattleMove gBattleMoves[] =
 		.secondaryEffectChance = 0,
 		.target = MOVE_TARGET_SELECTED,
 		.priority = 0,
-		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED | FLAG_TRIAGE_AFFECTED,
+		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
 		.z_move_power = 120,
 		.split = SPLIT_SPECIAL,
 		.z_move_effect = 0
