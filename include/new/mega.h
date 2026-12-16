@@ -53,6 +53,7 @@ struct AwakeningForm
 };
 extern const struct AwakeningForm gAwakeningFormTable[];
 bool8 IsAwakeningFormSpecies(u16 species);
+bool8 IsAwakeningFormBank(u8 bank);
 
 //Functions Hooked In
 bool8 HasMegaSymbol(u8 bank);

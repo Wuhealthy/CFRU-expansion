@@ -812,6 +812,12 @@ bool8 IsUltraNecrozmaSpecies(u16 species)
 	return FALSE;
 }
 
+//觉醒(Primal Instinct)形态的 bank 判定(等级隐藏 hook 用, 与 HasMegaSymbol 同参风格)
+bool8 IsAwakeningFormBank(u8 bank)
+{
+	return IsAwakeningFormSpecies(GetBankPartyData(bank)->species);
+}
+
 bool8 HasMegaSymbol(u8 bank)
 {
 	return IsMega(bank) || IsBluePrimal(bank) || IsRedPrimal(bank) || IsUltraNecrozma(bank);

@@ -40,6 +40,8 @@ extern const u8 Alpha_IndicatorTiles[];
 extern const u8 Omega_IndicatorTiles[];
 extern const u8 Ultra_IndicatorTiles[];
 extern const u16 Mega_IndicatorPal[];
+extern const u8 Awaken_IndicatorTiles[];
+extern const u16 Awaken_IndicatorPal[];
 extern const u8 Dynamax_IndicatorTiles[];
 extern const u8 Mega_TriggerTiles[];
 extern const u8 Ultra_TriggerTiles[];
@@ -133,6 +135,7 @@ enum MegaGraphicsTags
     GFX_TAG_LAST_BALL_TRIGGER_BALL,
     GFX_TAG_INFO_HINT,
     GFX_TAG_TERA_TRIGGER,
+    GFX_TAG_AWAKEN_INDICATOR,
 };
 
 enum TeraIndicators
@@ -213,6 +216,8 @@ static const struct CompressedSpriteSheet sMegaIndicatorSpriteSheet = {Mega_Indi
 static const struct CompressedSpriteSheet sAlphaIndicatorSpriteSheet = {Alpha_IndicatorTiles, (8 * 8) / 2, GFX_TAG_ALPHA_INDICATOR};
 static const struct CompressedSpriteSheet sOmegaIndicatorSpriteSheet = {Omega_IndicatorTiles, (8 * 8) / 2, GFX_TAG_OMEGA_INDICATOR};
 static const struct CompressedSpriteSheet sUltraIndicatorSpriteSheet = {Ultra_IndicatorTiles, (8 * 8) / 2, GFX_TAG_ULTRA_INDICATOR};
+static const struct CompressedSpriteSheet sAwakenIndicatorSpriteSheet = {Awaken_IndicatorTiles, (8 * 8) / 2, GFX_TAG_AWAKEN_INDICATOR};
+static const struct SpritePalette sAwakenIndicatorPalette = {Awaken_IndicatorPal, GFX_TAG_AWAKEN_INDICATOR};
 
 static const struct SpritePalette sMegaIndicatorPalette = {Mega_IndicatorPal, GFX_TAG_MEGA_INDICATOR};
 
@@ -607,6 +612,17 @@ static const struct SpriteTemplate sMegaIndicatorSpriteTemplate =
 {
 	.tileTag = GFX_TAG_MEGA_INDICATOR,
 	.paletteTag = GFX_TAG_MEGA_INDICATOR,
+	.oam = &sIndicatorOam,
+	.anims = gDummySpriteAnimTable,
+	.images = NULL,
+	.affineAnims = gDummySpriteAffineAnimTable,
+	.callback = SpriteCB_MegaIndicator,
+};
+
+static const struct SpriteTemplate sAwakenIndicatorSpriteTemplate =
+{
+	.tileTag = GFX_TAG_AWAKEN_INDICATOR,
+	.paletteTag = GFX_TAG_AWAKEN_INDICATOR,
 	.oam = &sIndicatorOam,
 	.anims = gDummySpriteAnimTable,
 	.images = NULL,
@@ -1121,7 +1137,15 @@ static void SpriteCB_MegaIndicator(struct Sprite* self)
 			}
 			break;
 
-		default: //GFX_TAG_MEGA_INDICATOR
+		case GFX_TAG_AWAKEN_INDICATOR:
+		if (!IsAwakeningFormSpecies(GetBankPartyData(INDICATOR_BANK)->species))
+		{
+			self->invisible = TRUE;
+			return;
+		}
+		break;
+
+	default: //GFX_TAG_MEGA_INDICATOR
 			if (gNewBS == NULL)
 				return;
 
@@ -1559,6 +1583,7 @@ void LoadMegaGraphics(u8 state)
 	if (state == 2 || state == 0xFF)
 	{
 		unusedArg bool8 loadedMegaGfx = IndexOfSpriteTileTag(GFX_TAG_MEGA_INDICATOR) != 0xFF;
+		unusedArg bool8 loadedAwakenGfx = IndexOfSpriteTileTag(GFX_TAG_AWAKEN_INDICATOR) != 0xFF;
 		unusedArg bool8 loadedAlphaGfx = IndexOfSpriteTileTag(GFX_TAG_ALPHA_INDICATOR) != 0xFF;
 		unusedArg bool8 loadedOmegaGfx = IndexOfSpriteTileTag(GFX_TAG_OMEGA_INDICATOR) != 0xFF;
 		unusedArg bool8 loadedUltraGfx = IndexOfSpriteTileTag(GFX_TAG_ULTRA_INDICATOR) != 0xFF;;
@@ -1598,6 +1623,20 @@ void LoadMegaGraphics(u8 state)
 			if (state == 0xFF)
 				bank = gActiveBattler;
 
+			if (IsAwakeningFormSpecies(GetBankPartyData(bank)->species))
+			{
+				if (!loadedAwakenGfx)
+				{
+					LoadCompressedSpriteSheetUsingHeap(&sAwakenIndicatorSpriteSheet);
+					LoadSpritePalette(&sAwakenIndicatorPalette);
+					loadedAwakenGfx = TRUE;
+				}
+
+				spriteId = CreateSprite(&sAwakenIndicatorSpriteTemplate, -10, 0, 1);
+				gSprites[spriteId].data[0] = bank;
+				gNewBS->megaIndicatorObjIds[bank] = spriteId + 1;
+			}
+			else 
 			#ifdef MEGA_EVOLUTION_FEATURE
 			if (IsMega(bank))
 			{
