@@ -83996,7 +83996,7 @@ const struct BattleTowerSpread gPikachuSpreads[] =
 		.modifyMovesDoubles = TRUE,
 	},
 	{
-		.species = SPECIES_PIKACHU_POP_STAR,
+		.species = SPECIES_UNFEZANT_J,
 		.nature = NATURE_MODEST,
 		.hpIv = 31,
 		.atkIv = 0,
