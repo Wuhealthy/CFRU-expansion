@@ -1624,17 +1624,17 @@ def encrypt_sprites(pdir, kind, kind_id):
         try:  # 先烘焙滤镜再加密; PIL 不可用时退回原样
             import io as _io
             from PIL import Image
-            im = Image.open(path)
-            buf = _io.BytesIO()
-            if smooth:
-                smooth_sprite(im).save(buf, "WEBP", quality=SPR_SMOOTH_QUALITY, method=4)
-            else:
-                beautify_sprite(im)
-                if "transparency" in im.info:
-                    im.save(buf, "PNG", transparency=im.info["transparency"])
+            with Image.open(path) as im:  # 必须关闭句柄: Windows 下占用文件会让 os.remove 失败
+                buf = _io.BytesIO()
+                if smooth:
+                    smooth_sprite(im).save(buf, "WEBP", quality=SPR_SMOOTH_QUALITY, method=4)
                 else:
-                    im.save(buf, "PNG")
-            raw = buf.getvalue()
+                    beautify_sprite(im)
+                    if "transparency" in im.info:
+                        im.save(buf, "PNG", transparency=im.info["transparency"])
+                    else:
+                        im.save(buf, "PNG")
+                raw = buf.getvalue()
         except ImportError:
             with open(path, "rb") as f:
                 raw = f.read()

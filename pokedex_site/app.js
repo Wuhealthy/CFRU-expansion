@@ -72,14 +72,14 @@ window.setLang = function (l) {
 window.setTheme = function (t) {
   document.documentElement.setAttribute("data-theme", t);
   localStorage.setItem("pkdx_theme", t);
-  document.querySelectorAll(".theme-switch button").forEach(b => b.classList.toggle("on", b.dataset.themeBtn === t));
+  document.querySelectorAll(".theme-switch button, .brand-theme button").forEach(b => b.classList.toggle("on", b.dataset.themeBtn === t));
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = t === "dark" ? "#1a1d24" : t === "sepia" ? "#f0e6d2" : "#ee1515";
 };
 (function () {
   const saved = localStorage.getItem("pkdx_theme");
   if (saved) setTheme(saved);
-  else document.querySelector('.theme-switch button[data-theme-btn="light"]').classList.add("on");
+  else document.querySelector('.brand-theme button[data-theme-btn="light"]')?.classList.add("on");
 })();
 
 /* ---------------- 基础索引 ---------------- */
@@ -442,6 +442,8 @@ function splitBadge(sp) {
   return `<span class="pill small split-${esc(sp)}">${esc(sp)}</span>`;
 }
 const STAT_ZH = { hp: "HP", atk: "攻击", def: "防御", spa: "特攻", spd: "特防", spe: "速度" };
+const STAT_BAR_MAX = 255;  // 每条种族值条以 255 为满格
+const sortLabel = key => key === "total" ? "种族值总和" : STAT_ZH[key];
 const EV_ZH = ["HP", "攻击", "防御", "速度", "特攻", "特防"];
 function statColor(v) {
   if (v >= 120) return "#3ec76a";
@@ -451,7 +453,7 @@ function statColor(v) {
   return "#e05a5a";
 }
 function statBar(key, val) {
-  const pct = Math.min(100, val / 255 * 100);
+  const pct = Math.min(100, val / STAT_BAR_MAX * 100);
   return `<div class="stat-row"><span class="lb">${STAT_ZH[key]}</span><span class="val">${val}</span><span class="bar"><i style="width:${pct}%;background:${statColor(val)}"></i></span></div>`;
 }
 function genderText(gf) {
@@ -530,15 +532,36 @@ document.addEventListener("touchend", e => {
   if (e.target.closest("table, input, textarea") || inHScroller(e.target)) return;
   dexStep(dx < 0 ? 1 : -1);   // 左滑下一只, 右滑上一只
 });
-/* 移动端顶栏齿轮菜单: 点齿轮开合, 点击面板外收起 */
+/* 「更多」下拉面板: 由底部导航触发, 点击面板外收起 */
 window.toggleTopMenu = function (e) {
   e.stopPropagation();
   $("#topbar-extras").classList.toggle("open");
 };
 document.addEventListener("click", e => {
-  if (e.target.closest("#topbar-extras, #menu-toggle")) return;
-  $("#topbar-extras")?.classList.remove("open");
+  if (!e.target.closest("#topbar-extras")) $("#topbar-extras")?.classList.remove("open");
+  if (!e.target.closest(".filter-dropdown")) closeFilterMenus();
 });
+
+/* Toy 全屏沉浸: 用 SDK 的 safeArea 给正文留白; Web 端/普通浏览器保持原布局 */
+async function initToySafeArea() {
+  const sdk = window.toy;
+  if (!sdk || typeof sdk.isSupport !== "function" || typeof sdk.onContainerChange !== "function") return;
+  try {
+    if (!(await sdk.isSupport("onContainerChange"))) return;
+    const apply = state => {
+      const sa = state?.safeArea || {};
+      const px = v => `${Math.max(0, Number(v) || 0)}px`;
+      const root = document.documentElement;
+      root.style.setProperty("--toy-safe-top", px(sa.top));
+      root.style.setProperty("--toy-safe-bottom", px(sa.bottom));
+      root.classList.add("toy-safe");
+    };
+    const off = sdk.onContainerChange(apply);
+    if (typeof off === "function") window.addEventListener("pagehide", off, { once: true });
+  } catch (_) {
+    // Web 端没有容器, 调用容器能力会抛 unsupported, 无需处理
+  }
+}
 /* 手机端判定: 招式/特性列表改为 APP 式单行排版, 点行进独立详情页 (桌面端仍为弹窗) */
 const isMobile = () => window.matchMedia("(max-width: 600px)").matches;
 
@@ -702,7 +725,7 @@ const backTopBtn = $("#back-to-top");
 const backTopUpdate = () => backTopBtn.classList.toggle("is-shown", window.scrollY > 480);
 window.addEventListener("scroll", backTopUpdate, { passive: true });
 backTopUpdate();
-let homeState = { q: "", types: new Set(), form: "", sort: { key: "dex", desc: false }, view: localStorage.getItem("pkdx_dex_view") === "list" ? "list" : "card", favOnly: false };
+let homeState = { q: "", types: new Set(), form: "all", sort: { key: "dex", desc: false }, view: localStorage.getItem("pkdx_dex_view") === "list" ? "list" : "card", favOnly: false };
 /* 我的收藏 (localStorage): 精灵 id 集合, 首页卡片/列表行/详情页三处入口同步 */
 const FAV_KEY = "pkdx_favs";
 const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]").map(Number));
@@ -773,6 +796,7 @@ function tocHTML(items) {
   return `<aside class="ftoc${tocHidden ? " folded" : ""}">
     <div class="ftoc-head"><b>目录</b><button type="button" class="ftoc-toggle" onclick="toggleToc()">${tocHidden ? "显示" : "隐藏"}</button></div>
     <div class="ftoc-body">
+      <button type="button" class="ftoc-search" onclick="gspOpen()">🔍 全局搜索</button>
       <ul class="toc-list">
         <li><a onclick="jumpTo('')">（首段）</a></li>
         ${items.map(it => `<li><a data-sec="${it.id}" onclick="jumpTo('${it.id}')">${it.label}</a></li>`).join("")}
@@ -837,6 +861,7 @@ function featureTocHTML() {
   return `<aside class="ftoc${tocHidden ? " folded" : ""}">
     <div class="ftoc-head"><b>目录</b><button type="button" class="ftoc-toggle" onclick="toggleToc()">${tocHidden ? "显示" : "隐藏"}</button></div>
     <div class="ftoc-body">
+      <button type="button" class="ftoc-search" onclick="gspOpen()">🔍 全局搜索</button>
       <ul class="ftoc-list">
         <li><a onclick="jumpTo('')">（首段）</a></li>
         ${FEATURE_TOC.map(g => `<li class="ftoc-group">
@@ -969,7 +994,7 @@ function monCard(s, statKey) {
         <div class="no">${fmtDex(s.dex)}</div>
         <div class="nm${nmCls}">${esc(speciesName(s))}</div>
         <div class="types">${typePills(s.types, true)}</div>
-        ${statKey ? `<div class="stat-tag">${STAT_ZH[statKey]} <b>${s.stats[statKey]}</b></div>` : ""}
+        ${statKey ? `<div class="stat-tag">${sortLabel(statKey)} <b>${statValue(s, statKey)}</b></div>` : ""}
         ${s.formLabel ? `<div class="form-badge">${esc(s.formLabel)}</div>` : ""}
       </div>
       <span class="mrow-arrow">›</span>
@@ -981,7 +1006,7 @@ function monCard(s, statKey) {
     <div class="no">${fmtDex(s.dex)}</div>
     <div class="nm${nmCls}">${esc(speciesName(s))}</div>
     <div class="types">${typePills(s.types, true)}</div>
-    ${statKey ? `<div class="stat-tag">${STAT_ZH[statKey]} <b>${s.stats[statKey]}</b></div>` : ""}
+    ${statKey ? `<div class="stat-tag">${sortLabel(statKey)} <b>${statValue(s, statKey)}</b></div>` : ""}
     ${s.formLabel ? `<div class="form-badge">${esc(s.formLabel)}</div>` : ""}
   </div>`;
 }
@@ -990,6 +1015,9 @@ window.monCard = monCard;
 /* 列表视图: 编号|名称|属性|特性|种族值总和 (纯表格不加载精灵图, 便于快速查找); 点击行进详情, 特性名弹特性弹窗 */
 function statTotal(s) {
   return s.stats.hp + s.stats.atk + s.stats.def + s.stats.spa + s.stats.spd + s.stats.spe;
+}
+function statValue(s, key) {
+  return key === "total" ? statTotal(s) : s.stats[key];
 }
 function abilityCell(aid, hidden) {
   const a = ABIL_BY_ID[aid];
@@ -1013,21 +1041,45 @@ function dexListHTML(items, groupId) {
 }
 
 /* 排序: 默认按图鉴编号; 种族值各项默认从高到低, 再点同一项切换升降序 */
-const SORT_KEYS = [["dex", "图鉴编号"], ["hp", "HP"], ["atk", "攻击"], ["def", "防御"], ["spa", "特攻"], ["spd", "特防"], ["spe", "速度"]];
+const SORT_KEYS = [["dex", "图鉴编号"], ["total", "种族值总和"], ["hp", "HP"], ["atk", "攻击"], ["def", "防御"], ["spa", "特攻"], ["spd", "特防"], ["spe", "速度"]];
 function sortChipsHTML() {
   const { key, desc } = homeState.sort;
   return `<span class="chip-label">排序</span>` + SORT_KEYS.map(([k, label]) =>
     `<span class="pill sort-chip${k === key ? " on" : ""}" onclick="setSort('${k}')">${label}${k === key ? (desc ? " ↓" : " ↑") : ""}</span>`).join("");
 }
 
-function renderHome() {
-  const chips = SPECIES_FILTER_TYPES.map(t =>
-    `<span class="pill${homeState.types.has(t.id) ? " on" : ""}" style="background:${t.color}"
-      onclick="toggleType(${t.id})">${esc(t.zh)}</span>`).join("");
-  const formChips = [["", "仅默认形态"], ["all", "全部形态"]]
+function formFilterLabel() {
+  if (homeState.form === "all") return "全部形态";
+  if (homeState.form === "") return "仅默认形态";
+  return FORM_KIND_ZH[homeState.form] || "全部形态";
+}
+function typeFilterLabel() {
+  const ids = [...homeState.types];
+  return ids.length ? ids.map(id => TYPE_BY_ID[id]?.zh || "").join(" / ") : "全部属性";
+}
+function filterMenusHTML() {
+  const formOpts = [["all", "全部形态"], ["", "仅默认形态"]]
     .concat(Object.keys(FORM_FILTER).map(k => [k, FORM_KIND_ZH[k]]))
-    .map(([v, label]) =>
-      `<span class="pill form-chip${homeState.form === v ? " on" : ""}" onclick="setForm('${v}')">${label}</span>`).join("");
+    .map(([v, label]) => `<button type="button" class="filter-option${homeState.form === v ? " on" : ""}" data-form="${v}" onclick="setForm('${v}')">${label}</button>`).join("");
+  const typeOpts = SPECIES_FILTER_TYPES.map(t => `
+    <label class="type-option">
+      <input type="checkbox" data-tid="${t.id}"${homeState.types.has(t.id) ? " checked" : ""} onchange="toggleType(${t.id}, this.checked)">
+      <span class="type-dot" style="background:${t.color}"></span>${esc(t.zh)}
+    </label>`).join("");
+  return `
+    <div class="filter-dropdown" id="form-filter">
+      <button type="button" class="filter-trigger" onclick="toggleFilterMenu('form', event)"><span id="form-filter-label">${formFilterLabel()}</span><span class="filter-caret">▾</span></button>
+      <div class="filter-menu" id="form-menu">${formOpts}</div>
+    </div>
+    <div class="filter-dropdown" id="type-filter">
+      <button type="button" class="filter-trigger" onclick="toggleFilterMenu('type', event)"><span id="type-filter-label">${typeFilterLabel()}</span><span class="filter-caret">▾</span></button>
+      <div class="filter-menu" id="type-menu">
+        <div class="filter-hint" id="type-filter-hint">${homeState.types.size ? `已选 ${homeState.types.size}/2` : "最多同时选择两个属性"}</div>
+        ${typeOpts}
+      </div>
+    </div>`;
+}
+function renderHome() {
   app.innerHTML = `
     <div class="toc-layout">
       ${tocHTML(GEN_NAMES.slice(1).map((label, i) => ({ id: "pgen-" + (i + 1), label })))}
@@ -1038,8 +1090,7 @@ function renderHome() {
         <div class="toolbar">
           ${searchBox("q", "搜索名称 / 编号 / 招式 / 特性，如 十万伏特、威吓", homeState.q)}
           <div class="type-chips"><span class="pill fav-chip${homeState.favOnly ? " on" : ""}" onclick="setFavOnly()">❤ 仅看收藏</span></div>
-          <div class="type-chips">${formChips}</div>
-          <div class="type-chips">${chips}</div>
+          ${filterMenusHTML()}
           <div class="type-chips" id="sort-chips">${sortChipsHTML()}</div>
           <div class="theme-switch" id="view-switch">
             <button type="button" class="${homeState.view === "card" ? "on" : ""}" onclick="setView('card')">卡片</button>
@@ -1106,7 +1157,7 @@ function renderDexArea() {
   const byStat = key !== "dex";
   const dir = byStat && desc ? -1 : 1;
   const ordered = list.sort((a, b) => {
-    if (byStat) return (a.stats[key] - b.stats[key]) * dir || a.dex - b.dex || a.id - b.id;
+    if (byStat) return (statValue(a, key) - statValue(b, key)) * dir || a.dex - b.dex || a.id - b.id;
     return (a.dex - b.dex || (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0) || a.id - b.id) * dir;
   });
   const hasDex = ordered.filter(s => s.dex > 0);
@@ -1117,7 +1168,7 @@ function renderDexArea() {
   // 准备分组: [{id, header, items, isSection}]
   const groups = [];
   if (hasDex.length && byStat) {
-    groups.push({ id: "dg-stat", header: `<div class="group-h">按${STAT_ZH[key]}排序</div>`, items: hasDex, isSection: false });
+    groups.push({ id: "dg-stat", header: `<div class="group-h">按${sortLabel(key)}排序</div>`, items: hasDex, isSection: false });
   } else if (hasDex.length) {
     const byGen = {};
     hasDex.forEach(s => (byGen[dexGen(s.dex)] = byGen[dexGen(s.dex)] || []).push(s));
@@ -1185,19 +1236,49 @@ function renderDexArea() {
   }
   scheduleBatch(nextBatch);
 }
-window.toggleType = function (tid) {
-  if (homeState.types.has(tid)) homeState.types.delete(tid);
-  else homeState.types.add(tid);
-  document.querySelectorAll(".type-chips .pill:not(.form-chip):not(.sort-chip)").forEach(el => {
-    const m = el.getAttribute("onclick").match(/\d+/);
-    if (m) el.classList.toggle("on", homeState.types.has(+m[0]));
+function closeFilterMenus() {
+  document.querySelectorAll(".filter-menu.open").forEach(m => m.classList.remove("open"));
+}
+window.toggleFilterMenu = function (name, e) {
+  e.stopPropagation();
+  const menu = document.getElementById(`${name}-menu`);
+  if (!menu) return;
+  const wasOpen = menu.classList.contains("open");
+  closeFilterMenus();
+  if (!wasOpen) menu.classList.add("open");
+};
+function updateTypeFilterUI() {
+  const label = $("#type-filter-label");
+  if (label) label.textContent = typeFilterLabel();
+  const hint = $("#type-filter-hint");
+  if (hint) hint.textContent = homeState.types.size ? `已选 ${homeState.types.size}/2` : "最多同时选择两个属性";
+  document.querySelectorAll("#type-menu input[data-tid]").forEach(box => {
+    const tid = +box.dataset.tid;
+    box.checked = homeState.types.has(tid);
+    box.disabled = !box.checked && homeState.types.size >= 2;
+    box.closest(".type-option")?.classList.toggle("disabled", box.disabled);
   });
+}
+window.toggleType = function (tid, checked) {
+  if (checked === undefined) checked = !homeState.types.has(tid);
+  if (checked && homeState.types.size >= 2 && !homeState.types.has(tid)) {
+    const box = document.querySelector(`#type-menu input[data-tid="${tid}"]`);
+    if (box) box.checked = false;
+    return;  // 最多同时选两个属性
+  }
+  if (checked) homeState.types.add(tid); else homeState.types.delete(tid);
+  updateTypeFilterUI();
   renderDexArea();
 };
+function updateFormFilterUI() {
+  const label = $("#form-filter-label");
+  if (label) label.textContent = formFilterLabel();
+  document.querySelectorAll("#form-menu .filter-option").forEach(el =>
+    el.classList.toggle("on", el.dataset.form === homeState.form));
+}
 window.setForm = function (v) {
   homeState.form = v;
-  document.querySelectorAll(".form-chip").forEach(el =>
-    el.classList.toggle("on", el.getAttribute("onclick").includes(`'${v}'`)));
+  updateFormFilterUI();
   renderDexArea();
 };
 window.setSort = function (k) {
@@ -1355,7 +1436,21 @@ function evoChainHTML(s) {
       `<div class="evo-row">${arrow(id, x.to)}<div class="evo-branch">${node(x.to, stageOf(x.e, depth)[0], true)}</div></div>`));
     return `<div class="evo-branch">${node(id, stage)}${rows.length ? `<div class="evo-kids">${rows.join("")}</div>` : ""}</div>`;
   };
-  return `<div class="evo-chain">${mainNodes.filter(id => !inEdge[id]).map(id => branch(id, "未进化", 0)).join("")}</div>`;
+  // 手机版: 每条关系一行「左侧头像 → 条件 → 右侧头像」, 避免横向拖动树状链
+  const flatEdges = [...mainEdges]
+    .sort((a, b) => (level[a.from] ?? 0) - (level[b.from] ?? 0) || a.from - b.from)
+    .concat(extraEdges.filter(x => extraTo.has(x.e.to)))
+    .map(({ from, e }) => {
+      const to = e.to;
+      const name = id => esc(speciesName(SPECIES_BY_ID[id]));
+      return `<div class="evo-flat-row">
+        <div class="evo-flat-pic" title="${name(from)}" onclick="location.hash='#/p/${from}'">${spriteCanvas("front", from, "", 56)}</div>
+        <div class="evo-flat-info"><span class="cond">${esc(e.text)}</span>${e.note ? `<span class="note">${esc(e.note)}</span>` : ""}</div>
+        <div class="evo-flat-pic" title="${name(to)}" onclick="location.hash='#/p/${to}'">${spriteCanvas("front", to, "", 56)}</div>
+      </div>`;
+    }).join("");
+  return `<div class="evo-chain">${mainNodes.filter(id => !inEdge[id]).map(id => branch(id, "未进化", 0)).join("")}</div>`
+    + `<div class="evo-flat">${flatEdges}</div>`;
 }
 
 function moveRow(mid, lv, tmNo, fromMid) {
@@ -1532,7 +1627,7 @@ function renderPokemon(id) {
       </section>
 
       <section class="card sec full">
-        <h3>进化链</h3>
+        <h3>进化相关 / 形态变化</h3>
         ${evoChainHTML(s)}
       </section>
 
@@ -1699,7 +1794,6 @@ function renderAbilRows() {
         <span class="mrow-no">#${a.no || ""}</span>
         <div class="mrow-main">
           <div class="mrow-name">${esc(a.zh)}</div>
-          <div class="mrow-sub">${a.en && a.en !== "NONE" ? esc(a.en.toLowerCase()) : ""}</div>
         </div>
         <span class="mrow-badge">${GEN_NAMES[a.gen] || "原创"}</span>
         <span class="mrow-arrow">›</span>
@@ -1795,7 +1889,7 @@ function renderItemRows() {
             <tr>
               <td class="mv-name">${esc(item.zh)}</td>
               ${isTM ? `<td class="item-move">${mv ? `<span class="item-move-link" title="查看招式详情" onclick="showMovePopup(${mid})">${esc(mv.zh)}</span>` : "—"}</td>` : ""}
-              <td class="item-desc">${esc(item.desc || "暂无效果说明")}</td>
+              <td class="item-desc">${esc((item.desc || "暂无效果说明").replace(/\r?\n/g, ""))}</td>
               <td class="item-price">${item.price ? `${item.price}元` : "—"}</td>
             </tr>`;
           }).join("")}</tbody>
@@ -5024,16 +5118,6 @@ function gspBuild() {
   document.body.appendChild(mask);
   mask.addEventListener("mousedown", e => { if (e.target === mask) gspClose(); });
   $("#gsp-q").addEventListener("input", e => gspInput(e.target.value));
-  const mt = document.getElementById("menu-toggle");
-  if (mt) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "gsp-btn";
-    btn.title = "全局搜索 (Ctrl+K)";
-    btn.textContent = "🔍";
-    btn.onclick = gspOpen;
-    mt.insertAdjacentElement("afterend", btn);
-  }
 }
 function gspOpen() {
   gspBuild();
@@ -5094,10 +5178,18 @@ document.addEventListener("keydown", e => {
 gspBuild();
 window.gspOpen = gspOpen;
 
+function syncTopbarHeight() {
+  const bar = document.querySelector(".topbar");
+  if (bar) document.documentElement.style.setProperty("--topbar-h", bar.offsetHeight + "px");
+}
+
 /* ---------------- 启动 ---------------- */
 window.addEventListener("error", e => {
   console.error(e.message);
 });
+syncTopbarHeight();
+window.addEventListener("resize", syncTopbarHeight);
+initToySafeArea();
 try {
   setLang(LANG);  // 先套用记住的语言 (顶栏 + 标题), 之后渲染的内容由 MutationObserver 转换
   route();

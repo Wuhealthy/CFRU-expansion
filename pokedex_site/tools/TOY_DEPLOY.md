@@ -40,6 +40,8 @@ toy update <id> pokedex_site_toy_upload.zip --yes    # 提交审核
 ## 站点已做的 Toy 适配
 
 - **相对路径**: 全站资源均为相对路径（build_toy.py 会扫描根绝对路径引用，命中即失败）。
+- **safeArea 留白**: 页面引入官方 `toy-sdk.js`，用 `toy.onContainerChange()` 读取 `safeArea.top/bottom` 写入 CSS 变量；顶栏、正文、底栏和回到顶部按钮只在 App 内让开宿主栏，Web 端布局不变。
+- **单一「更多」入口**: 顶栏的「更多」按钮已移除，统一由底部导航的「更多」打开同一个下拉面板，避免被胶囊导航遮挡。
 - **hash 路由**: SPA 用 `#/` 路由，符合官方推荐，刷新/直达不 404。
 - **SW 隔离**: `pwa.js` 检测 `/toy/<slug>/` 路径后跳过 Service Worker 注册（Toy 下 SW 会卡 CDN 更新、iframe 内必失败）；GH Pages 行为不变。
 - **窗口层级**: `emu.html` 返回图鉴按钮改用 `window.parent`（Toy 下 `window.top` 是 B 站页面）。

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#ee1515">
+<script src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="火红物语图鉴">
 <title>火红物语图鉴</title>
@@ -17,8 +18,14 @@
   <a class="brand" href="#/">
     <span class="pokeball"></span>
     <span class="brand-name">火红物语图鉴</span>
+    <span class="brand-theme" title="日间 / 夜间 / 护眼">
+      <button type="button" data-theme-btn="light" onclick="event.preventDefault();setTheme('light')">☀</button><button type="button" data-theme-btn="dark" onclick="event.preventDefault();setTheme('dark')">🌙</button><button type="button" data-theme-btn="sepia" onclick="event.preventDefault();setTheme('sepia')">🍃</button>
+    </span>
     <span class="brand-sub">火红物语</span>
   </a>
+  <span class="lang-switch" title="简体 / 繁体">
+    <button type="button" data-lang="hans" onclick="setLang('hans')">简</button><button type="button" data-lang="hant" onclick="setLang('hant')">繁</button>
+  </span>
   <nav class="nav">
     <a href="#/" data-nav="dex">图鉴</a>
     <a href="#/moves" data-nav="moves">招式</a>
@@ -50,16 +57,7 @@
         <a href="#/features" data-nav="features">版本特色</a>
       </div>
     </nav>
-    <a class="author-link" href="https://space.bilibili.com/51253407" target="_blank" rel="noopener">改版作者：兔砸博士</a>
     <button id="install-app-button" class="install-app-button hidden" type="button"></button>
-    <div class="extras-row">
-      <span class="lang-switch" title="简体 / 繁体">
-        <button type="button" data-lang="hans" onclick="setLang('hans')">简</button><button type="button" data-lang="hant" onclick="setLang('hant')">繁</button>
-      </span>
-      <span class="theme-switch" title="日间 / 夜间 / 护眼">
-        <button type="button" data-theme-btn="light" onclick="setTheme('light')">☀</button><button type="button" data-theme-btn="dark" onclick="setTheme('dark')">🌙</button><button type="button" data-theme-btn="sepia" onclick="setTheme('sepia')">🍃</button>
-      </span>
-    </div>
   </div>
 </header>
 <div id="offline-status" class="offline-status hidden" role="status" aria-live="polite"></div>
@@ -94,7 +92,7 @@
   <span aria-hidden="true">↑</span>回到顶部
 </button>
 <div id="popup-mask" class="popup-mask hidden"><div id="popup" class="popup"></div></div>
-<script defer src="data/data.js?v=156b531b"></script>
+<script defer src="data/data.js?v=eb3da61e"></script>
 <script defer src="app.js?v=m2c5a9f1"></script>
 <script defer src="pwa.js?v=6b8f390d"></script>
 </body>
