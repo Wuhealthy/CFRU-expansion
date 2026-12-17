@@ -4446,6 +4446,7 @@ BS_182_Superpower:
 	jumpifmove MOVE_HYPERSPACEFURY HyperspaceFuryBS
 	jumpifmove MOVE_MAKEITRAIN MakeItRainBS
 	jumpifmove MOVE_SPINOUT SpinOutBS
+	jumpifmove MOVE_SPINDASH SpinDashBS
 	setmoveeffect MOVE_EFFECT_ATK_DEF_DOWN | MOVE_EFFECT_AFFECTS_USER | MOVE_EFFECT_CERTAIN
 	goto BS_STANDARD_HIT
 
@@ -4604,6 +4605,10 @@ HyperspaceFuryBS:
 
 SpinOutBS:
 	setmoveeffect MOVE_EFFECT_SPD_MINUS_2 | MOVE_EFFECT_AFFECTS_USER | MOVE_EFFECT_CERTAIN
+	goto BS_STANDARD_HIT
+
+SpinDashBS:
+	setmoveeffect MOVE_EFFECT_EVS_MINUS_2 | MOVE_EFFECT_AFFECTS_USER | MOVE_EFFECT_CERTAIN
 	goto BS_STANDARD_HIT
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -6769,6 +6774,7 @@ BS_249_HitCustom:
 	jumpifmove MOVE_ULTIMATESWALLOW DoUltimateSwallow
 	jumpifmove MOVE_MAGNETICQUAKE DoMagneticQuake
 	jumpifmove MOVE_RESONANCEBLADE DoResonanceBlade
+	jumpifmove MOVE_DRAGONBLADE DoDragonBlade
 	call STANDARD_DAMAGE @;精神压制（默认落点分支）
 	jumpifmovehadnoeffect PsychicSuppressionSkip
 	setspikes PsychicSuppressionSkip
@@ -6836,6 +6842,15 @@ DoResonanceBlade:
 	jumpifmovehadnoeffect BS_MOVE_FAINT
 	callasm SetSlicingBoostFunc+1
 	goto BS_MOVE_FAINT
+
+DoDragonBlade:
+	accuracycheck BS_MOVE_MISSED 0x0
+	call STANDARD_DAMAGE
+	jumpifmovehadnoeffect BS_MOVE_FAINT
+	prefaintmoveendeffects 0x0
+	faintpokemonaftermove
+	setsandstorm
+	goto BS_MOVE_WEATHER_CHANGE
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

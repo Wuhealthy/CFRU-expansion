@@ -17226,6 +17226,70 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_power = 180,
 		.split = SPLIT_SPECIAL,
 		.z_move_effect = 0
+	},
+
+	[MOVE_SPINDASH] =
+	{
+		.effect = EFFECT_SUPERPOWER, //Lowers user's evasion by 2 via script
+		.power = 130,
+		.type = TYPE_FLYING,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 190,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
+	},
+
+	[MOVE_JUMPFLYINGKICK] =
+	{
+		.effect = EFFECT_HIT, //Super effective vs Flying via damage_calc (like Fantasy Force)
+		.power = 130,
+		.type = TYPE_FIGHTING,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 190,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
+	},
+
+	[MOVE_DRAGONBLADE] =
+	{
+		.effect = EFFECT_HIT_CUSTOM, //Sets sandstorm after hit (DoDragonBlade)
+		.power = 100,
+		.type = TYPE_DRAGON,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 180,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
+	},
+
+	[MOVE_DIRECTSHOT] =
+	{
+		.effect = EFFECT_ALWAYS_HIT, //Never misses; guaranteed crit via gAlwaysCriticalMoves
+		.power = 90,
+		.type = TYPE_DRAGON,
+		.accuracy = 0,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 180,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
 	}
 };
 
@@ -17887,5 +17951,9 @@ const u8 gDynamaxMovePowers[MOVES_COUNT] =
 	[MOVE_DRAGONDESTRUCTION] = 150,
 	[MOVE_EARTHHEADBUTT] = 160,
 	[MOVE_BLAZESTRIKE] = 130,
+	[MOVE_SPINDASH] = 140,
+	[MOVE_JUMPFLYINGKICK] = 190,
+	[MOVE_DRAGONBLADE] = 180,
+	[MOVE_DIRECTSHOT] = 180,
 };
 #endif

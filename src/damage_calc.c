@@ -1681,6 +1681,10 @@ static void ModulateDmgByType(u8 multiplier, const u16 move, const u8 moveType, 
 	if (move == MOVE_FANTASYFORCE && defType == TYPE_PSYCHIC)
 		multiplier = TYPE_MUL_SUPER_EFFECTIVE;
 
+	//跳跃飞踢：对飞行属性效果绝佳
+	if (move == MOVE_JUMPFLYINGKICK && defType == TYPE_FLYING)
+		multiplier = TYPE_MUL_SUPER_EFFECTIVE;
+
 	//旧浪花之拳效果 (格斗招打火/地强制2倍) 已删除: 新效果 = 拳变水属性 + 保留原属性克制取最高 (见 TypeDamageModification*)
 
 	if (moveType == TYPE_FIRE && gNewBS->tarShotBits & gBitTable[bankDef]) //Fire always Super-Effective if covered in tar

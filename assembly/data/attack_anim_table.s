@@ -1115,6 +1115,10 @@ gMoveAnimations:
 .word ANIM_EARTHHEADBUTT		@MOVE_EARTHHEADBUTT
 .word ANIM_BLAZESTRIKE		@MOVE_BLAZESTRIKE
 .word ANIM_AQUAFALL		@MOVE_AQUAFALL
+.word ANIM_BRAVEBIRD	@MOVE_SPINDASH
+.word 0x81cfe02	@MOVE_JUMPFLYINGKICK
+.word ANIM_DRAGONCLAW	@MOVE_DRAGONBLADE
+.word ANIM_DRAGONCLAW	@MOVE_DIRECTSHOT
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool

@@ -2826,7 +2826,7 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 引发天崩地裂般的震\n动攻击对手。在沙暴\n下威力提高50%，能\n对所有对手造成伤害。
 
 #org @DESC_FANTASYFORCE
-释放出强大的精神幻\n想能量攻击对手。对\n超能力属性的宝可梦\n会造成效果绝佳伤害。
+释放出强大的精神幻\n想能量攻击对手。对\n于超能力属性宝可梦\n也是效果绝佳。
 
 #org @DESC_BITEHARDER
 预判对手的行动并抢\n先咬碎。对手若不使\n出攻击招式则会失败。\n连续使用威力会提高。
@@ -2929,3 +2929,15 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 
 #org @DESC_AQUAFALL
 从高空引落巨大的水\n流砸向对手。会振奋\n士气，提升我方全体\n的特攻。
+
+#org @DESC_SPINDASH
+以极快的速度旋转俯\n冲撞击对手。因冲势\n过猛重心不稳，自身\n的闪避率会大幅下降。
+
+#org @DESC_JUMPFLYINGKICK
+利用惊人的弹跳力跃\n至高空踢向对手。对\n于飞行属性宝可梦也\n是效果绝佳。
+
+#org @DESC_DRAGONBLADE
+将龙之能量汇聚在双\n臂的利刃上斩击对手，\n并在场上刮起沙暴。
+
+#org @DESC_DIRECTSHOT
+将龙之能量压缩成子\n弹般弹射向对手。必\n定会命中，且会击中\n要害。
