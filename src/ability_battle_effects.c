@@ -4207,7 +4207,7 @@ static void PrintOnAbilityPopUp(const u8* str, u8* spriteTileData1, u8* spriteTi
 	u8* windowTileData;
 
 	windowTileData = AddTextPrinterAndCreateWindowOnAbilityPopUp(str, x1, y, color1, color2, color3, &windowId);
-	TextIntoAbilityPopUp(spriteTileData1, windowTileData, 8, (y == 0));
+	TextIntoAbilityPopUp(spriteTileData1, windowTileData, 8, (y <= 1)); //名字(行4..12墨迹)需拷贝窗口行4, 12B/20B 均可但边界不同
 	RemoveWindow(windowId);
 
 	u16 width = GetStringWidth(0, str, 0);
@@ -4215,7 +4215,7 @@ static void PrintOnAbilityPopUp(const u8* str, u8* spriteTileData1, u8* spriteTi
 	if (width > MAX_POPUP_STRING_WIDTH - 5)
 	{
 		windowTileData = AddTextPrinterAndCreateWindowOnAbilityPopUp(str, x2 - MAX_POPUP_STRING_WIDTH, y, color1, color2, color3, &windowId);
-		TextIntoAbilityPopUp(spriteTileData2, windowTileData, 3, (y == 0));
+		TextIntoAbilityPopUp(spriteTileData2, windowTileData, 3, (y <= 1));
 		RemoveWindow(windowId);
 	}
 }
@@ -4255,7 +4255,7 @@ static void PrintBattlerOnAbilityPopUp(u8 battlerId, u8 spriteId1, u8 spriteId2)
 						(void*)(OBJ_VRAM0) + (gSprites[spriteId1].oam.tileNum * 32),
 						(void*)(OBJ_VRAM0) + (gSprites[spriteId2].oam.tileNum * 32),
 						5, 0,//文字显示的起始位置
-						0,
+						1,//名字下移 1px (原 0)
 						8, 1, 0);//色板：上主体深蓝底(8)，白字(1)，阴影透明(0)——下条为白底墨字
 }
 
@@ -4287,6 +4287,8 @@ static const u16 sOverwrittenPixelsTable[][2] =
 	{PIXEL_COORDS_TO_OFFSET(0, 1), 5},
 	{PIXEL_COORDS_TO_OFFSET(0, 2), 5},
 	{PIXEL_COORDS_TO_OFFSET(0, 3), 5},
+	{PIXEL_COORDS_TO_OFFSET(0, 4), 5},
+	//名字打印上移 1px 后, 16B 拷贝覆盖行4 全宽(x0..31), 左框线行4 需恢复
 	{PIXEL_COORDS_TO_OFFSET(0, 4), 5},
 	{PIXEL_COORDS_TO_OFFSET(0, 5), 5},
 	{PIXEL_COORDS_TO_OFFSET(0, 6), 5},
