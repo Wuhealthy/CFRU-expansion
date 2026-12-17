@@ -530,15 +530,36 @@ document.addEventListener("touchend", e => {
   if (e.target.closest("table, input, textarea") || inHScroller(e.target)) return;
   dexStep(dx < 0 ? 1 : -1);   // 左滑下一只, 右滑上一只
 });
-/* 移动端顶栏齿轮菜单: 点齿轮开合, 点击面板外收起 */
+/* 「更多」下拉面板: 由底部导航触发, 点击面板外收起 */
 window.toggleTopMenu = function (e) {
   e.stopPropagation();
   $("#topbar-extras").classList.toggle("open");
 };
 document.addEventListener("click", e => {
-  if (e.target.closest("#topbar-extras, #menu-toggle")) return;
+  if (e.target.closest("#topbar-extras")) return;
   $("#topbar-extras")?.classList.remove("open");
 });
+
+/* Toy 全屏沉浸: 用 SDK 的 safeArea 给正文留白; Web 端/普通浏览器保持原布局 */
+async function initToySafeArea() {
+  const sdk = window.toy;
+  if (!sdk || typeof sdk.isSupport !== "function" || typeof sdk.onContainerChange !== "function") return;
+  try {
+    if (!(await sdk.isSupport("onContainerChange"))) return;
+    const apply = state => {
+      const sa = state?.safeArea || {};
+      const px = v => `${Math.max(0, Number(v) || 0)}px`;
+      const root = document.documentElement;
+      root.style.setProperty("--toy-safe-top", px(sa.top));
+      root.style.setProperty("--toy-safe-bottom", px(sa.bottom));
+      root.classList.add("toy-safe");
+    };
+    const off = sdk.onContainerChange(apply);
+    if (typeof off === "function") window.addEventListener("pagehide", off, { once: true });
+  } catch (_) {
+    // Web 端没有容器, 调用容器能力会抛 unsupported, 无需处理
+  }
+}
 /* 手机端判定: 招式/特性列表改为 APP 式单行排版, 点行进独立详情页 (桌面端仍为弹窗) */
 const isMobile = () => window.matchMedia("(max-width: 600px)").matches;
 
@@ -5024,15 +5045,15 @@ function gspBuild() {
   document.body.appendChild(mask);
   mask.addEventListener("mousedown", e => { if (e.target === mask) gspClose(); });
   $("#gsp-q").addEventListener("input", e => gspInput(e.target.value));
-  const mt = document.getElementById("menu-toggle");
-  if (mt) {
+  const extras = document.getElementById("topbar-extras");
+  if (extras) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "gsp-btn";
     btn.title = "全局搜索 (Ctrl+K)";
     btn.textContent = "🔍";
     btn.onclick = gspOpen;
-    mt.insertAdjacentElement("afterend", btn);
+    extras.insertAdjacentElement("beforebegin", btn);
   }
 }
 function gspOpen() {
@@ -5098,6 +5119,7 @@ window.gspOpen = gspOpen;
 window.addEventListener("error", e => {
   console.error(e.message);
 });
+initToySafeArea();
 try {
   setLang(LANG);  // 先套用记住的语言 (顶栏 + 标题), 之后渲染的内容由 MutationObserver 转换
   route();
