@@ -2590,8 +2590,8 @@ static void PrintGUIAreaDescriptors(void)
 	s16 waterY = 1;
 	#else
 	s16 x = 5;
-	s16 landY = 0;
-	s16 waterY = 0;
+	s16 landY = 7; //WIN_LAND tilemapTop=10, 文本落在 y87 (原 y88 上移 1px)
+	s16 waterY = 2; //WIN_WATER tilemapTop=2, 文本落在 y18 (原 y16 下移 2px)
 	#endif
 
 	CleanWindow(WIN_LAND);
@@ -2665,9 +2665,9 @@ static void PrintGUISpeciesTypes(u16 species)
 
 	if (species != SPECIES_NONE)
 	{
-		blit_move_info_icon(WIN_MON_TYPE_1, type1 + 1, 5, 4);
+		blit_move_info_icon(WIN_MON_TYPE_1, type1 + 1, 5, 3); //y 上移 1px
 		if (type1 != type2)
-			blit_move_info_icon(WIN_MON_TYPE_2, type2 + 1, 1, 4);
+			blit_move_info_icon(WIN_MON_TYPE_2, type2 + 1, 1, 3);
 	}
 
 	CommitWindow(WIN_MON_TYPE_1);
@@ -2734,7 +2734,7 @@ static void PrintGUIEncounterMethod(u8 encounterMethod)
 		}
 	}
 
-	WindowPrint(WIN_METHOD, 0, 4, 3, GetSpeciesDetailsTextColour(), 0, text);
+	WindowPrint(WIN_METHOD, 0, 4, 4, GetSpeciesDetailsTextColour(), 0, text); //数值块下移 1px 后文本随块下移
 	CommitWindow(WIN_METHOD);
 }
 
@@ -2767,7 +2767,7 @@ static void PrintGUIHiddenAbility(u16 species)
 	if (largeWidth > windowWidth) //Too big to start at a pos of one tile over
 		xPos = 2; //Move left to fit
 
-	WindowPrint(WIN_HIDDEN_ABILITY, 0, xPos, 3, GetSpeciesDetailsTextColour(), 0, text);
+	WindowPrint(WIN_HIDDEN_ABILITY, 0, xPos, 4, GetSpeciesDetailsTextColour(), 0, text); //数值块下移 1px 后文本随块下移
 	CommitWindow(WIN_HIDDEN_ABILITY);
 }
 
@@ -2812,8 +2812,8 @@ static void PrintGUIHeldItems(u16 species)
 		}
 	}
 
-	WindowPrint(WIN_HELD_ITEMS, 0, 4, 2, GetSpeciesDetailsTextColour(), 0, item1Text);
-	WindowPrint(WIN_HELD_ITEMS, 0, 4, 13, GetSpeciesDetailsTextColour(), 0, item2Text);
+	WindowPrint(WIN_HELD_ITEMS, 0, 4, 3, GetSpeciesDetailsTextColour(), 0, item1Text);
+	WindowPrint(WIN_HELD_ITEMS, 0, 4, 14, GetSpeciesDetailsTextColour(), 0, item2Text); //数值块下移 1px 后文本随块下移
 	CommitWindow(WIN_HELD_ITEMS);
 }
 
@@ -3148,7 +3148,7 @@ static void UpdateSpritePosition(struct Sprite* sprite, u8 areaType, u8 selected
 	if (areaType == AREA_WATER)
 	{
 		baseX = 4 + (32 / 2);
-		baseY = 22 + (32 / 2);
+		baseY = 25 + (32 / 2); //与陆地面板同款框内偏移: 图标块顶探出框面 8px、底留 1px
 		xSpace = 24;
 		ySpace = 25;
 		row = min(selectedIndex / WATER_ROW_LENGTH, VISIBLE_WATER_ROW_COUNT - 1);
@@ -3633,7 +3633,7 @@ static void DexNavLoadCapturedAllSymbol(void)
 		#ifdef UNBOUND
 		s16 x = 153; s16 y = 93;
 		#else
-		s16 x = 154; s16 y = 95;
+		s16 x = 154; s16 y = 92; //与上方水面板球一致: 球底距陆面板框线 6px
 		#endif
 		CreateSprite(&sCapturedAllPokemonSymbolTemplate,  x, y, 0);
 	}

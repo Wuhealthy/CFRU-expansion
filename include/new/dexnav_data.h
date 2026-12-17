@@ -325,11 +325,7 @@ static const struct WindowTemplate sDexNavWinTemplates[WINDOW_COUNT + 1] =
 	{
 		.bg = BG_TEXT,
 		.tilemapLeft = 0,
-	#ifdef UNBOUND
 		.tilemapTop = 10,
-	#else
-		.tilemapTop = 11,
-	#endif
 		.width = 19,
 		.height = 3,
 		.paletteNum = 15,
