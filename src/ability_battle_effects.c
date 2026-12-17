@@ -4256,7 +4256,7 @@ static void PrintBattlerOnAbilityPopUp(u8 battlerId, u8 spriteId1, u8 spriteId2)
 						(void*)(OBJ_VRAM0) + (gSprites[spriteId2].oam.tileNum * 32),
 						5, 0,//文字显示的起始位置
 						0,
-						1, 5, 0);//调用色板位置，分别是：轮廓颜色，文字颜色，背景颜色（0为透明）
+						8, 1, 0);//色板：上主体深蓝底(8)，白字(1)，阴影透明(0)——下条为白底墨字
 }
 
 static void PrintAbilityOnAbilityPopUp(u32 ability, u16 species, u8 spriteId1, u8 spriteId2)
@@ -4314,6 +4314,13 @@ static const u16 sOverwrittenPixelsTable[][2] =
 	{PIXEL_COORDS_TO_OFFSET(40, 14), 8},
 	{PIXEL_COORDS_TO_OFFSET(48, 14), 8},
 	{PIXEL_COORDS_TO_OFFSET(56, 14), 8},
+	//上条蓝填充(行8..15 全宽)比下条白填充(行13..15 仅 x0..23)多覆盖行15 的 x24..63,
+	//蓝白双色弹窗的右半分界在行15/16 → 恢复行15 右半为图上的白色
+	{PIXEL_COORDS_TO_OFFSET(24, 15), 8},
+	{PIXEL_COORDS_TO_OFFSET(32, 15), 8},
+	{PIXEL_COORDS_TO_OFFSET(40, 15), 8},
+	{PIXEL_COORDS_TO_OFFSET(48, 15), 8},
+	{PIXEL_COORDS_TO_OFFSET(56, 15), 8},
 
 	{PIXEL_COORDS_TO_OFFSET(0, 15), 3},
 	{PIXEL_COORDS_TO_OFFSET(0, 16), 3},
