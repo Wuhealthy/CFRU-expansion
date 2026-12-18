@@ -725,7 +725,7 @@ const backTopBtn = $("#back-to-top");
 const backTopUpdate = () => backTopBtn.classList.toggle("is-shown", window.scrollY > 480);
 window.addEventListener("scroll", backTopUpdate, { passive: true });
 backTopUpdate();
-let homeState = { q: "", types: new Set(), form: "all", sort: { key: "dex", desc: false }, view: localStorage.getItem("pkdx_dex_view") === "list" ? "list" : "card", favOnly: false };
+let homeState = { q: "", types: new Set(), form: "", sort: { key: "dex", desc: false }, view: localStorage.getItem("pkdx_dex_view") === "list" ? "list" : "card", favOnly: false };
 /* 我的收藏 (localStorage): 精灵 id 集合, 首页卡片/列表行/详情页三处入口同步 */
 const FAV_KEY = "pkdx_favs";
 const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]").map(Number));
@@ -803,7 +803,6 @@ function tocHTML(items) {
       </ul>
       <div class="toc-note hidden" id="toc-note"></div>
     </div>
-    <button type="button" class="ftoc-handle" onclick="toggleToc()" aria-label="收起或弹出目录">${tocHidden ? "›" : "‹"}</button>
   </aside>`;
 }
 /* 筛选后没有内容的分节在目录里置灰; note 非空时在目录下方显示说明 */
@@ -833,7 +832,6 @@ window.toggleToc = function () {
   const t = el.querySelector(".ftoc-toggle");
   t.textContent = tocHidden ? "显示" : "隐藏";
   if (LANG === "hant") localize(t);
-  el.querySelector(".ftoc-handle").textContent = tocHidden ? "›" : "‹";
 };
 
 /* ---------------- 左侧固定抽屉目录 (图鉴/招式/特性/道具/版本特色五页共用) ----------------
@@ -870,7 +868,6 @@ function featureTocHTML() {
         </li>`).join("")}
       </ul>
     </div>
-    <button type="button" class="ftoc-handle" onclick="toggleToc()" aria-label="收起或弹出目录">${tocHidden ? "›" : "‹"}</button>
   </aside>`;
 }
 window.toggleFtocGroup = function (btn) {
@@ -1761,14 +1758,17 @@ function renderMoveRows() {
 
 /* ---------------- 特性页 ---------------- */
 let abilFilter = "";
-const ABILS_BY_GEN = D.abilities.filter(a => a.id).sort((a, b) => a.gen - b.gen || a.no - b.no || a.id - b.id);
+const ABIL_GEN_TITLE = g => g === 11 ? "《Champions》" : (GEN_NAMES[g] || "原创特性");
+const ABIL_GEN_BADGE = g => g === 11 ? "Champions" : (GEN_NAMES[g] || "原创");
+const ABIL_GEN_ORDER = g => g === 11 ? 10 : g === 10 ? 11 : g;  // 《Champions》引入排在原创前面
+const ABILS_BY_GEN = D.abilities.filter(a => a.id).sort((a, b) => ABIL_GEN_ORDER(a.gen) - ABIL_GEN_ORDER(b.gen) || a.no - b.no || a.id - b.id);
 function renderAbilities() {
   app.innerHTML = `
     <div class="toc-layout">
-      ${tocHTML([3, 4, 5, 6, 7, 8, 9].map(g => ({ id: "agen-" + g, label: GEN_NAMES[g] + "引入" })).concat([{ id: "agen-10", label: "原创特性" }]))}
+      ${tocHTML([3, 4, 5, 6, 7, 8, 9].map(g => ({ id: "agen-" + g, label: GEN_NAMES[g] + "引入" })).concat([{ id: "agen-11", label: "《Champions》引入特性" }, { id: "agen-10", label: "原创特性" }]))}
       <div class="toc-main">
         <div class="page-title">特性图鉴</div>
-        <div class="page-sub">共 ${D.abilities.length} 个特性 · 按引入世代排列，原创特性在最后 · 点击查看持有该特性的宝可梦</div>
+        <div class="page-sub">共 ${D.abilities.length} 个特性 · 按引入世代排列，末尾依次为《Champions》引入特性、原创特性 · 点击查看持有该特性的宝可梦</div>
         <div class="toolbar">
           ${searchBox("aq", "搜索特性名 / 效果…", abilFilter)}
           <span class="count-hint" id="acnt"></span>
@@ -1795,16 +1795,16 @@ function renderAbilRows() {
         <div class="mrow-main">
           <div class="mrow-name">${esc(a.zh)}</div>
         </div>
-        <span class="mrow-badge">${GEN_NAMES[a.gen] || "原创"}</span>
+        <span class="mrow-badge">${ABIL_GEN_BADGE(a.gen)}</span>
         <span class="mrow-arrow">›</span>
       </div>`
     : a => `<tr onclick="showAbilityPopup(${a.id})">
       <td class="mv-name">${esc(a.zh)}</td>
       <td style="color:var(--muted)">${esc(a.desc || "")}</td>
     </tr>`;
-  $("#agens").innerHTML = Object.keys(byGen).map(Number).sort((a, b) => a - b).map(g => `
+  $("#agens").innerHTML = Object.keys(byGen).map(Number).sort((a, b) => ABIL_GEN_ORDER(a) - ABIL_GEN_ORDER(b)).map(g => `
     <section class="gen-sec" id="agen-${g}">
-      <h3 class="gen-h">${GEN_NAMES[g] || "原创特性"}引入<span class="gen-cnt">${byGen[g].length} 个</span></h3>
+      <h3 class="gen-h">${ABIL_GEN_TITLE(g)}引入<span class="gen-cnt">${byGen[g].length} 个</span></h3>
       ${mobile
         ? `<div class="card mrow-list">${byGen[g].map(row).join("")}</div>`
         : `<div class="card" style="overflow:auto">

@@ -427,6 +427,10 @@ print("招式世代: 原创 %d 个 %s" % (len(original_moves), original_moves))
 # 特性从第三世代开始; 按英文名匹配, 对不上再按中文名 (人马一体/面影辉映的形态变体), 其余为原创特性 (gen 10)
 abil_gen_src = json.load(open(os.path.join(OUT, "tools", "ability_gen_52poke.json"), encoding="utf-8"))["abilities"]
 ABIL_GEN_OVERRIDE = {"AIRLOCK": (3, 76)}  # 52poke 表格里「气闸」一行结构特殊, 抓取时漏掉
+CHAMPIONS_ABILS = {  # 《Champions》引入特性, 单独成组 (gen 11)
+    "PIERCINGDRILL", "DRAGONIZE", "EELEVATE", "MEGASOL",
+    "FIREMANE", "SPICYSPRAY", "AURAGUARD", "SPECIALORDER",
+}
 abil_official_by_en, abil_official_by_zh = {}, {}
 for gen, no, zh, en in abil_gen_src:
     abil_official_by_en.setdefault(norm_en(en), (gen, no))
@@ -434,7 +438,8 @@ for gen, no, zh, en in abil_gen_src:
 for a in abil_list:
     hit = (abil_official_by_en.get(norm_en(a["en"])) or abil_official_by_zh.get(a["zh"])
            or ABIL_GEN_OVERRIDE.get(a["en"]))
-    a["gen"], a["no"] = hit if hit else (10, a["id"])
+    gen, no = hit if hit else (10, a["id"])
+    a["gen"], a["no"] = (11 if a["en"] in CHAMPIONS_ABILS else gen), no
 original_abils = [a["zh"] for a in abil_list if a["id"] and a["gen"] == 10]
 print("特性世代: 原创 %d 个" % len(original_abils))
 
