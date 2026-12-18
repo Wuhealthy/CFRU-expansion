@@ -725,7 +725,7 @@ const backTopBtn = $("#back-to-top");
 const backTopUpdate = () => backTopBtn.classList.toggle("is-shown", window.scrollY > 480);
 window.addEventListener("scroll", backTopUpdate, { passive: true });
 backTopUpdate();
-let homeState = { q: "", types: new Set(), form: "all", sort: { key: "dex", desc: false }, view: localStorage.getItem("pkdx_dex_view") === "list" ? "list" : "card", favOnly: false };
+let homeState = { q: "", types: new Set(), form: "", sort: { key: "dex", desc: false }, view: localStorage.getItem("pkdx_dex_view") === "list" ? "list" : "card", favOnly: false };
 /* 我的收藏 (localStorage): 精灵 id 集合, 首页卡片/列表行/详情页三处入口同步 */
 const FAV_KEY = "pkdx_favs";
 const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]").map(Number));
