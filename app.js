@@ -803,7 +803,6 @@ function tocHTML(items) {
       </ul>
       <div class="toc-note hidden" id="toc-note"></div>
     </div>
-    <button type="button" class="ftoc-handle" onclick="toggleToc()" aria-label="收起或弹出目录">${tocHidden ? "›" : "‹"}</button>
   </aside>`;
 }
 /* 筛选后没有内容的分节在目录里置灰; note 非空时在目录下方显示说明 */
@@ -833,7 +832,6 @@ window.toggleToc = function () {
   const t = el.querySelector(".ftoc-toggle");
   t.textContent = tocHidden ? "显示" : "隐藏";
   if (LANG === "hant") localize(t);
-  el.querySelector(".ftoc-handle").textContent = tocHidden ? "›" : "‹";
 };
 
 /* ---------------- 左侧固定抽屉目录 (图鉴/招式/特性/道具/版本特色五页共用) ----------------
@@ -870,7 +868,6 @@ function featureTocHTML() {
         </li>`).join("")}
       </ul>
     </div>
-    <button type="button" class="ftoc-handle" onclick="toggleToc()" aria-label="收起或弹出目录">${tocHidden ? "›" : "‹"}</button>
   </aside>`;
 }
 window.toggleFtocGroup = function (btn) {
