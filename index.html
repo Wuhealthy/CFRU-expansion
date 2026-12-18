@@ -10,7 +10,7 @@
 <title>火红物语图鉴</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=9fdcb8df">
+<link rel="stylesheet" href="style.css?v=9070f756">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23ee1515' stroke='%23333' stroke-width='6'/><path d='M4 50a46 46 0 0 1 92 0z' fill='%23f5f5f5'/><circle cx='50' cy='50' r='16' fill='%23f5f5f5' stroke='%23333' stroke-width='6'/><circle cx='50' cy='50' r='8' fill='%23fff' stroke='%23333' stroke-width='4'/></svg>">
 </head>
 <body>
@@ -18,8 +18,14 @@
   <a class="brand" href="#/">
     <span class="pokeball"></span>
     <span class="brand-name">火红物语图鉴</span>
+    <span class="brand-theme" title="日间 / 夜间 / 护眼">
+      <button type="button" data-theme-btn="light" onclick="event.preventDefault();setTheme('light')">☀</button><button type="button" data-theme-btn="dark" onclick="event.preventDefault();setTheme('dark')">🌙</button><button type="button" data-theme-btn="sepia" onclick="event.preventDefault();setTheme('sepia')">🍃</button>
+    </span>
     <span class="brand-sub">火红物语</span>
   </a>
+  <span class="lang-switch" title="简体 / 繁体">
+    <button type="button" data-lang="hans" onclick="setLang('hans')">简</button><button type="button" data-lang="hant" onclick="setLang('hant')">繁</button>
+  </span>
   <nav class="nav">
     <a href="#/" data-nav="dex">图鉴</a>
     <a href="#/moves" data-nav="moves">招式</a>
@@ -27,6 +33,7 @@
     <a href="#/items" data-nav="items">道具</a>
     <a href="#/types" data-nav="types" class="nav-extra">属性相性</a>
   </nav>
+  <button id="menu-toggle" class="menu-toggle" type="button" aria-label="更多功能" onclick="toggleTopMenu(event)">☰ 更多</button>
   <div id="topbar-extras" class="topbar-extras">
     <nav class="menu-nav">
       <div class="menu-group">
@@ -50,16 +57,7 @@
         <a href="#/features" data-nav="features">版本特色</a>
       </div>
     </nav>
-    <a class="author-link" href="https://space.bilibili.com/51253407" target="_blank" rel="noopener">改版作者：兔砸博士</a>
     <button id="install-app-button" class="install-app-button hidden" type="button"></button>
-    <div class="extras-row">
-      <span class="lang-switch" title="简体 / 繁体">
-        <button type="button" data-lang="hans" onclick="setLang('hans')">简</button><button type="button" data-lang="hant" onclick="setLang('hant')">繁</button>
-      </span>
-      <span class="theme-switch" title="日间 / 夜间 / 护眼">
-        <button type="button" data-theme-btn="light" onclick="setTheme('light')">☀</button><button type="button" data-theme-btn="dark" onclick="setTheme('dark')">🌙</button><button type="button" data-theme-btn="sepia" onclick="setTheme('sepia')">🍃</button>
-      </span>
-    </div>
   </div>
 </header>
 <div id="offline-status" class="offline-status hidden" role="status" aria-live="polite"></div>
@@ -94,8 +92,8 @@
   <span aria-hidden="true">↑</span>回到顶部
 </button>
 <div id="popup-mask" class="popup-mask hidden"><div id="popup" class="popup"></div></div>
-<script defer src="data/data.js?v=eb3da61e"></script>
-<script defer src="app.js?v=797a0ebe"></script>
-<script defer src="pwa.js?v=9009821e8f7c"></script>
+<script defer src="data/data.js?v=88c98762"></script>
+<script defer src="app.js?v=1dd8515d"></script>
+<script defer src="pwa.js?v=428f9d584234"></script>
 </body>
 </html>

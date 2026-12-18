@@ -105,6 +105,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   min-height: 100vh;
+  padding-top: calc(var(--topbar-h, 52px) + var(--toy-safe-top, 0px));
 }
 img { image-rendering: pixelated; }
 canvas { image-rendering: auto; }  /* 精灵图已烘焙为 192px 平滑卡通图, 缩放走双线性 */
@@ -114,7 +115,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- 顶栏 ---------- */
 .topbar {
-  position: sticky; top: 0; z-index: 50;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
   display: flex; align-items: center; gap: 24px;
   padding: 10px 28px;
   background: var(--topbar-bg);
@@ -122,9 +123,9 @@ a { color: inherit; text-decoration: none; }
   border-bottom: 1px solid var(--line);
 }
 /* Toy 全屏沉浸: SDK safeArea 写入 --toy-safe-*, 仅 App 内加 .toy-safe 类时生效 */
-html.toy-safe body { padding-top: var(--toy-safe-top); }
+html.toy-safe body { padding-top: calc(var(--topbar-h, 52px) + var(--toy-safe-top, 0px)); }
 html.toy-safe .topbar { top: var(--toy-safe-top); }
-html.toy-safe .offline-status { top: calc(56px + var(--toy-safe-top)); }
+html.toy-safe .offline-status { top: calc(var(--topbar-h, 52px) + var(--toy-safe-top, 0px)); }
 html.toy-safe #app { padding-bottom: calc(96px + var(--toy-safe-bottom)); }
 html.toy-safe .bottom-nav { bottom: var(--toy-safe-bottom); padding-bottom: 5px; }
 html.toy-safe .back-to-top { bottom: calc(78px + var(--toy-safe-bottom)); }
@@ -151,6 +152,12 @@ html.toy-safe .back-to-top { bottom: calc(78px + var(--toy-safe-bottom)); }
   transform: translate(-50%, -50%);
 }
 .brand-name { font-size: 19px; font-weight: 800; letter-spacing: .5px; }
+.brand-theme { display: inline-flex; align-items: center; gap: 1px; }
+.brand-theme button {
+  border: 0; background: transparent; padding: 2px 4px; cursor: pointer;
+  font-size: 12px; line-height: 1; color: var(--muted);
+}
+.brand-theme button.on { color: var(--accent); }
 .brand-sub {
   font-size: 11px; color: #fff; background: var(--accent);
   padding: 2px 8px; border-radius: 999px; font-weight: 600;
@@ -175,12 +182,18 @@ html.toy-safe .back-to-top { bottom: calc(78px + var(--toy-safe-bottom)); }
 }
 .lang-switch button.on { background: var(--accent); color: #fff; }
 .offline-status {
-  position: sticky; top: 56px; z-index: 49;
+  position: sticky; top: calc(var(--topbar-h, 52px) + var(--toy-safe-top, 0px)); z-index: 49;
   padding: 8px 14px; text-align: center;
   color: var(--ink); background: var(--nav-hover); border-bottom: 1px solid var(--line);
   font-size: 13px;
 }
-/* 顶栏: 核心页常驻 + 「更多」下拉面板 (由底部导航「更多」触发) */
+/* 顶栏: 核心页常驻 + 「更多」下拉面板 (桌面由顶栏按钮触发, 手机由底部导航触发) */
+.menu-toggle {
+  display: inline-flex; flex: none; align-items: center; gap: 6px;
+  height: 36px; padding: 0 13px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.menu-toggle:hover { border-color: var(--accent); color: var(--accent); }
 .topbar-extras {
   display: none; position: absolute; top: calc(100% + 8px); right: 12px;
   width: min(500px, calc(100vw - 24px));
@@ -217,6 +230,7 @@ html.toy-safe .back-to-top { bottom: calc(78px + var(--toy-safe-bottom)); }
   .topbar { flex-wrap: wrap; row-gap: 4px; }
   .nav { order: 10; flex-basis: 100%; margin-left: 0; flex-wrap: wrap; }
   .nav a { padding: 6px 12px; font-size: 14px; }
+  .menu-toggle { display: none; }  /* 手机用底部导航的「更多」 */
 }
 
 .back-to-top {
@@ -277,6 +291,37 @@ html.toy-safe .back-to-top { bottom: calc(78px + var(--toy-safe-bottom)); }
 .chip-label { font-size: 13px; font-weight: 700; color: var(--muted); align-self: center; margin-right: 2px; }
 .sort-chip { background: var(--chip-blue) !important; color: #fff; }
 .count-hint { color: var(--muted); font-size: 13px; }
+
+/* 形态/属性下拉: 与招式页控件同款白底深描边, 属性面板可勾选两个 */
+.filter-dropdown { position: relative; flex: none; }
+.filter-trigger {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-width: 130px; padding: 6px 10px;
+  background: var(--card); color: #393939; border: 2px solid #393939; border-radius: 2px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.filter-trigger:hover { background: var(--nav-hover); }
+.filter-caret { font-size: 11px; }
+.filter-menu {
+  display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 60;
+  min-width: 180px; max-height: 60vh; overflow: auto;
+  background: var(--card); border: 2px solid #393939; border-radius: 2px;
+  box-shadow: var(--shadow-strong); padding: 8px;
+}
+.filter-menu.open { display: block; }
+.filter-option {
+  display: block; width: 100%; text-align: left; padding: 7px 9px;
+  border: 0; border-radius: 2px; background: transparent; color: var(--ink);
+  font: inherit; font-size: 13px; cursor: pointer;
+}
+.filter-option:hover { background: var(--nav-hover); }
+.filter-option.on { background: #f6eec5; color: #393939; font-weight: 700; }
+.filter-hint { font-size: 11px; color: var(--muted); padding: 2px 8px 6px; }
+.type-option { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 13px; cursor: pointer; }
+.type-option:hover { background: var(--nav-hover); }
+.type-option.disabled { opacity: .45; cursor: not-allowed; }
+.type-option input { margin: 0; accent-color: var(--accent); }
+.type-dot { width: 11px; height: 11px; border: 1px solid #393939; flex: none; }
 
 .dex-grid {
   display: grid;
@@ -393,6 +438,7 @@ html.toy-safe .back-to-top { bottom: calc(78px + var(--toy-safe-bottom)); }
   -webkit-overflow-scrolling: touch;
   background: var(--evo-chain-bg); border-radius: 16px; padding: 18px 20px;
 }
+.evo-flat { display: none; }
 .evo-branch { display: flex; align-items: center; }
 .evo-kids { display: flex; flex-direction: column; gap: 12px; }
 .evo-row { display: flex; align-items: center; }
@@ -655,6 +701,13 @@ button.hero-card-btn { font-family: inherit; }
   padding: 1px 8px; font-size: 12px; color: var(--muted); cursor: pointer;
 }
 .ftoc-body { margin-top: 8px; max-height: calc(100vh - 152px); overflow-y: auto; }
+.ftoc-search {
+  width: 100%; margin-bottom: 8px; padding: 6px 8px;
+  border: 1px solid var(--line); border-radius: 6px;
+  background: var(--nav-hover); color: var(--blue);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.ftoc-search:hover { background: var(--nav-active-bg); }
 .ftoc-handle {
   position: absolute; right: 3px; top: 8px;
   width: 26px; height: 30px; line-height: 1;
@@ -1587,6 +1640,32 @@ body {
 }
 .search-clear:hover { background: var(--nav-hover); }
 
+/* --- 图鉴筛选: 与招式页一致的白底深描边直角控件 (不透明/深字/选中黄底) --- */
+.toolbar .type-chips { gap: 8px; }
+.toolbar .type-chips .pill {
+  padding: 6px 12px;
+  border: 2px solid #393939;
+  border-radius: 2px;
+  background: var(--card) !important;
+  color: #393939 !important;
+  text-shadow: none;
+  opacity: 1;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.toolbar .type-chips .pill[style*="--type-color"] {
+  border-left-width: 6px;
+  border-left-color: var(--type-color, #393939);
+}
+.toolbar .type-chips .pill.on {
+  background: #f6eec5 !important;
+  color: #393939 !important;
+  outline: none;
+  box-shadow: inset 0 0 0 1px #b8860b;
+}
+.toolbar .type-chips .pill:hover { transform: none; filter: brightness(.96); }
+
 /* --- 进化链区块: 浅蓝面板 + 白色名字框 (变量已改), 当前节点描边用深色 --- */
 .evo-node.cur .evo-pic { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px #393939; }
 
@@ -1718,4 +1797,59 @@ body {
   /* ---- 详情页卡片间距收紧 (APK 卡片间隙小) ---- */
   .detail-grid { gap: 10px; margin-top: 10px; }
   .sec { padding: 14px 14px; }
+}
+
+/* ---- 手机版进化展示: 平铺为「左图 / 条件 / 右图」, 不再左右拖动树状链 ---- */
+@media (max-width: 600px) {
+  .evo-chain { display: none; }
+  .evo-flat {
+    display: flex; flex-direction: column;
+    background: var(--card); border: 1px solid var(--line); border-radius: 2px;
+    overflow: hidden;
+  }
+  .evo-flat-row {
+    display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 8px;
+    padding: 10px 12px; border-top: 1px solid var(--line-soft);
+  }
+  .evo-flat-row:first-child { border-top: none; }
+  .evo-flat-pic {
+    width: 56px; height: 56px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .evo-flat-info { text-align: center; font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.5; }
+  .evo-flat-info .note { display: block; font-size: 11px; margin-top: 2px; opacity: .85; }
+}
+
+/* ---- 手机版道具页: 效果说明自动换行, 不再横滚, 隐藏价格列 ---- */
+@media (max-width: 600px) {
+  .item-table-wrap { overflow: visible; }
+  .item-table { min-width: 0; width: 100%; table-layout: auto; }
+  .item-table th, .item-table td {
+    white-space: normal; overflow-wrap: anywhere; word-break: break-word;
+    padding: 8px 8px;
+  }
+  .item-table th:last-child, .item-table .item-price { display: none; }
+  .item-table .item-desc { white-space: normal; }
+  .item-table .mv-name { min-width: 60px; }
+  .item-table .item-move { white-space: normal; }
+}
+
+/* ---- 手机版顶栏 / 目录 / 更多面板布局 ---- */
+@media (max-width: 600px) {
+  .topbar .lang-switch { margin-left: auto; }
+  .ftoc {
+    left: auto; right: 0; top: 50%;
+    transform: translateY(-50%);
+    width: min(220px, 72vw); max-height: 62vh;
+    border-radius: 8px 0 0 8px; z-index: 70;
+  }
+  .ftoc.folded {
+    transform: translate(calc(100% - 34px), -50%);
+    width: 46px; height: 54px;
+  }
+  .ftoc-handle { left: 0; right: auto; }
+  .ftoc.folded .ftoc-handle { transform: scaleX(-1); }
+  .topbar-extras .menu-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .topbar-extras .menu-group:last-child { grid-column: 1 / -1; }
+  .topbar-extras .menu-nav a { font-size: 14px; padding: 7px 8px; }
 }
