@@ -1758,14 +1758,16 @@ function renderMoveRows() {
 
 /* ---------------- 特性页 ---------------- */
 let abilFilter = "";
+const ABIL_GEN_TITLE = g => g === 11 ? "《Champions》" : (GEN_NAMES[g] || "原创特性");
+const ABIL_GEN_BADGE = g => g === 11 ? "Champions" : (GEN_NAMES[g] || "原创");
 const ABILS_BY_GEN = D.abilities.filter(a => a.id).sort((a, b) => a.gen - b.gen || a.no - b.no || a.id - b.id);
 function renderAbilities() {
   app.innerHTML = `
     <div class="toc-layout">
-      ${tocHTML([3, 4, 5, 6, 7, 8, 9].map(g => ({ id: "agen-" + g, label: GEN_NAMES[g] + "引入" })).concat([{ id: "agen-10", label: "原创特性" }]))}
+      ${tocHTML([3, 4, 5, 6, 7, 8, 9].map(g => ({ id: "agen-" + g, label: GEN_NAMES[g] + "引入" })).concat([{ id: "agen-10", label: "原创特性" }, { id: "agen-11", label: "《Champions》引入特性" }]))}
       <div class="toc-main">
         <div class="page-title">特性图鉴</div>
-        <div class="page-sub">共 ${D.abilities.length} 个特性 · 按引入世代排列，原创特性在最后 · 点击查看持有该特性的宝可梦</div>
+        <div class="page-sub">共 ${D.abilities.length} 个特性 · 按引入世代排列，原创特性与《Champions》引入特性在最后 · 点击查看持有该特性的宝可梦</div>
         <div class="toolbar">
           ${searchBox("aq", "搜索特性名 / 效果…", abilFilter)}
           <span class="count-hint" id="acnt"></span>
@@ -1792,7 +1794,7 @@ function renderAbilRows() {
         <div class="mrow-main">
           <div class="mrow-name">${esc(a.zh)}</div>
         </div>
-        <span class="mrow-badge">${GEN_NAMES[a.gen] || "原创"}</span>
+        <span class="mrow-badge">${ABIL_GEN_BADGE(a.gen)}</span>
         <span class="mrow-arrow">›</span>
       </div>`
     : a => `<tr onclick="showAbilityPopup(${a.id})">
@@ -1801,7 +1803,7 @@ function renderAbilRows() {
     </tr>`;
   $("#agens").innerHTML = Object.keys(byGen).map(Number).sort((a, b) => a - b).map(g => `
     <section class="gen-sec" id="agen-${g}">
-      <h3 class="gen-h">${GEN_NAMES[g] || "原创特性"}引入<span class="gen-cnt">${byGen[g].length} 个</span></h3>
+      <h3 class="gen-h">${ABIL_GEN_TITLE(g)}引入<span class="gen-cnt">${byGen[g].length} 个</span></h3>
       ${mobile
         ? `<div class="card mrow-list">${byGen[g].map(row).join("")}</div>`
         : `<div class="card" style="overflow:auto">
