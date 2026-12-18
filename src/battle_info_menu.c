@@ -513,7 +513,7 @@ static void BI_RebuildFieldList(struct BIMenu* d)
 			BI_AddField(d, BI_PERM, sStNightmare);
 		if (s2 & STATUS2_CURSED)
 			BI_AddField(d, BI_PERM, sStCurse);
-		if (s2 & STATUS2_TORMENT)
+		if ((s2 & STATUS2_TORMENT) || ABILITY(b) == ABILITY_ORACLE) //神谕: 常驻无理取闹也显示
 			BI_AddField(d, BI_PERM, sStTorment);
 		if (s2 & STATUS2_FOCUS_ENERGY)
 			BI_AddField(d, BI_PERM, sStCritBoost);

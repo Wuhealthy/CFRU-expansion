@@ -3025,6 +3025,11 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			&& gBattleMoves[lastMove].type != data->moveType)
 				power = (power * 15) / 10;
 			break;
+
+		case ABILITY_ORACLE:
+		//神谕：常驻无理取闹（不能连续两回合使用相同招式），威力变为 1.5 倍。
+			power = (power * 15) / 10;
+			break;
 		}
 
 		case ABILITY_HUGEPOWER:

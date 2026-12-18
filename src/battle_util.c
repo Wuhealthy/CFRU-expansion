@@ -2541,7 +2541,8 @@ bool8 CanBeConfused(u8 bankDef, u8 bankAtk, u8 checkSafeguard)
 
 bool8 CanBeTormented(u8 bank)
 {
-	return !(gBattleMons[bank].status2 & STATUS2_TORMENT) && !IsDynamaxed(bank);
+	return !(gBattleMons[bank].status2 & STATUS2_TORMENT) && !IsDynamaxed(bank)
+		&& ABILITY(bank) != ABILITY_ORACLE; //神谕: 已常驻无理取闹, 再施加会失败
 }
 
 bool8 CanBeInfatuated(u8 bankDef, u8 bankAtk)
@@ -2797,7 +2798,8 @@ bool8 IsTaunted(u8 bank)
 bool8 IsTormented(u8 bank)
 {
 	return (gBattleMons[bank].status2 & STATUS2_TORMENT) != 0
-		|| (IS_BATTLE_CIRCUS && gBattleCircusFlags & BATTLE_CIRCUS_TORMENT);
+		|| (IS_BATTLE_CIRCUS && gBattleCircusFlags & BATTLE_CIRCUS_TORMENT)
+		|| ABILITY(bank) == ABILITY_ORACLE; //神谕: 常驻无理取闹
 }
 
 bool8 IsHealBlocked(u8 bank)

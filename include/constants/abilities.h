@@ -382,5 +382,6 @@
 #define ABILITY_PSYCHOCALC                           376 // 超能演算
 #define ABILITY_SPECIALORDER                         377 // 特级
 #define ABILITY_STEELDEFENSE                         378 // 盾之防守
+#define ABILITY_ORACLE                               379 // 神谕
 
-#define ABILITIES_COUNT (ABILITY_STEELDEFENSE + 1)
+#define ABILITIES_COUNT (ABILITY_ORACLE + 1)
