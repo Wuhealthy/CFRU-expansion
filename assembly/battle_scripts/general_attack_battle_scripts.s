@@ -6846,11 +6846,20 @@ DoResonanceBlade:
 DoDragonBlade:
 	accuracycheck BS_MOVE_MISSED 0x0
 	call STANDARD_DAMAGE
-	jumpifmovehadnoeffect BS_MOVE_FAINT
+	jumpifmovehadnoeffect DragonBladeSkip @;未命中/免疫: 不起沙暴直接收尾(原 BS_MOVE_FAINT 跳转会在目标未倒时走倒地流程=闪退源)
 	prefaintmoveendeffects 0x0
 	faintpokemonaftermove
 	setsandstorm
-	goto BS_MOVE_WEATHER_CHANGE
+	@;注意: 不能 goto BS_MOVE_WEATHER_CHANGE——该原版块开头是 waitanimation+attackanimation,
+	@;会给已播过动画的伤害招式再播一遍动画(那是状态天气招式专用块)。改为直接打印起沙暴消息
+	setword BATTLE_STRING_LOADER gText_SandstormStarts
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	goto BS_MOVE_END
+DragonBladeSkip:
+	prefaintmoveendeffects 0x0
+	faintpokemonaftermove
+	goto BS_MOVE_END
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

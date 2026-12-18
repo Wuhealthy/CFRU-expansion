@@ -1115,10 +1115,10 @@ gMoveAnimations:
 .word ANIM_EARTHHEADBUTT		@MOVE_EARTHHEADBUTT
 .word ANIM_BLAZESTRIKE		@MOVE_BLAZESTRIKE
 .word ANIM_AQUAFALL		@MOVE_AQUAFALL
-.word ANIM_BRAVEBIRD	@MOVE_SPINDASH
-.word 0x81cfe02	@MOVE_JUMPFLYINGKICK
-.word ANIM_DRAGONCLAW	@MOVE_DRAGONBLADE
-.word ANIM_DRAGONCLAW	@MOVE_DIRECTSHOT
+.word ANIM_SPINDASH		@MOVE_SPINDASH
+.word ANIM_JUMPFLYINGKICK		@MOVE_JUMPFLYINGKICK
+.word ANIM_DISASTERBLADE		@MOVE_DRAGONBLADE @复用破灾之刃动画
+.word ANIM_AURASPHERE		@MOVE_DIRECTSHOT @复用波导弹(气合弹)动画
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool
@@ -6741,6 +6741,71 @@ ANIM_BLAZESTRIKE:
 	pokespritefromBG bank_target
 	resetblends
 	endanimation
+
+@;旋冲离闪: 姆克鹰旋身蓄势卷起旋风, 高速旋冲撞碎目标后收势回位(飓风风刃同款组件)
+.global ANIM_SPINDASH
+ANIM_SPINDASH:
+	loadparticle ANIM_TAG_GUST @旋风(Template_EllipticalGust需要)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑
+	pokespritetoBG bank_target
+	@;=== 旋身蓄势 ===
+	playsound2 0xA4 SOUND_PAN_ATTACKER @;旋地低鸣
+	launchtemplate Template_VerticalDip 0x2 0x3 0x6 0x1 bank_attacker @;下蹲旋身
+	pause 0x4
+	launchtemplate Template_EllipticalGust TEMPLATE_ATTACKER | 2, 0x2 0x0 0xfff0 @;旋风缠身
+	launchtask AnimTask_AnimateGustTornadoPalette 0x5 0x2 0x1 0x18 @;配色动画短时长(只盖自身寿命)
+	pause 0x10
+	@;=== 高速旋冲撞击 ===
+	playsound2 0x91 SOUND_PAN_ATTACKER @;疾冲音
+	launchtemplate Template_SlideMonToOffset 0x2 0x5 bank_attacker 0x2a 0x0 0x0 0x3 @;旋冲撞向目标
+	pause 0x2
+	soundcomplex 0x86 SOUND_PAN_TARGET 0x2 0x5 @;重撞声
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4, 0x0, 0xfff8 bank_target 0x1 @;纵向重撞
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x3 0x20 0x1 @;目标被撞退
+	launchtask AnimTask_screen_shake 0x5 0x3 0x4 0x8 0xc
+	waitanimation
+	@;收场: 回位(烟尘瞬闪离场动画已按用户要求删除)
+	launchtemplate Template_SlideMonToOriginalPos 0x2 0x3 bank_attacker 0x0 0x5 @;回位(SlideMonToOffset 后必须归位, 仅作步序不演动画)
+	waitanimation
+	pokespritefromBG bank_target
+	endanimation
+
+@;跳跃飞踢: 长耳兔聚斗气蓄势, 踢击突进近身, 红色残影踢+脚印压痕(暗黑聚气/红色残影踢同款组件)
+.global ANIM_JUMPFLYINGKICK
+ANIM_JUMPFLYINGKICK:
+	loadparticle ANIM_TAG_FOCUS_ENERGY @斗气(BLACKFOCUSENERGY需要)
+	loadparticle ANIM_TAG_HANDS_AND_FEET @踢击残影(AnimTask_AttackerPunchWithTrace需要)
+	loadparticle ANIM_TAG_THIN_RING @脚印压痕环(Template_Ring不自动加载,缺了会画乱码)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑
+	pokespritetoBG bank_target
+	setblends 0x80C
+	@;=== 斗气蓄势 ===
+	soundcomplex 0x71 SOUND_PAN_ATTACKER 0x1c 0x2 @;格斗起手音(铁头同款)
+	launchtemplate BLACKFOCUSENERGY 0x2 0x4 0x0 0xffe8 0x1a 0x2 @;斗气缠身(暗黑聚气同款件)
+	pause 0x2
+	launchtemplate BLACKFOCUSENERGY 0x2 0x4 0x0 0xe 0x1c 0x1
+	pause 0x2
+	launchtemplate BLACKFOCUSENERGY 0x2 0x4 0x0 0xfffb 0xa 0x2
+	pause 0x10
+	@;=== 跃空 ===
+	playsound2 0x91 SOUND_PAN_ATTACKER @;疾冲音
+	launchtemplate Template_SlideMonToOffset 0x2 0x5 bank_attacker 0x2a 0x0 0x0 0x3 @;踢击突进向目标(背面图不跃空)
+	pause 0x2
+	launchtask AnimTask_AttackerPunchWithTrace 0x2 0x2 0x7128 0xa @;红色残影踢(气合拳同款)
+	playsound2 0x88 SOUND_PAN_ATTACKER @;踢击破空音
+	playsound2 0x74 SOUND_PAN_TARGET @;重击音
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x0 0xfff8 bank_target 0x1 @;踢中重砸
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @;踢中脚印压痕环扩散
+	waitanimation
+	launchtemplate Template_SlideMonToOriginalPos 0x2 0x3 bank_attacker 0x0 0x4 @;回位
+	waitanimation
+	pokespritefromBG bank_target
+	resetblends
+	endanimation
+
+
+
+
 
 @;水流坠落: 海色天幕下目标上空水滴引聚坠落, 巨大水流自高空轰然砸落目标, 水蓝命中爆裂+水环层层炸开+目标被砸沉(海色天幕/波弹位移回调/狂澜巨颚水环同款组件)
 .global ANIM_AQUAFALL
