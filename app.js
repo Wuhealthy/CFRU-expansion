@@ -1760,14 +1760,15 @@ function renderMoveRows() {
 let abilFilter = "";
 const ABIL_GEN_TITLE = g => g === 11 ? "《Champions》" : (GEN_NAMES[g] || "原创特性");
 const ABIL_GEN_BADGE = g => g === 11 ? "Champions" : (GEN_NAMES[g] || "原创");
-const ABILS_BY_GEN = D.abilities.filter(a => a.id).sort((a, b) => a.gen - b.gen || a.no - b.no || a.id - b.id);
+const ABIL_GEN_ORDER = g => g === 11 ? 10 : g === 10 ? 11 : g;  // 《Champions》引入排在原创前面
+const ABILS_BY_GEN = D.abilities.filter(a => a.id).sort((a, b) => ABIL_GEN_ORDER(a.gen) - ABIL_GEN_ORDER(b.gen) || a.no - b.no || a.id - b.id);
 function renderAbilities() {
   app.innerHTML = `
     <div class="toc-layout">
-      ${tocHTML([3, 4, 5, 6, 7, 8, 9].map(g => ({ id: "agen-" + g, label: GEN_NAMES[g] + "引入" })).concat([{ id: "agen-10", label: "原创特性" }, { id: "agen-11", label: "《Champions》引入特性" }]))}
+      ${tocHTML([3, 4, 5, 6, 7, 8, 9].map(g => ({ id: "agen-" + g, label: GEN_NAMES[g] + "引入" })).concat([{ id: "agen-11", label: "《Champions》引入特性" }, { id: "agen-10", label: "原创特性" }]))}
       <div class="toc-main">
         <div class="page-title">特性图鉴</div>
-        <div class="page-sub">共 ${D.abilities.length} 个特性 · 按引入世代排列，原创特性与《Champions》引入特性在最后 · 点击查看持有该特性的宝可梦</div>
+        <div class="page-sub">共 ${D.abilities.length} 个特性 · 按引入世代排列，末尾依次为《Champions》引入特性、原创特性 · 点击查看持有该特性的宝可梦</div>
         <div class="toolbar">
           ${searchBox("aq", "搜索特性名 / 效果…", abilFilter)}
           <span class="count-hint" id="acnt"></span>
@@ -1801,7 +1802,7 @@ function renderAbilRows() {
       <td class="mv-name">${esc(a.zh)}</td>
       <td style="color:var(--muted)">${esc(a.desc || "")}</td>
     </tr>`;
-  $("#agens").innerHTML = Object.keys(byGen).map(Number).sort((a, b) => a - b).map(g => `
+  $("#agens").innerHTML = Object.keys(byGen).map(Number).sort((a, b) => ABIL_GEN_ORDER(a) - ABIL_GEN_ORDER(b)).map(g => `
     <section class="gen-sec" id="agen-${g}">
       <h3 class="gen-h">${ABIL_GEN_TITLE(g)}引入<span class="gen-cnt">${byGen[g].length} 个</span></h3>
       ${mobile
