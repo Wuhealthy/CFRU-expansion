@@ -9161,7 +9161,7 @@ const struct BattleTowerSpread gLegendaryTowerSpread_Golche[] =
 const struct BattleTowerSpread gMiddleCupTowerSpread_Golche[] =
 {
 	{
-		.species = SPECIES_PIKACHU_SURFING,
+		.species = SPECIES_OCTILLERY_JF,
 		.nature = NATURE_TIMID,
 		.hpIv = 31,
 		.atkIv = 0,
