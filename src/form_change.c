@@ -709,35 +709,6 @@ void HoldItemFormChange(struct Pokemon* mon, u16 item)
 		#endif
 		#endif
 
-		#ifdef SPECIES_GENESECT
-		case SPECIES_GENESECT:
-		case SPECIES_GENESECT_BURN:
-		case SPECIES_GENESECT_CHILL:
-		case SPECIES_GENESECT_DOUSE:
-		case SPECIES_GENESECT_SHOCK:
-			if (itemEffect == ITEM_EFFECT_DRIVE)
-			{
-				switch (type) {
-					case TYPE_WATER:
-						targetSpecies = SPECIES_GENESECT_DOUSE;
-						break;
-					case TYPE_FIRE:
-						targetSpecies = SPECIES_GENESECT_BURN;
-						break;
-					case TYPE_ICE:
-						targetSpecies = SPECIES_GENESECT_CHILL;
-						break;
-					case TYPE_ELECTRIC:
-						targetSpecies = SPECIES_GENESECT_SHOCK;
-						break;
-				}
-			}
-
-			if (targetSpecies == SPECIES_NONE)
-				targetSpecies = SPECIES_GENESECT;
-			break;
-		#endif
-
 		#ifdef SPECIES_ARCEUS
 		case SPECIES_ARCEUS:
 		case SPECIES_ARCEUS_FIGHT:
