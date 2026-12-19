@@ -1433,7 +1433,7 @@ def copy_png(src, dst, crop=None):
     if crop is None and im.size[0] == 64 and im.size[1] > 64 and im.size[1] % 64 == 0:
         im = im.crop((0, 0, 64, 64))
     if im.mode != "P":
-        im.convert("P").save(dst)
+        im.convert("P").save(dst, transparency=0)
         return
     if crop and im.size[1] > crop[3]:
         im = im.crop(crop)

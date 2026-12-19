@@ -725,7 +725,7 @@ const backTopBtn = $("#back-to-top");
 const backTopUpdate = () => backTopBtn.classList.toggle("is-shown", window.scrollY > 480);
 window.addEventListener("scroll", backTopUpdate, { passive: true });
 backTopUpdate();
-let homeState = { q: "", types: new Set(), form: "", sort: { key: "dex", desc: false }, view: localStorage.getItem("pkdx_dex_view") === "list" ? "list" : "card", favOnly: false };
+let homeState = { q: "", types: new Set(), form: "", sort: { key: "dex", desc: false }, favOnly: false };
 /* 我的收藏 (localStorage): 精灵 id 集合, 首页卡片/列表行/详情页三处入口同步 */
 const FAV_KEY = "pkdx_favs";
 const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]").map(Number));
@@ -1016,33 +1016,13 @@ function statTotal(s) {
 function statValue(s, key) {
   return key === "total" ? statTotal(s) : s.stats[key];
 }
-function abilityCell(aid, hidden) {
-  const a = ABIL_BY_ID[aid];
-  if (!a) return "";
-  return `<span class="list-abil" onclick="event.stopPropagation();showAbilityPopup(${aid})">${esc(a.zh)}${hidden ? `<i class="list-hidden-tag">隐</i>` : ""}</span>`;
-}
-function monRow(s) {
-  return `<tr onclick="location.hash='#/p/${s.id}'">
-    <td class="num">${fmtDex(s.dex)}</td>
-    <td class="mv-name"><button type="button" class="fav-btn${favs.has(s.id) ? " on" : ""}" data-fav="${s.id}" title="收藏" onclick="event.stopPropagation();toggleFavUI(${s.id})"></button>${esc(speciesName(s))}${s.formLabel ? `<i class="list-form-badge">${esc(s.formLabel)}</i>` : ""}</td>
-    <td class="types-td">${typePills(s.types, true)}</td>
-    <td class="abils">${s.abilities.map(a => abilityCell(a, false)).concat(s.hidden.map(a => abilityCell(a, true))).join("")}</td>
-    <td class="num">${statTotal(s)}</td>
-  </tr>`;
-}
-function dexListHTML(items, groupId) {
-  return `<div class="dex-list-wrap"><table class="list-table dex-list">
-    <thead><tr><th>编号</th><th>名称</th><th>属性</th><th>特性</th><th>种族值总和</th></tr></thead>
-    <tbody${groupId ? ` data-tbody="${groupId}"` : ""}>${items.map(monRow).join("")}</tbody>
-  </table></div>`;
-}
 
 /* 排序: 默认按图鉴编号; 种族值各项默认从高到低, 再点同一项切换升降序 */
 const SORT_KEYS = [["dex", "图鉴编号"], ["total", "种族值总和"], ["hp", "HP"], ["atk", "攻击"], ["def", "防御"], ["spa", "特攻"], ["spd", "特防"], ["spe", "速度"]];
-function sortChipsHTML() {
+function sortFilterLabel() {
   const { key, desc } = homeState.sort;
-  return `<span class="chip-label">排序</span>` + SORT_KEYS.map(([k, label]) =>
-    `<span class="pill sort-chip${k === key ? " on" : ""}" onclick="setSort('${k}')">${label}${k === key ? (desc ? " ↓" : " ↑") : ""}</span>`).join("");
+  const label = SORT_KEYS.find(([k]) => k === key)?.[1] || "图鉴编号";
+  return `${label}${key !== "dex" ? (desc ? " ↓" : " ↑") : ""}`;
 }
 
 function formFilterLabel() {
@@ -1063,6 +1043,8 @@ function filterMenusHTML() {
       <input type="checkbox" data-tid="${t.id}"${homeState.types.has(t.id) ? " checked" : ""} onchange="toggleType(${t.id}, this.checked)">
       <span class="type-dot" style="background:${t.color}"></span>${esc(t.zh)}
     </label>`).join("");
+  const sortOpts = SORT_KEYS.map(([k, label]) =>
+    `<button type="button" class="filter-option${homeState.sort.key === k ? " on" : ""}" data-sort="${k}" onclick="setSort('${k}')">${label}</button>`).join("");
   return `
     <div class="filter-dropdown" id="form-filter">
       <button type="button" class="filter-trigger" onclick="toggleFilterMenu('form', event)"><span id="form-filter-label">${formFilterLabel()}</span><span class="filter-caret">▾</span></button>
@@ -1074,6 +1056,10 @@ function filterMenusHTML() {
         <div class="filter-hint" id="type-filter-hint">${homeState.types.size ? `已选 ${homeState.types.size}/2` : "最多同时选择两个属性"}</div>
         ${typeOpts}
       </div>
+    </div>
+    <div class="filter-dropdown" id="sort-filter">
+      <button type="button" class="filter-trigger" onclick="toggleFilterMenu('sort', event)"><span id="sort-filter-label">${sortFilterLabel()}</span><span class="filter-caret">▾</span></button>
+      <div class="filter-menu" id="sort-menu">${sortOpts}</div>
     </div>`;
 }
 function renderHome() {
@@ -1088,11 +1074,6 @@ function renderHome() {
           ${searchBox("q", "搜索名称 / 编号 / 招式 / 特性，如 十万伏特、威吓", homeState.q)}
           <div class="type-chips"><span class="pill fav-chip${homeState.favOnly ? " on" : ""}" onclick="setFavOnly()">❤ 仅看收藏</span></div>
           ${filterMenusHTML()}
-          <div class="type-chips" id="sort-chips">${sortChipsHTML()}</div>
-          <div class="theme-switch" id="view-switch">
-            <button type="button" class="${homeState.view === "card" ? "on" : ""}" onclick="setView('card')">卡片</button>
-            <button type="button" class="${homeState.view === "list" ? "on" : ""}" onclick="setView('list')">列表</button>
-          </div>
           <span class="count-hint" id="cnt"></span>
         </div>
         <div id="dex-area"></div>
@@ -1159,7 +1140,6 @@ function renderDexArea() {
   });
   const hasDex = ordered.filter(s => s.dex > 0);
   const others = ordered.filter(s => !(s.dex > 0));
-  const isList = homeState.view === "list";
   const statKey = byStat ? key : null;
   const present = new Set();
   // 准备分组: [{id, header, items, isSection}]
@@ -1182,24 +1162,17 @@ function renderDexArea() {
     tocMark(present, "");
     return;
   }
-  // 分批渲染: 首批 BATCH_FIRST / LIST_FIRST, 后续每批 BATCH_NEXT / LIST_NEXT (rAF 间隙挂载, 不阻塞交互)
+  // 分批渲染: 首批 BATCH_FIRST, 后续每批 BATCH_NEXT (rAF 间隙挂载, 不阻塞交互)
   const BATCH_FIRST = 60, BATCH_NEXT = 120;
-  const LIST_FIRST = 240, LIST_NEXT = 480;
-  const pending = [];  // [{id, items, list?}]
+  const pending = [];  // [{id, items}]
   let html = "";
   for (const g of groups) {
     const open = g.isSection ? `<section class="gen-sec" id="${g.id}">${g.header}` : g.header;
     const close = g.isSection ? `</section>` : "";
-    if (isList) {
-      const first = g.items.slice(0, LIST_FIRST);
-      html += open + dexListHTML(first, g.id) + close;
-      if (g.items.length > LIST_FIRST) pending.push({ id: g.id, items: g.items.slice(LIST_FIRST), list: true });
-    } else {
-      const first = g.items.slice(0, BATCH_FIRST);
-      const rest = g.items.slice(BATCH_FIRST);
-      html += open + `<div class="dex-grid" data-grid="${g.id}">${first.map(s => monCard(s, statKey)).join("")}</div>` + close;
-      if (rest.length) pending.push({ id: g.id, items: rest });
-    }
+    const first = g.items.slice(0, BATCH_FIRST);
+    const rest = g.items.slice(BATCH_FIRST);
+    html += open + `<div class="dex-grid" data-grid="${g.id}">${first.map(s => monCard(s, statKey)).join("")}</div>` + close;
+    if (rest.length) pending.push({ id: g.id, items: rest });
   }
   $("#dex-area").innerHTML = html;
   tocMark(present, byStat ? "按种族值排序时不分世代，切回「图鉴编号」排序即可按世代跳转" : "");
@@ -1220,14 +1193,13 @@ function renderDexArea() {
   })();
   function nextBatch() {
     if (!$("#dex-area") || pi >= pending.length) return;
-    const { id, items, list } = pending[pi];
-    const target = list ? document.querySelector(`[data-tbody="${id}"]`) : $(`[data-grid="${id}"]`);
+    const { id, items } = pending[pi];
+    const target = $(`[data-grid="${id}"]`);
     if (!target) { pi++; nextBatch(); return; }
-    const limit = list ? LIST_NEXT : BATCH_NEXT;
-    const slice = items.slice(0, limit);
-    target.insertAdjacentHTML("beforeend", slice.map(list ? monRow : s => monCard(s, statKey)).join(""));
-    if (!list) mountSprites(target);
-    if (items.length > limit) pending[pi] = { id, items: items.slice(limit), list };
+    const slice = items.slice(0, BATCH_NEXT);
+    target.insertAdjacentHTML("beforeend", slice.map(s => monCard(s, statKey)).join(""));
+    mountSprites(target);
+    if (items.length > BATCH_NEXT) pending[pi] = { id, items: items.slice(BATCH_NEXT) };
     else pi++;
     scheduleBatch(nextBatch);
   }
@@ -1282,16 +1254,12 @@ window.setSort = function (k) {
   const s = homeState.sort;
   if (s.key === k && k !== "dex") s.desc = !s.desc;      // 种族值项: 再点切换升降序
   else { s.key = k; s.desc = k !== "dex"; }               // 换项: 编号升序, 种族值降序
-  $("#sort-chips").innerHTML = sortChipsHTML();
+  const label = $("#sort-filter-label");
+  if (label) label.textContent = sortFilterLabel();
+  document.querySelectorAll("#sort-menu .filter-option").forEach(el =>
+    el.classList.toggle("on", el.dataset.sort === s.key));
   renderDexArea();
-};
-window.setView = function (v) {
-  if (homeState.view === v) return;
-  homeState.view = v;
-  localStorage.setItem("pkdx_dex_view", v);
-  document.querySelectorAll("#view-switch button").forEach(el =>
-    el.classList.toggle("on", el.getAttribute("onclick").includes(`'${v}'`)));
-  renderDexArea();
+  closeFilterMenus();
 };
 
 /* ---------------- 详情页 ---------------- */
@@ -1723,7 +1691,6 @@ function renderMoveRows() {
   const mobile = isMobile();
   const row = mobile
     ? m => `<div class="mrow" onclick="showMovePopup(${m.id})">
-        <span class="mrow-no">#${m.no || ""}</span>
         <div class="mrow-main">
           <div class="mrow-name">${esc(m.zh)}</div>
           <div class="mrow-sub">威力:${fmtPower(m.power)} 命中:${m.acc || "—"} PP:${m.pp} 优先:${m.priority > 0 ? "+" + m.priority : m.priority}</div>
@@ -1791,7 +1758,6 @@ function renderAbilRows() {
   const mobile = isMobile();
   const row = mobile
     ? a => `<div class="mrow" onclick="showAbilityPopup(${a.id})">
-        <span class="mrow-no">#${a.no || ""}</span>
         <div class="mrow-main">
           <div class="mrow-name">${esc(a.zh)}</div>
         </div>

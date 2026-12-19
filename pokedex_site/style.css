@@ -288,11 +288,9 @@ html.toy-safe .back-to-top { bottom: calc(78px + var(--toy-safe-bottom)); }
 .type-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .type-chips .pill { cursor: pointer; opacity: .45; transition: .12s; user-select: none; }
 .type-chips .pill.on { opacity: 1; outline: 2px solid rgba(0,0,0,.25); outline-offset: 1px; }
-.chip-label { font-size: 13px; font-weight: 700; color: var(--muted); align-self: center; margin-right: 2px; }
-.sort-chip { background: var(--chip-blue) !important; color: #fff; }
 .count-hint { color: var(--muted); font-size: 13px; }
 
-/* 形态/属性下拉: 与招式页控件同款白底深描边, 属性面板可勾选两个 */
+/* 形态/属性/排序下拉: 与招式页控件同款白底深描边, 属性面板可勾选两个 */
 .filter-dropdown { position: relative; flex: none; }
 .filter-trigger {
   display: inline-flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -515,24 +513,6 @@ html.toy-safe .back-to-top { bottom: calc(78px + var(--toy-safe-bottom)); }
 .item-table .item-move { white-space: nowrap; font-weight: 700; }
 .item-table .item-move-link { color: var(--accent); cursor: pointer; }
 .item-table .item-move-link:hover { text-decoration: underline; }
-
-/* 图鉴列表视图 (编号|名称|属性|特性|种族值总和) */
-.dex-list-wrap { overflow-x: auto; margin-top: 14px; }
-.dex-list tbody tr { content-visibility: auto; contain-intrinsic-size: auto 42px; }
-.dex-list .num { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); white-space: nowrap; }
-.dex-list .types-td { white-space: nowrap; }
-.dex-list .types-td .pill { margin-right: 4px; }
-.dex-list .types-td .pill:last-child { margin-right: 0; }
-.dex-list td.abils { max-width: 300px; }
-.list-abil { cursor: pointer; white-space: nowrap; }
-.list-abil:hover { color: var(--accent); }
-.list-abil + .list-abil { margin-left: 8px; }
-.list-hidden-tag, .list-form-badge {
-  font-style: normal; font-size: 10.5px; font-weight: 700;
-  border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px;
-}
-.list-hidden-tag { color: #fff; background: var(--evo-badge); }
-.list-form-badge { color: var(--ink); background: var(--nav-hover); border: 1px solid var(--line); }
 
 /* 详情页受击相克 (×4/×2 弱点红, ×½/×¼ 抵抗绿, ×0 免疫灰; 色越深倍数越极端) */
 .mu-row { display: flex; align-items: flex-start; gap: 10px; margin: 7px 0; }
@@ -1609,7 +1589,7 @@ body {
 
 /* --- 蓝底区域文字: 白字 + 细描影 (GBA 游戏蓝底上全部白字) --- */
 .page-title, .page-sub, .group-h, .gen-h, .gen-cnt, .count-hint, .back-link,
-.chip-label, .toc-note, .emu-stage-name, .emu-foot, .emu-head .page-title,
+.toc-note, .emu-stage-name, .emu-foot, .emu-head .page-title,
 .gacha-remain, .home-save-line, .ana-hint, .emu-note, .emu-recent-tip {
   color: #fff;
   text-shadow: 0 1px 2px rgba(20, 40, 80, .45);
@@ -1770,6 +1750,14 @@ body {
   .mon-card.drow .types::before { content: "属性: "; font-size: 12px; font-weight: 500; color: var(--muted); }
   .mon-card.drow .types { gap: 4px; }
   .mon-card.drow .types .pill { padding: 1px 8px; font-size: 10.5px; }
+  /* 收藏按钮改为 flex 子项正常占位(排在箭头前), 不再绝对定位悬浮遮挡文字/箭头 */
+  .mon-card.drow .fav-btn {
+    position: static; transform: none; flex: none; order: 2;
+    width: 24px; height: 24px; font-size: 12px;
+    background: var(--nav-hover); border: 1px solid var(--line); color: var(--muted);
+  }
+  .mon-card.drow .fav-btn.on { background: #e8434e; border-color: #e8434e; color: #fff; }
+  .mon-card.drow .mrow-arrow { order: 3; }
 
   /* ---- 相克分组: 紧凑网格 (倍数标签窄列 + 属性块流式) ---- */
   .mu-row { display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-items: start; margin: 6px 0; }
