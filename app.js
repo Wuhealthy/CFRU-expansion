@@ -1723,7 +1723,6 @@ function renderMoveRows() {
   const mobile = isMobile();
   const row = mobile
     ? m => `<div class="mrow" onclick="showMovePopup(${m.id})">
-        <span class="mrow-no">#${m.no || ""}</span>
         <div class="mrow-main">
           <div class="mrow-name">${esc(m.zh)}</div>
           <div class="mrow-sub">威力:${fmtPower(m.power)} 命中:${m.acc || "—"} PP:${m.pp} 优先:${m.priority > 0 ? "+" + m.priority : m.priority}</div>
@@ -1791,7 +1790,6 @@ function renderAbilRows() {
   const mobile = isMobile();
   const row = mobile
     ? a => `<div class="mrow" onclick="showAbilityPopup(${a.id})">
-        <span class="mrow-no">#${a.no || ""}</span>
         <div class="mrow-main">
           <div class="mrow-name">${esc(a.zh)}</div>
         </div>
