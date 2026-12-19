@@ -249,7 +249,7 @@ const struct BattleTowerSpread gMultiLegendaryTowerSpread_Milo[] =
 		.modifyMovesDoubles = FALSE,
 	},
 	{
-		.species = SPECIES_GENESECT_SHOCK,
+		.species = SPECIES_FARFETCHD_J,
 		.nature = NATURE_HASTY,
 		.hpIv = 31,
 		.atkIv = 31,

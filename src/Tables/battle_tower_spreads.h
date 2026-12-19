@@ -55946,7 +55946,7 @@ const struct BattleTowerSpread gFrontierLegendarySpreads[] =
 		.modifyMovesDoubles = TRUE,
 	},
 	{
-		.species = SPECIES_GENESECT_DOUSE,
+		.species = SPECIES_SUDOWOODO_J,
 		.nature = NATURE_MODEST,
 		.hpIv = 31,
 		.atkIv = 0,
@@ -86324,7 +86324,7 @@ const struct BattleTowerSpread gFrontierSpreads[] =
 		.forSingles = TRUE, .forDoubles = TRUE, .modifyMovesDoubles = TRUE,
 	},
 	{
-		.species = SPECIES_GENESECT_BURN,
+		.species = SPECIES_WOBBUFFET_J,
 		.nature = NATURE_JOLLY,
 		.hpIv = 31, .atkIv = 31, .defIv = 31, .spAtkIv = 0, .spDefIv = 31, .spdIv = 31,
 		.atkEv = 252, .spdEv = 252, .hpEv = 4,
