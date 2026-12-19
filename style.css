@@ -1750,6 +1750,14 @@ body {
   .mon-card.drow .types::before { content: "属性: "; font-size: 12px; font-weight: 500; color: var(--muted); }
   .mon-card.drow .types { gap: 4px; }
   .mon-card.drow .types .pill { padding: 1px 8px; font-size: 10.5px; }
+  /* 收藏按钮改为 flex 子项正常占位(排在箭头前), 不再绝对定位悬浮遮挡文字/箭头 */
+  .mon-card.drow .fav-btn {
+    position: static; transform: none; flex: none; order: 2;
+    width: 24px; height: 24px; font-size: 12px;
+    background: var(--nav-hover); border: 1px solid var(--line); color: var(--muted);
+  }
+  .mon-card.drow .fav-btn.on { background: #e8434e; border-color: #e8434e; color: #fff; }
+  .mon-card.drow .mrow-arrow { order: 3; }
 
   /* ---- 相克分组: 紧凑网格 (倍数标签窄列 + 属性块流式) ---- */
   .mu-row { display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-items: start; margin: 6px 0; }
