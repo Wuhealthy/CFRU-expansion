@@ -388,3 +388,5 @@ gAbilityDescriptions:
 .word DESC_SPECIALORDER                          @ 377 ABILITY_SPECIALORDER
 .word DESC_STEELDEFENSE                          @ 378 ABILITY_STEELDEFENSE
 .word DESC_ORACLE                                @ 379 ABILITY_ORACLE
+.word DESC_RATTLEBELL                            @ 380 ABILITY_RATTLEBELL
+.word DESC_FRIENDLYGESTURE                       @ 381 ABILITY_FRIENDLYGESTURE

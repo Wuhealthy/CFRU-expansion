@@ -193,6 +193,12 @@
 #org @gText_SootheLingScaleActivate
 [TARGET]受到了\n[SCRIPTING_BANK]的安抚！
 
+#org @gText_RattleBellActivate
+响尾铃的响声使[SCRIPTING_BANK]\n和同伴恢复了HP！
+
+#org @gText_FriendlyGestureActivate
+[SCRIPTING_BANK]向[TARGET]比出了\n国际友好手势！
+
 #org @sText_ElectricTerrainActivatedAbility
 [SCRIPTING_BANK]通过\n电气场地发动了[LAST_ABILITY]！
 

@@ -46,6 +46,8 @@ extern u8 gStatusConditionString_MentalState[];
 extern u8 gStatusConditionString_TauntProblem[];
 extern const u8 BattleScript_PsyGravityActivates[];
 extern const u8 BattleScript_TelekinesisEnd[];
+extern const u8 BattleScript_RattleBellActivates[];
+extern const u8 BattleScript_FriendlyGestureActivates[];
 
 const s8 gAbilityRatings[ABILITIES_COUNT] =
 {
@@ -353,6 +355,8 @@ const s8 gAbilityRatings[ABILITIES_COUNT] =
 	[ABILITY_WANDERINGSPIRIT] = 2,
 	[ABILITY_GORILLATACTICS] = 4,
 	[ABILITY_ORACLE] = 4,
+	[ABILITY_RATTLEBELL] = 4,
+	[ABILITY_FRIENDLYGESTURE] = 4,
 	[ABILITY_QUARKDRIVE] = 2,
 	[ABILITY_SEEDSOWER] = 5,
 	[ABILITY_THERMALEXCHANGE] = 6,
@@ -1177,6 +1181,19 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
             		effect++;
         		}
     		}
+			break;
+
+		case ABILITY_FRIENDLYGESTURE:
+			{
+				if ((BATTLER_ALIVE(FOE(bank)) && !IsTaunted(FOE(bank)))
+				|| (IS_DOUBLE_BATTLE && BATTLER_ALIVE(PARTNER(FOE(bank))) && !IsTaunted(PARTNER(FOE(bank)))))
+				{
+					gBattleStruct->intimidateBank = bank;
+					gNewBS->intimidateActive = bank + 1;
+					BattleScriptPushCursorAndCallback(BattleScript_FriendlyGestureActivates);
+					effect++;
+				}
+			}
 			break;
 
 		case ABILITY_TERAFORMZERO:
@@ -2225,6 +2242,32 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 						effect++;
 					}
 					break;
+
+				case ABILITY_RATTLEBELL:
+				{
+					u8 healBanks[2] = {bank, bank};
+					u8 healCount = 1;
+					u8 i;
+					if (IS_DOUBLE_BATTLE && BATTLER_ALIVE(PARTNER(bank)))
+					{
+						healBanks[1] = PARTNER(bank);
+						healCount = 2;
+					}
+					for (i = 0; i < healCount; ++i)
+					{
+						u8 target = healBanks[i];
+						if (!BATTLER_ALIVE(target) || BATTLER_MAX_HP(target) || IsHealBlocked(target))
+							continue;
+						gBattleMoveDamage = MathMax(1, GetBaseMaxHP(target) / 16);
+						if (gBattleMons[target].hp + gBattleMoveDamage > gBattleMons[target].maxHP)
+							gBattleMoveDamage = gBattleMons[target].maxHP - gBattleMons[target].hp;
+						gBattleMoveDamage *= -1;
+						gBankTarget = target;
+						BattleScriptExecute(BattleScript_RattleBellActivates);
+						effect++;
+					}
+					break;
+				}
 
 				case ABILITY_RAINDISH:
 					if (WEATHER_HAS_EFFECT && (gBattleWeather & WEATHER_RAIN_ANY)
@@ -4668,6 +4711,11 @@ void TryReactiveIntimidatePopUp(void)
 		gNewBS->intimidateActive += 10;
 		gBattleScripting.bank = gNewBS->intimidateActive - 1;
 	}
+}
+
+void RestoreFriendlyGestureBank(void)
+{
+	gBattleScripting.bank = gBattleStruct->intimidateBank;
 }
 
 void LoadIntimidateBankIntoTarget(void)

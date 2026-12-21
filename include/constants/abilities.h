@@ -383,5 +383,7 @@
 #define ABILITY_SPECIALORDER                         377 // 特级
 #define ABILITY_STEELDEFENSE                         378 // 盾之防守
 #define ABILITY_ORACLE                               379 // 神谕
+#define ABILITY_RATTLEBELL                           380 // 响尾铃
+#define ABILITY_FRIENDLYGESTURE                      381 // 国际友好手势
 
-#define ABILITIES_COUNT (ABILITY_ORACLE + 1)
+#define ABILITIES_COUNT (ABILITY_FRIENDLYGESTURE + 1)

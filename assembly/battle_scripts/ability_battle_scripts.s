@@ -568,6 +568,20 @@ BattleScript_SootheLingScaleActivates:
 SootheLingScale_End:
 	end3
 
+@;响尾铃：回合末回复自身与同伴最大HP的1/16（弹窗在持有者，回血动画/HP更新在目标）
+.global BattleScript_RattleBellActivates
+BattleScript_RattleBellActivates:
+	call BattleScript_AbilityPopUp
+	playanimation BANK_TARGET ANIM_HEALING_SPARKLES 0x0
+	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE
+	graphicalhpupdate BANK_TARGET
+	datahpupdate BANK_TARGET
+	setword BATTLE_STRING_LOADER gText_RattleBellActivate
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	call BattleScript_AbilityPopUpRevert
+	end3
+
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_AbilityCuredStatusEnd3:

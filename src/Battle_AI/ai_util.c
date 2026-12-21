@@ -2620,6 +2620,9 @@ s32 GetMonPassiveRecovery(struct Pokemon* mon, unusedArg u8 bank)
 	if (ability == ABILITY_POISONHEAL && GetMonData(mon, MON_DATA_STATUS, NULL) & STATUS1_PSN_ANY)
 		amountToRecover += MathMax(1, maxHp / 8);
 
+	if (ability == ABILITY_RATTLEBELL)
+		amountToRecover += MathMax(1, maxHp / 16);
+
 	if (gTerrainType == GRASSY_TERRAIN && CheckMonGrounding(mon) == GROUNDED)
 		amountToRecover += MathMax(1, maxHp / 16);
 

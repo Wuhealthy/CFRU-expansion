@@ -272,6 +272,55 @@ BattleScript_PsyGravityReturn:
     call BattleScript_AbilityPopUpRevert
     end3
 
+@;国际友好手势：出场时对对手全体施加3回合挑衅
+.global BattleScript_FriendlyGestureActivates
+BattleScript_FriendlyGestureActivates:
+    call BattleScript_AbilityPopUp
+    setbyte TARGET_BANK 0x0
+
+BattleScript_FriendlyGestureLoop:
+    trygetintimidatetarget BattleScript_FriendlyGestureReturn
+    jumpifabilitypresenttargetfield ABILITY_AROMAVEIL BattleScript_FriendlyGestureAromaVeil
+    jumpifability BANK_TARGET ABILITY_OBLIVIOUS BattleScript_FriendlyGestureOblivious
+    settaunt BattleScript_FriendlyGestureLoopIncrement
+    playanimation BANK_TARGET ANIM_ASTONISH_DROPS 0x0
+    waitanimation
+    setword BATTLE_STRING_LOADER gText_FriendlyGestureActivate
+    printstring 0x184
+    waitmessage DELAY_1SECOND
+    goto BattleScript_FriendlyGestureLoopIncrement
+
+@;芳香罩/慢热：像免疫威吓那样弹出免疫者自身特性的提示
+BattleScript_FriendlyGestureAromaVeil:
+    copyarray BATTLE_SCRIPTING_BANK TARGET_BANK 0x1
+    call BattleScript_AbilityPopUp
+    setword BATTLE_STRING_LOADER gText_AromaVeilProtects
+    printstring 0x184
+    waitmessage DELAY_1SECOND
+    call BattleScript_AbilityPopUpRevert
+    callasm RestoreFriendlyGestureBank
+    goto BattleScript_FriendlyGestureLoopIncrement
+
+BattleScript_FriendlyGestureOblivious:
+    copyarray BATTLE_SCRIPTING_BANK TARGET_BANK 0x1
+    call BattleScript_AbilityPopUp
+    orbyte OUTCOME OUTCOME_NOT_AFFECTED
+    printstring 0x1B @;STRINGID_ITDOESNTAFFECT
+    waitmessage DELAY_1SECOND
+    call BattleScript_AbilityPopUpRevert
+    callasm RestoreFriendlyGestureBank
+    goto BattleScript_FriendlyGestureLoopIncrement
+
+BattleScript_FriendlyGestureLoopIncrement:
+    jumpifword NOTANDS BATTLE_TYPE BATTLE_DOUBLE BattleScript_FriendlyGestureReturn
+    addbyte TARGET_BANK 0x1
+    trygetintimidatetarget BattleScript_FriendlyGestureReturn
+    goto BattleScript_FriendlyGestureLoop
+
+BattleScript_FriendlyGestureReturn:
+    call BattleScript_AbilityPopUpRevert
+    end3
+
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_FrostbiteTurnDmg:
