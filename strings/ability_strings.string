@@ -199,6 +199,9 @@
 #org @gText_FriendlyGestureActivate
 [SCRIPTING_BANK]向[TARGET]比出了\n国际友好手势！
 
+#org @gText_HolySovereignActivate
+[SCRIPTING_BANK]使[TARGET]的\n属性变成了一般！
+
 #org @sText_ElectricTerrainActivatedAbility
 [SCRIPTING_BANK]通过\n电气场地发动了[LAST_ABILITY]！
 

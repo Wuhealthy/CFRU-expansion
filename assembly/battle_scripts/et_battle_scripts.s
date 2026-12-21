@@ -321,6 +321,30 @@ BattleScript_FriendlyGestureReturn:
     call BattleScript_AbilityPopUpRevert
     end3
 
+@;圣灵主宰：出场时将对手全体变为一般属性（属性1/2=一般，属性3=空白）
+.global BattleScript_HolySovereignActivates
+BattleScript_HolySovereignActivates:
+    call BattleScript_AbilityPopUp
+    setbyte TARGET_BANK 0x0
+
+BattleScript_HolySovereignLoop:
+    trygetintimidatetarget BattleScript_HolySovereignReturn
+    callasm SetFoeTypeToNormal
+    jumpifbyte EQUALS MULTISTRING_CHOOSER 0x0 BattleScript_HolySovereignLoopIncrement
+    setword BATTLE_STRING_LOADER gText_HolySovereignActivate
+    printstring 0x184
+    waitmessage DELAY_HALFSECOND
+
+BattleScript_HolySovereignLoopIncrement:
+    jumpifword NOTANDS BATTLE_TYPE BATTLE_DOUBLE BattleScript_HolySovereignReturn
+    addbyte TARGET_BANK 0x1
+    trygetintimidatetarget BattleScript_HolySovereignReturn
+    goto BattleScript_HolySovereignLoop
+
+BattleScript_HolySovereignReturn:
+    call BattleScript_AbilityPopUpRevert
+    end3
+
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_FrostbiteTurnDmg:

@@ -1081,3 +1081,6 @@ HP全满时，火属性招式的优先度\n会提高1阶。
 
 #org @DESC_FRIENDLYGESTURE
 出场时，会让对手在3回合内\n进入挑衅状态。
+
+#org @DESC_HOLYSOVEREIGN
+出场时，会让对手的属性变为一般属性。

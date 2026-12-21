@@ -48,6 +48,7 @@ extern const u8 BattleScript_PsyGravityActivates[];
 extern const u8 BattleScript_TelekinesisEnd[];
 extern const u8 BattleScript_RattleBellActivates[];
 extern const u8 BattleScript_FriendlyGestureActivates[];
+extern const u8 BattleScript_HolySovereignActivates[];
 
 const s8 gAbilityRatings[ABILITIES_COUNT] =
 {
@@ -464,6 +465,7 @@ const s8 gAbilityRatings[ABILITIES_COUNT] =
 	[ABILITY_HIGHVOLTAGE] = 5,
 	[ABILITY_FRIGIDBODY] = 5,
 	[ABILITY_SPECIALORDER] = 3, //特级: 同不挠之剑(出场上升)
+	[ABILITY_HOLYSOVEREIGN] = 5, //圣灵主宰: 出场将对手全体变为一般属性
 };
 
 const u16 gWeatherContinuesStringIds[] =
@@ -1191,6 +1193,19 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 					gBattleStruct->intimidateBank = bank;
 					gNewBS->intimidateActive = bank + 1;
 					BattleScriptPushCursorAndCallback(BattleScript_FriendlyGestureActivates);
+					effect++;
+				}
+			}
+			break;
+
+		case ABILITY_HOLYSOVEREIGN:
+			{
+				if (BATTLER_ALIVE(FOE(bank))
+				|| (IS_DOUBLE_BATTLE && BATTLER_ALIVE(PARTNER(FOE(bank)))))
+				{
+					gBattleStruct->intimidateBank = bank;
+					gNewBS->intimidateActive = bank + 1;
+					BattleScriptPushCursorAndCallback(BattleScript_HolySovereignActivates);
 					effect++;
 				}
 			}
@@ -4716,6 +4731,21 @@ void TryReactiveIntimidatePopUp(void)
 void RestoreFriendlyGestureBank(void)
 {
 	gBattleScripting.bank = gBattleStruct->intimidateBank;
+}
+
+void SetFoeTypeToNormal(void)
+{
+	u8 target = gBankTarget;
+	if (BATTLER_ALIVE(target) && !IsTerastallized(target))
+	{
+		SET_BATTLER_TYPE(target, TYPE_NORMAL);
+		gNewBS->typeVanishedThisTurn[target] = FALSE;
+		gBattleCommunication[MULTISTRING_CHOOSER] = 1;
+	}
+	else
+	{
+		gBattleCommunication[MULTISTRING_CHOOSER] = 0;
+	}
 }
 
 void LoadIntimidateBankIntoTarget(void)

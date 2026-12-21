@@ -385,5 +385,6 @@
 #define ABILITY_ORACLE                               379 // 神谕
 #define ABILITY_RATTLEBELL                           380 // 响尾铃
 #define ABILITY_FRIENDLYGESTURE                      381 // 国际友好手势
+#define ABILITY_HOLYSOVEREIGN                        382 // 圣灵主宰
 
-#define ABILITIES_COUNT (ABILITY_FRIENDLYGESTURE + 1)
+#define ABILITIES_COUNT (ABILITY_HOLYSOVEREIGN + 1)
