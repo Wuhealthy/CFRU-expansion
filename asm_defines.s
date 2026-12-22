@@ -1756,6 +1756,7 @@
 .equ MOVE_JUMPFLYINGKICK, 0x42E
 .equ MOVE_DRAGONBLADE, 0x42F
 .equ MOVE_DIRECTSHOT, 0x430
+.equ MOVE_AURAPUNCH, 0x431
 
 @weather
 .equ weather_rain, 0x1

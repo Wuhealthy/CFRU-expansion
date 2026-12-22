@@ -1119,6 +1119,7 @@ gMoveAnimations:
 .word ANIM_JUMPFLYINGKICK		@MOVE_JUMPFLYINGKICK
 .word ANIM_DISASTERBLADE		@MOVE_DRAGONBLADE @复用破灾之刃动画
 .word ANIM_AURASPHERE		@MOVE_DIRECTSHOT @复用波导弹(气合弹)动画
+.word ANIM_BULLETPUNCH		@MOVE_AURAPUNCH @复用子弹拳动画
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool

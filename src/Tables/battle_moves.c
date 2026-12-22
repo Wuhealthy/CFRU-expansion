@@ -17290,6 +17290,22 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_power = 180,
 		.split = SPLIT_PHYSICAL,
 		.z_move_effect = 0
+	},
+
+	[MOVE_AURAPUNCH] =
+	{
+		.effect = EFFECT_ALWAYS_HIT,
+		.power = 100,
+		.type = TYPE_STEEL,
+		.accuracy = 0,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 2,
+		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 180,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
 	}
 };
 

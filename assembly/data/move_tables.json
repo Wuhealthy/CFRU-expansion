@@ -650,6 +650,7 @@
 	],
 
 	"gPunchingMoves": [
+		"MOVE_AURAPUNCH",
 		"MOVE_MOTHERCHILDPUNCH",
 		"MOVE_CHAKRAFIST",
 		"MOVE_COMETPUNCH",
