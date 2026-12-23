@@ -347,3 +347,12 @@ egg_hatchingPal 0826012C
 #ifdef NEW_BATTLE_TEXTBOX
 gBTBSafariHealthboxSheet 0803488C
 #endif
+
+##PC 盒子壁纸替换 (PC_Wallpapers/ -> useful_scripts/pc_wallpaper_gen.py 生成 src/pc_wallpapers.c)
+##槽0=FOREST=盒1默认壁纸; 槽1..15 = 表 0x083D2A10 起每项+0xC
+sWallpaperKimonoGirlTiles 083D2A10
+sWallpaperKimonoGirlTilemap 083D2A14
+sWallpaperKimonoGirlPalettes 083D2A18
+sWallpaperMusicalTiles 083D2A28
+sWallpaperMusicalTilemap 083D2A2C
+sWallpaperMusicalPalettes 083D2A30
