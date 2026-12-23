@@ -674,8 +674,8 @@ void Task_OptionMenu(u8 taskId)
             sOptionMenuPtr->loadState++;
             break;
         case 2: // frame type changed: reload border graphics
+            //只换边框tile不换调色板: 调色板已固定为NB色系, 换型时若重载原版调色板会把界面打回灰红配色
             LoadBgTiles(1, GetUserFrameGraphicsInfo(sOptionMenuPtr->option[MENUITEM_FRAMETYPE])->tiles, 0x120, 0x1AA);
-            LoadPalette(GetUserFrameGraphicsInfo(sOptionMenuPtr->option[MENUITEM_FRAMETYPE])->palette, 0x20, 0x20);
             BufferOptionMenuString(sOptionMenuPtr->cursorPos - sOptionMenuPtr->scrollTop);
             break;
         case 3: // cursor moved (list may have scrolled)
@@ -962,7 +962,47 @@ u8 OptionMenu_ProcessInput(void)
     }
 }
 extern const u16 sOptionMenuPalette[];
+
+//NB浅色家族调色板(天蓝#6A9CD5 白面板 墨#393939 深蓝#5A82C8 淡蓝#D8E4F4 奶油#F6EEC5)
+//槽1: BG1边框图形+列表窗/描述窗(palNum=1): 1=白面板 2=墨(正文) 3=淡蓝(阴影/边框浅阶) 4=淡蓝(值列阴影) 5=深蓝(值列文字) 10..15=墨与淡蓝(边框线)
+static const u16 sOptionMenuNBPal1[16] =
+{
+    0x73CDA4, 0x7FFF, 0x1CE7, 0x7B9B,
+    0x7B9B, 0x660B, 0x0664, 0x4BD2,
+    0x660B, 0x7B9B, 0x1CE7, 0x7BBC,
+    0x7B9B, 0x7715, 0x59A9, 0x1CE7,
+};
+
+//槽2: BG1底图填充: 3=天蓝(原灰底) 10..15=天蓝(原黑屏边)
+static const u16 sOptionMenuNBPal2[16] =
+{
+    0x7FFF, 0x7FFF, 0x1CE7, 0x6A6D,
+    0x660B, 0x63BE, 0x0664, 0x4BD2,
+    0x660B, 0x7B9B, 0x6A6D, 0x6A6D,
+    0x6A6D, 0x6A6D, 0x6A6D, 0x6A6D,
+};
+
+//槽15: 顶栏窗(bg=2)+描述窗文字: 2=墨(正文/顶栏阴影) 3=淡蓝(描述阴影) 15=深蓝(顶栏横带)
+static const u16 sOptionMenuNBPal15[16] =
+{
+    0x73CDA4, 0x7FFF, 0x1CE7, 0x7B9B,
+    0x660B, 0x7B9B, 0x0664, 0x4BD2,
+    0x660B, 0x7B9B, 0x7FFF, 0x7B9B,
+    0x7B9B, 0x7B9B, 0x6A6D, 0x660B,
+};
+
+//槽0: BG2光标滚动层: 0=天蓝 1=白 2=墨 3=淡蓝
+static const u16 sOptionMenuNBPal0[16] =
+{
+    0x6A6D, 0x7FFF, 0x1CE7, 0x7B9B,
+    0x660B, 0x7B9B, 0x0664, 0x4BD2,
+    0x660B, 0x7B9B, 0x6A6D, 0x6A6D,
+    0x6A6D, 0x6A6D, 0x6A6D, 0x6A6D,
+};
+
 static const u8 sOptionDescriptionTextColor[] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GREY, TEXT_COLOR_LIGHT_GREY};
+//列表项名称: 墨字+淡蓝影(槽1: fg=2 ink, shadow=3 淡蓝); 原来传NULL走默认灰字, 白面板上不可读
+static const u8 sOptionMenuLabelTextColor[] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GREY, TEXT_COLOR_LIGHT_GREY};
 
 // Replaces the fixed header text with a description of the option under the cursor
 void PrintOptionDescription(void)
@@ -991,14 +1031,16 @@ bool8 LoadOptionMenuPalette(void)
         LoadBgTiles(1, GetUserFrameGraphicsInfo(sOptionMenuPtr->option[MENUITEM_FRAMETYPE])->tiles, 0x120, 0x1AA);
         break;
     case 1:
-        LoadPalette(GetUserFrameGraphicsInfo(sOptionMenuPtr->option[MENUITEM_FRAMETYPE])->palette, 0x20, 0x20);
+        LoadPalette(sOptionMenuNBPal1, 0x20, 0x20);
         break;
     case 2:
-        LoadPalette(sOptionMenuPalette, 0x10, 0x20);
-        LoadPalette(stdpal_get(2), 0xF0, 0x20);
+        LoadPalette(sOptionMenuNBPal0, 0x00, 0x20);
+        LoadPalette(sOptionMenuNBPal2, 0x10, 0x20);
+        LoadPalette(sOptionMenuNBPal15, 0xF0, 0x20);
         break;
     case 3:
         DrawWindowBorderWithStdpal3(1, 0x1B3, 0x30);
+        LoadPalette(sOptionMenuNBPal1, 0x30, 0x20);
         break;
     default:
         return TRUE;
@@ -1020,7 +1062,7 @@ void LoadOptionMenuItemNames(void)
         if (row >= sOptionPageItemCount[sOptionMenuPtr->page])
             break;
         item = sOptionPageItems[sOptionMenuPtr->page][row];
-        AddTextPrinterParameterized(WIN_OPTIONS, 2, GetOptionItemName(item), 8, (u8)((i * (GetFontAttribute(2, FONTATTR_MAX_LETTER_HEIGHT))) + 2) - i, TEXT_SPEED_FF, NULL);
+        AddTextPrinterParameterized3(WIN_OPTIONS, 2, 8, (u8)((i * (GetFontAttribute(2, FONTATTR_MAX_LETTER_HEIGHT))) + 2) - i, sOptionMenuLabelTextColor, TEXT_SPEED_FF, GetOptionItemName(item));
     }
     PutWindowTilemap(1);
     CopyWindowToVram(1, COPYWIN_BOTH);
