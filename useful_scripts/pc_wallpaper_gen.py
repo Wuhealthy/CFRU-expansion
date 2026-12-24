@@ -165,7 +165,7 @@ def merge_tiles(tile_keys, budget):
                 overflow = True
                 break
         if not overflow:
-            return alias, len(accepted), max_diff
+            return alias, accepted, max_diff
     raise AssertionError('tile归并失败')
 
 
@@ -174,7 +174,7 @@ def convert(png_path, suffix, name):
     w, h = im.size
     assert (w, h) == (160, 144), '%s 尺寸必须为160x144, 当前%dx%d' % (png_path, w, h)
 
-    # 收集颜色(首次出现顺序)+频率, 调色板号0留给透明
+    # 收集颜色(首次出现顺序)+频率; 近白色(白底) -> 调色板号0 = 透明(透出 BG3 滚动精灵球)
     colors = []
     freqs = {}
     for y in range(h):
@@ -183,6 +183,10 @@ def convert(png_path, suffix, name):
             if c not in colors:
                 colors.append(c)
             freqs[c] = freqs.get(c, 0) + 1
+    white_set = {c for c in colors if min(c) >= 235}
+    for c in white_set:
+        del freqs[c]
+    colors = [c for c in colors if c not in white_set]
     assert len(colors) <= 15, '%s 颜色数%d超过15' % (png_path, len(colors))
     color_id = {c: i + 1 for i, c in enumerate(colors)}
 
@@ -191,34 +195,39 @@ def convert(png_path, suffix, name):
     for ty in range(18):
         for tx in range(20):
             tile_pixels.append(bytes(
-                color_id[im.getpixel((tx * 8 + px_, ty * 8 + py))]
+                color_id.get(im.getpixel((tx * 8 + px_, ty * 8 + py)), 0)
                 for py in range(8) for px_ in range(8)))
 
     unique = set(tile_pixels)
     merged_info = ''
     if len(unique) > 255:
-        alias, n_accepted, max_diff = merge_tiles(tile_pixels, 255)
-        merged_info = ' (相似tile归并%d->%d, 容差%d像素)' % (len(unique), n_accepted, max_diff)
+        alias, accepted, max_diff = merge_tiles(tile_pixels, 255)
+        merged_info = ' (相似tile归并%d->%d, 容差%d像素)' % (len(unique), len(accepted), max_diff)
     else:
-        order, seen = [], set()
+        accepted, seen, alias = [], set(), {}
         for k in tile_pixels:
             if k not in seen:
                 seen.add(k)
-                order.append(k)
-        alias = {k: i for i, k in enumerate(order)}
+                accepted.append(k)
+            alias[k] = accepted.index(k)
 
-    # 最终编号 (只给 alias 目标键, 归并键跟随目标)
-    canon = {}
-    for k in set(tile_pixels):
-        canon.setdefault(alias[k], k)
-    final_ids = {canon[a]: n for n, a in enumerate(sorted(canon))}
+    # 编号: tile0 = 全零透明tile (行0-2四角0000表项专用); 内容tile按 accepted 顺序连续编号 1..N
+    final_ids = {}
+    next_id = 1
+    for k in accepted:
+        if any(k):
+            final_ids[k] = next_id
+            next_id += 1
+        else:
+            final_ids[k] = 0
+    content = [k for k in accepted if any(k)]
 
-    # tileset 4bpp 编码
-    raw_tiles = bytearray()
-    for k in sorted(set(tile_pixels), key=lambda k: final_ids[k]):
+    # tileset 4bpp: tile0 空白在前 + 内容tile
+    raw_tiles = bytearray(32)
+    for k in content:
         raw_tiles += bytes(k[i] | (k[i + 1] << 4) for i in range(0, 64, 2))
-    n_tiles = len(final_ids)
-    assert n_tiles <= 255, '%s 归并后仍有%d个tile超过255' % (png_path, n_tiles)
+    n_tiles = 1 + len(content)
+    assert n_tiles <= 255, '%s tile总数%d超过255' % (png_path, n_tiles)
 
     # tilemap: u16 表项 = tile号 | 底槽1<<12; 行0-2四角 = 0000 全透明 (透出 BG3 滚动精灵球)
     tilemap = bytearray()
@@ -227,11 +236,12 @@ def convert(png_path, suffix, name):
             if (ty, tx) in TRANSPARENT_CORNERS:
                 e = 0x0000
             else:
-                e = final_ids[canon[alias[tile_pixels[ty * 20 + tx]]]] | 0x1000
+                e = final_ids[accepted[alias[tile_pixels[ty * 20 + tx]]]] | 0x1000
             tilemap += bytes([e & 0xFF, e >> 8])
 
-    # 调色板: 两个槽内容相同, 槽内16色(0=透明留0)
+    # 调色板: 两个槽内容相同; 槽内0 = 透明, palette[0] 值记为白(像素0即透明, 值无意义)
     pal = [0x0000] * 16
+    pal[0] = bgr555((255, 255, 255))
     for c, i in color_id.items():
         pal[i] = bgr555(c)
     palettes = pal + pal
