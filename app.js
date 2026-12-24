@@ -1328,7 +1328,10 @@ window.jumpDexNo = function () {
 function evoChainHTML(s) {
   const compId = evoComp[s.id];
   if (!compId) return `<div style="color:var(--muted);font-size:13.5px">该宝可梦没有进化关系。</div>`;
-  const members = Object.keys(evoComp).map(Number).filter(id => evoComp[id] === compId);
+  // 同一图鉴编号的地区形态等各自成独立进化链(如阿罗拉/伽勒尔喵喵), 把它们的连通分量一并纳入展示
+  const compIds = new Set([compId]);
+  if (s.dex) D.species.forEach(x => { if (x.dex === s.dex && evoComp[x.id]) compIds.add(evoComp[x.id]); });
+  const members = Object.keys(evoComp).map(Number).filter(id => compIds.has(evoComp[id]));
   const memberSet = new Set(members);
   const mainEdges = [], extraEdges = [];
   members.forEach(id => speciesEvolutions(id).forEach(e => {
