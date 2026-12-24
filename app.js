@@ -1412,9 +1412,9 @@ function evoChainHTML(s) {
       const to = e.to;
       const name = id => esc(speciesName(SPECIES_BY_ID[id]));
       return `<div class="evo-flat-row">
-        <div class="evo-flat-pic" title="${name(from)}" onclick="location.hash='#/p/${from}'">${spriteCanvas("front", from, "", 56)}</div>
+        <div class="evo-flat-pic" title="${name(from)}" onclick="location.hash='#/p/${from}'">${spriteCanvas("front", from)}</div>
         <div class="evo-flat-info"><span class="cond">${esc(e.text)}</span>${e.note ? `<span class="note">${esc(e.note)}</span>` : ""}</div>
-        <div class="evo-flat-pic" title="${name(to)}" onclick="location.hash='#/p/${to}'">${spriteCanvas("front", to, "", 56)}</div>
+        <div class="evo-flat-pic" title="${name(to)}" onclick="location.hash='#/p/${to}'">${spriteCanvas("front", to)}</div>
       </div>`;
     }).join("");
   return `<div class="evo-chain">${mainNodes.filter(id => !inEdge[id]).map(id => branch(id, "未进化", 0)).join("")}</div>`
