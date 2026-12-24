@@ -34,7 +34,7 @@ WALLPAPER_JOBS = [
     ('Sinnoh Starters.png', 'SinnohStarters', 9, '神奥御三家'),
     ('Kyurem Black.png', 'KyuremBlack', 10, '暗黑酋雷姆'),
     ('Kyurem White.png', 'KyuremWhite', 11, '焰白酋雷姆'),
-    ('Kimono Girl.png', 'KimonoGirl', 12, '和服女孩'),
+    ('Contest.png', 'Contest', 12, '华丽大赛'),
     ('Musical.png', 'Musical', 13, '音乐会'),
     ('Nostalgia.png', 'Nostalgia', 14, '怀旧'),
     ('Team Rocket.png', 'TeamRocket', 15, '火箭队'),
