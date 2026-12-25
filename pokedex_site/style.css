@@ -1796,6 +1796,7 @@ body {
     width: 56px; height: 56px; display: flex; align-items: center; justify-content: center;
     cursor: pointer;
   }
+  .evo-flat-pic canvas { width: 56px; height: 56px; object-fit: contain; }
   .evo-flat-info { text-align: center; font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.5; }
   .evo-flat-info .note { display: block; font-size: 11px; margin-top: 2px; opacity: .85; }
 }
@@ -1825,8 +1826,8 @@ body {
   }
   /* 折叠态: 缩成右边缘小圆钮, 只留一个菜单图标, 不再用横条遮挡正文 */
   .ftoc.folded {
-    top: 112px; right: 0;
-    transform: none;
+    top: 50%; right: 0;
+    transform: translateY(-50%);
     width: 42px; height: 42px;
     min-width: 0; padding: 0;
     border-radius: 21px 0 0 21px;
