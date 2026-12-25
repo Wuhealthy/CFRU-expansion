@@ -1232,7 +1232,7 @@ bool8 IsSpeciesBannedInTier(u16 species, u16 tier, u16 battleFormat)
 			if (gSpecialSpeciesFlags[species].battleTowerStandardBan)
 				return TRUE;
 
-			return species == SPECIES_ASHGRENINJA && tier != BATTLE_FACILITY_MEGA_BRAWL && BATTLE_FACILITY_NUM != IN_RING_CHALLENGE;
+			return species == SPECIES_FURRET_J && tier != BATTLE_FACILITY_MEGA_BRAWL && BATTLE_FACILITY_NUM != IN_RING_CHALLENGE;
 
 		case BATTLE_FACILITY_OU:
 		case BATTLE_FACILITY_NATIONAL_DEX_OU:
