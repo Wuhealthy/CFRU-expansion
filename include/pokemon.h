@@ -327,7 +327,6 @@ typedef struct Pokemon
     u8 friendship;
 	u8 pokeball; //This is new
     u8 unknown;
-	u16 recoilDamageEvo; // Cumulative recoil damage without fainting (EVO_LEVEL_RECOIL_DAMAGE_MALE/FEMALE)
 
 //Substructure Attacks
     u16 moves[4];
@@ -636,8 +635,8 @@ enum EvolutionMethods
 	EVO_ITEM_LOCATION, // Stand on a tile with a certain behaviour and use an item on a Pokemon
 	EVO_LEVEL_HOLD_ITEM, // Level up to a certain level while holding an item
 	EVO_ITEM_HOLD_ITEM, // Use and item on a Pokemon while its holding an item
-	EVO_LEVEL_RECOIL_DAMAGE_MALE, // Level up after taking at least 294 cumulative recoil damage without fainting (male)
-	EVO_LEVEL_RECOIL_DAMAGE_FEMALE, // Level up after taking at least 294 cumulative recoil damage without fainting (female)
+	EVO_MOVE_MALE, // Knows a given move and is male
+	EVO_MOVE_FEMALE, // Knows a given move and is female
 	EVO_ITEM_NIGHT, // Item is used on it at night
 	EVO_COINS = 40, //DPE：集币进化（本作不实现行为，咕哧鸽改用鸽币道具）——值与DPE/ROM表对齐
 	EVO_MAUSHOLD_THREE = 41, // Level up while personality % 100 == 0

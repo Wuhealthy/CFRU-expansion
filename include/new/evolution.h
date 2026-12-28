@@ -16,7 +16,6 @@ bool8 HasHighNature(struct Pokemon* mon);
 bool8 EvolvesViaScoring3Crits(struct Pokemon* mon);
 u16 GetMonDevolution(struct Pokemon* mon);
 u8 GetMinimumLevel(u16 species);
-void AddRecoilEvolutionDamage(u8 bank, u16 damage);
 
 //Functions Hooked In
 u16 GetEvolutionTargetSpecies(struct Pokemon* mon, u8 type, u16 evolutionItem);

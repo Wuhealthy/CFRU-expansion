@@ -219,7 +219,18 @@ u16 GetEvolutionTargetSpecies(struct Pokemon* mon, u8 type, u16 evolutionItem)
 					#endif
 					break;
 				
+				case EVO_MOVE_MALE:
+					if (GetMonGender(mon) != MON_MALE)
+						break;
+					goto REGULAR_EVO_MOVE;
+				
+				case EVO_MOVE_FEMALE:
+					if (GetMonGender(mon) != MON_FEMALE)
+						break;
+					//Fallthrough
+
 				case EVO_MOVE:
+				REGULAR_EVO_MOVE:
 					for (j = 0; j < MAX_MON_MOVES; ++j)
 					{
 						if (gEvolutionTable[species][i].param == mon->moves[j])
@@ -227,24 +238,6 @@ u16 GetEvolutionTargetSpecies(struct Pokemon* mon, u8 type, u16 evolutionItem)
 							targetSpecies = gEvolutionTable[species][i].targetSpecies;
 							break;
 						}
-					}
-					break;
-
-				case EVO_LEVEL_RECOIL_DAMAGE_MALE:
-					if (GetMonGender(mon) != MON_MALE)
-						break;
-					goto REGULAR_EVO_RECOIL;
-
-				case EVO_LEVEL_RECOIL_DAMAGE_FEMALE:
-					if (GetMonGender(mon) != MON_FEMALE)
-						break;
-					//Fallthrough
-
-				REGULAR_EVO_RECOIL:
-					if (mon->recoilDamageEvo >= gEvolutionTable[species][i].param)
-					{
-						targetSpecies = gEvolutionTable[species][i].targetSpecies;
-						mon->recoilDamageEvo = 0;
 					}
 					break;
 
@@ -427,34 +420,6 @@ void ItemEvolutionRemoval(pokemon_t* mon)
 	#endif
 }
 
-void AddRecoilEvolutionDamage(u8 bank, u16 damage)
-{
-	u8 partyIndex;
-	struct Pokemon* mon;
-
-	if (damage == 0
-	|| GetBattlerSide(bank) != SIDE_PLAYER)
-		return;
-
-	partyIndex = gBattlerPartyIndexes[bank];
-	if (partyIndex >= PARTY_SIZE)
-		return;
-
-	mon = &gPlayerParty[partyIndex];
-
-	// Fainting from recoil breaks the cumulative condition
-	if (gBattleMons[bank].hp <= damage)
-	{
-		mon->recoilDamageEvo = 0;
-		return;
-	}
-
-	if (mon->recoilDamageEvo <= 0xFFFF - damage)
-		mon->recoilDamageEvo += damage;
-	else
-		mon->recoilDamageEvo = 0xFFFF;
-}
-
 bool8 IsLevelUpEvolutionMethod(u8 method)
 {
 	switch (method) {
@@ -520,8 +485,8 @@ bool8 IsOtherEvolutionMethod(u8 method)
 		case EVO_TRADE:
 		case EVO_MAP:
 		case EVO_MOVE:
-		case EVO_LEVEL_RECOIL_DAMAGE_MALE:
-		case EVO_LEVEL_RECOIL_DAMAGE_FEMALE:
+		case EVO_MOVE_MALE:
+		case EVO_MOVE_FEMALE:
 		case EVO_OTHER_PARTY_MON:
 		case EVO_FLAG_SET:
 		case EVO_CRITICAL_HIT:
@@ -540,8 +505,8 @@ bool8 EvolutionMethodRequiresLevelUp(u8 method)
 		|| method == EVO_MOVE_TYPE
 		|| method == EVO_MAP
 		|| method == EVO_MOVE
-		|| method == EVO_LEVEL_RECOIL_DAMAGE_MALE
-		|| method == EVO_LEVEL_RECOIL_DAMAGE_FEMALE
+		|| method == EVO_MOVE_MALE
+		|| method == EVO_MOVE_FEMALE
 		|| method == EVO_OTHER_PARTY_MON
 		|| method == EVO_FLAG_SET;
 }
