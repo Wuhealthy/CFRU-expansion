@@ -177,6 +177,18 @@ struct OptionMenu
 };
 
 extern struct OptionMenu *sOptionMenuPtr;
+extern const u8 gText_OptVal_StyleShift[];
+extern const u8 gText_OptVal_StyleSet[];
+extern const u8 gText_OptVal_SoundMono[];
+extern const u8 gText_OptVal_SoundStereo[];
+extern const u8 gText_OptVal_ButtonHelp[];
+extern const u8 gText_OptVal_Cancel[];
+extern const u8 gText_OptLabel_TextSpeed[];
+extern const u8 gText_OptLabel_Sound[];
+extern const u8 gText_OptLabel_ButtonMode[];
+extern const u8 gText_OptLabel_Frame[];
+extern const u8 gText_OptLabel_BattleScene[];
+extern const u8 gText_OptLabel_BattleStyle[];
 extern const u8 gText_TextSpeed[];
 extern const u8 gText_BattleScene[];
 extern const u8 gText_BattleStyle[];
@@ -243,11 +255,12 @@ extern const u8 gText_BattleStyleShift[];
 extern const u8 gText_BattleStyleSet[];
 extern const u8 gText_SoundMono[];
 extern const u8 gText_SoundStereo[];
-extern const u8 gText_ButtonTypeHelp[];
+extern const u8 gText_OptVal_ButtonHelp[];
 extern const u8 gText_ButtonTypeLR[];
 extern const u8 gText_ButtonTypeLEqualsA[];
 extern const u8 gText_ButtonTypeRegisteredItem[];
 extern const u8 gText_FrameType[];
+extern const u8 gText_OptVal_FrameType[];
 extern const u8 gText_RButtonDexNav[];
 extern const u8 gText_RButtonPokemon[];
 extern const u8 gText_RButtonItems[];
@@ -284,22 +297,22 @@ static const u8 *const sTextSpeedOptions[] =
 };
 static const u8 *const sBattleSceneOptions[] =
 {
-    gText_BattleSceneOn,
-    gText_BattleSceneOff
+    gText_OnOption,
+    gText_OffOption
 };
 static const u8 *const sBattleStyleOptions[] =
 {
-    gText_BattleStyleShift,
-    gText_BattleStyleSet
+    gText_OptVal_StyleShift,
+    gText_OptVal_StyleSet
 };
 static const u8 *const sSoundOptions[] =
 {
-    gText_SoundMono,
-    gText_SoundStereo
+    gText_OptVal_SoundMono,
+    gText_OptVal_SoundStereo
 };
 static const u8 *const sButtonTypeOptions[] =
 {
-    gText_ButtonTypeHelp,
+    gText_OptVal_ButtonHelp,
 	gText_ButtonTypeLR,
 	gText_ButtonTypeLEqualsA,
 	gText_ButtonTypeRegisteredItem  //引擎支持L键使用第2个登录道具(read_keys.c), 原菜单只有3档选不到
@@ -456,12 +469,12 @@ static const u8 * GetOptionItemName(u16 item)
 {
     switch (item)
     {
-    case OPT_TEXTSPEED:                   return gText_TextSpeed;
-    case OPT_BATTLESCENE:                 return gText_BattleScene;
-    case OPT_BATTLESTYLE:                 return gText_BattleStyle;
-    case OPT_SOUND:                       return gText_Sound;
-    case OPT_BUTTONMODE:                  return gText_ButtonMode;
-    case OPT_FRAMETYPE:                   return gText_Frame;
+    case OPT_TEXTSPEED:                   return gText_OptLabel_TextSpeed;
+    case OPT_BATTLESCENE:                 return gText_OptLabel_BattleScene;
+    case OPT_BATTLESTYLE:                 return gText_OptLabel_BattleStyle;
+    case OPT_SOUND:                       return gText_OptLabel_Sound;
+    case OPT_BUTTONMODE:                  return gText_OptLabel_ButtonMode;
+    case OPT_FRAMETYPE:                   return gText_OptLabel_Frame;
     case OPT_RBUTTONMODE:                 return gText_RButtonMode;
     case OPT_BATTLEMUSIC:                 return gText_BattleMusic;
     case OPT_WILDLEVELSCALING:            return gText_WildLevelScaling;
@@ -480,7 +493,7 @@ static const u8 * GetOptionItemName(u16 item)
     case OPT_BATTLE_MONEY_MULTIPLIER:     return gText_BattleMoneyMultiplier;
     case OPT_AI_BATTLE:                   return gText_AIBattle;
     case OPT_FASTFORWARD:                 return gText_FastForward;
-    default:                              return gText_OptionMenuCancel;
+    default:                              return gText_OptVal_Cancel;
     }
 }
 
@@ -831,7 +844,7 @@ void BufferOptionMenuString(u8 selection)
     item = sOptionPageItems[sOptionMenuPtr->page][sOptionMenuPtr->scrollTop + selection];
     if (item == OPT_FRAMETYPE)
     {
-        StringCopy(str, gText_FrameType);
+        StringCopy(str, gText_OptVal_FrameType);
         ConvertIntToDecimalStringN(buf, sOptionMenuPtr->option[MENUITEM_FRAMETYPE] + 1, 1, 2);
         StringAppendN(str, buf, 3);
         AddTextPrinterParameterized3(1, 2, x, y, dst, -1, str);

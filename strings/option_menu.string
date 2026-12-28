@@ -71,22 +71,22 @@ L=登录道具2
 伤害数值显示
 
 #org @gText_OptionDesc_TextSpeed
-设置文字显示的速度。
+对文字显示速度进行调整。
 
 #org @gText_OptionDesc_BattleScene
-开关战斗中的动画演出。
+选择是否要看对战时的所有动画。
 
 #org @gText_OptionDesc_BattleStyle
-设置战斗中濒死宝可梦的替换方式。
+可以将对战规则设置为替换或连战。
 
 #org @gText_OptionDesc_Sound
-设置声音为单声道或立体声。
+改变声音输出的选项。
 
 #org @gText_OptionDesc_ButtonMode
-设置L键和R键的辅助功能。
+设置按键习惯。
 
 #org @gText_OptionDesc_Frame
-更改界面的边框样式。
+设置交互窗口的样式。
 
 #org @gText_OptionDesc_RButtonMode
 设置R键的快捷功能。
@@ -234,3 +234,42 @@ AI代替你指挥宝可梦自动对战。
 
 #org @gText_OptionDesc_FastForward
 开启后游戏会加速，音乐保持原速。
+
+#org @gText_OptLabel_TextSpeed
+文字速度
+
+#org @gText_OptLabel_Sound
+声音
+
+#org @gText_OptLabel_ButtonMode
+按键模式
+
+#org @gText_OptLabel_Frame
+窗口样式
+
+#org @gText_OptLabel_BattleScene
+对战动画
+
+#org @gText_OptLabel_BattleStyle
+对战规则
+
+#org @gText_OptVal_StyleShift
+替换
+
+#org @gText_OptVal_StyleSet
+连战
+
+#org @gText_OptVal_SoundMono
+单声道
+
+#org @gText_OptVal_SoundStereo
+立体声
+
+#org @gText_OptVal_ButtonHelp
+帮助
+
+#org @gText_OptVal_Cancel
+取消
+
+#org @gText_OptVal_FrameType
+样式
