@@ -16,6 +16,7 @@ extern const u8 BattleScript_YawnMakesAsleep[]; //贪睡特性复用打哈欠入
 #include "../include/new/cmd49_battle_scripts.h"
 #include "../include/new/damage_calc.h"
 #include "../include/new/dynamax.h"
+#include "../include/new/evolution.h"
 #include "../include/new/form_change.h"
 #include "../include/new/general_bs_commands.h"
 #include "../include/new/item.h"
@@ -1415,7 +1416,10 @@ void atk49_moveend(void) //All the effects that happen after a move is used
 				}
 				
 				if (effect)
+				{
 					gNewBS->selfInflictedDamage += gBattleMoveDamage; //For Emergency Exit
+					AddRecoilEvolutionDamage(gBankAttacker, gBattleMoveDamage);
+				}
 			}
 			gBattleScripting.atk49_state++;
 			break;
