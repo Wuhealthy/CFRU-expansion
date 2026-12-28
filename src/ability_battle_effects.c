@@ -4375,14 +4375,8 @@ static const u16 sOverwrittenPixelsTable[][2] =
 	{PIXEL_COORDS_TO_OFFSET(40, 14), 8},
 	{PIXEL_COORDS_TO_OFFSET(48, 14), 8},
 	{PIXEL_COORDS_TO_OFFSET(56, 14), 8},
-	//上条蓝填充(行8..15 全宽)比下条白填充(行13..15 仅 x0..23)多覆盖行15 的 x24..63,
-	//蓝白双色弹窗的右半分界在行15/16 → 恢复行15 右半为图上的白色
-	{PIXEL_COORDS_TO_OFFSET(24, 15), 8},
-	{PIXEL_COORDS_TO_OFFSET(32, 15), 8},
-	{PIXEL_COORDS_TO_OFFSET(40, 15), 8},
-	{PIXEL_COORDS_TO_OFFSET(48, 15), 8},
-	{PIXEL_COORDS_TO_OFFSET(56, 15), 8},
-
+	//行15 的 x24..63 已由能力名的白底填充覆盖为原图白色, 不再恢复:
+	//否则会连带抹掉能力名顶行(如"盾之防守"中"防守"的最上面一行像素)
 	{PIXEL_COORDS_TO_OFFSET(0, 15), 3},
 	{PIXEL_COORDS_TO_OFFSET(0, 16), 3},
 	{PIXEL_COORDS_TO_OFFSET(0, 17), 3},
