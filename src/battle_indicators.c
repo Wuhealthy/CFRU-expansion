@@ -14,6 +14,7 @@
 #include "../include/new/battle_indicators.h"
 #include "../include/new/battle_util.h"
 #include "../include/new/catching.h"
+#include "../include/new/damage_calc.h"
 #include "../include/new/dexnav.h"
 #include "../include/new/dynamax.h"
 #include "../include/new/frontier.h"
@@ -40,8 +41,6 @@ extern const u8 Alpha_IndicatorTiles[];
 extern const u8 Omega_IndicatorTiles[];
 extern const u8 Ultra_IndicatorTiles[];
 extern const u16 Mega_IndicatorPal[];
-extern const u8 Awaken_IndicatorTiles[];
-extern const u16 Awaken_IndicatorPal[];
 extern const u8 Dynamax_IndicatorTiles[];
 extern const u8 Mega_TriggerTiles[];
 extern const u8 Ultra_TriggerTiles[];
@@ -135,7 +134,6 @@ enum MegaGraphicsTags
     GFX_TAG_LAST_BALL_TRIGGER_BALL,
     GFX_TAG_INFO_HINT,
     GFX_TAG_TERA_TRIGGER,
-    GFX_TAG_AWAKEN_INDICATOR,
 };
 
 enum TeraIndicators
@@ -216,9 +214,6 @@ static const struct CompressedSpriteSheet sMegaIndicatorSpriteSheet = {Mega_Indi
 static const struct CompressedSpriteSheet sAlphaIndicatorSpriteSheet = {Alpha_IndicatorTiles, (8 * 8) / 2, GFX_TAG_ALPHA_INDICATOR};
 static const struct CompressedSpriteSheet sOmegaIndicatorSpriteSheet = {Omega_IndicatorTiles, (8 * 8) / 2, GFX_TAG_OMEGA_INDICATOR};
 static const struct CompressedSpriteSheet sUltraIndicatorSpriteSheet = {Ultra_IndicatorTiles, (8 * 8) / 2, GFX_TAG_ULTRA_INDICATOR};
-static const struct CompressedSpriteSheet sAwakenIndicatorSpriteSheet = {Awaken_IndicatorTiles, (8 * 8) / 2, GFX_TAG_AWAKEN_INDICATOR};
-static const struct SpritePalette sAwakenIndicatorPalette = {Awaken_IndicatorPal, GFX_TAG_AWAKEN_INDICATOR};
-
 static const struct SpritePalette sMegaIndicatorPalette = {Mega_IndicatorPal, GFX_TAG_MEGA_INDICATOR};
 
 static const struct CompressedSpriteSheet sMegaTriggerSpriteSheet = {Mega_TriggerTiles, (32 * 32) / 2, GFX_TAG_MEGA_TRIGGER};
@@ -612,17 +607,6 @@ static const struct SpriteTemplate sMegaIndicatorSpriteTemplate =
 {
 	.tileTag = GFX_TAG_MEGA_INDICATOR,
 	.paletteTag = GFX_TAG_MEGA_INDICATOR,
-	.oam = &sIndicatorOam,
-	.anims = gDummySpriteAnimTable,
-	.images = NULL,
-	.affineAnims = gDummySpriteAffineAnimTable,
-	.callback = SpriteCB_MegaIndicator,
-};
-
-static const struct SpriteTemplate sAwakenIndicatorSpriteTemplate =
-{
-	.tileTag = GFX_TAG_AWAKEN_INDICATOR,
-	.paletteTag = GFX_TAG_AWAKEN_INDICATOR,
 	.oam = &sIndicatorOam,
 	.anims = gDummySpriteAnimTable,
 	.images = NULL,
@@ -1076,6 +1060,7 @@ static void SpriteCB_TeraTrigger(struct Sprite* self)
 }
 
 #define INDICATOR_BANK self->data[0]
+#define INDICATOR_IS_AWAKEN self->data[2] //觉醒指示器复用Tera属性图标, 不要求太晶化
 
 static void SpriteCB_MegaIndicator(struct Sprite* self)
 {
@@ -1128,22 +1113,22 @@ static void SpriteCB_MegaIndicator(struct Sprite* self)
 			}
 			break;
 
-		// Add case for Terastallization
+		// Add case for Terastallization / Awakening Indicator
 		case GFX_TAG_TERA_INDICATOR_NORMAL ... GFX_TAG_TERA_INDICATOR_STELLAR:
-			if (!IsTerastallized(INDICATOR_BANK))
+			if (INDICATOR_IS_AWAKEN)
+			{
+				if (!IsAwakeningFormSpecies(GetBankPartyData(INDICATOR_BANK)->species))
+				{
+					self->invisible = TRUE;
+					return;
+				}
+			}
+			else if (!IsTerastallized(INDICATOR_BANK))
 			{
 				self->invisible = TRUE;
 				return;
 			}
 			break;
-
-		case GFX_TAG_AWAKEN_INDICATOR:
-		if (!IsAwakeningFormSpecies(GetBankPartyData(INDICATOR_BANK)->species))
-		{
-			self->invisible = TRUE;
-			return;
-		}
-		break;
 
 	default: //GFX_TAG_MEGA_INDICATOR
 			if (gNewBS == NULL)
@@ -1576,6 +1561,29 @@ void LoadRaidShieldGfx(void)
 		LoadCompressedSpriteSheetUsingHeap(&sRaidShieldSpriteSheet);
 }
 
+static void LoadTeraIndicatorGfx(u8 type, bool8* loadedTeraGfx)
+{
+	if (type >= NUMBER_OF_MON_TYPES || !sTeraIndicatorSpriteSheets[type])
+		return;
+
+	if (!loadedTeraGfx[type])
+	{
+		LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[type]);
+		loadedTeraGfx[type] = TRUE;
+	}
+
+	if (IndexOfSpritePaletteTag(GFX_TAG_TERA_INDICATOR_NORMAL) == 0xFF)
+		LoadSpritePalette(&sTeraNormalIndicatorPalette);
+}
+
+#ifdef MEGA_EVOLUTION_FEATURE
+static void LoadMegaIndicatorPalette(void)
+{
+	if (IndexOfSpritePaletteTag(GFX_TAG_MEGA_INDICATOR) == 0xFF)
+		LoadSpritePalette(&sMegaIndicatorPalette);
+}
+#endif
+
 void LoadMegaGraphics(u8 state)
 {
 	u8 spriteId;
@@ -1583,35 +1591,19 @@ void LoadMegaGraphics(u8 state)
 	if (state == 2 || state == 0xFF)
 	{
 		unusedArg bool8 loadedMegaGfx = IndexOfSpriteTileTag(GFX_TAG_MEGA_INDICATOR) != 0xFF;
-		unusedArg bool8 loadedAwakenGfx = IndexOfSpriteTileTag(GFX_TAG_AWAKEN_INDICATOR) != 0xFF;
 		unusedArg bool8 loadedAlphaGfx = IndexOfSpriteTileTag(GFX_TAG_ALPHA_INDICATOR) != 0xFF;
 		unusedArg bool8 loadedOmegaGfx = IndexOfSpriteTileTag(GFX_TAG_OMEGA_INDICATOR) != 0xFF;
 		unusedArg bool8 loadedUltraGfx = IndexOfSpriteTileTag(GFX_TAG_ULTRA_INDICATOR) != 0xFF;;
 		unusedArg bool8 loadedDynamaxGfx = IndexOfSpriteTileTag(GFX_TAG_DYNAMAX_INDICATOR) != 0xFF;
 
-		// Tera Trackers for each type
-		unusedArg bool8 loadedTeraNormalGfx   = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_NORMAL)   != 0xFF;
-		unusedArg bool8 loadedTeraFightingGfx = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_FIGHTING) != 0xFF;
-		unusedArg bool8 loadedTeraFlyingGfx   = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_FLYING)   != 0xFF;
-		unusedArg bool8 loadedTeraPoisonGfx   = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_POISON)   != 0xFF;
-		unusedArg bool8 loadedTeraGroundGfx   = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_GROUND)   != 0xFF;
-		unusedArg bool8 loadedTeraRockGfx     = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_ROCK)     != 0xFF;
-		unusedArg bool8 loadedTeraBugGfx      = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_BUG)      != 0xFF;
-		unusedArg bool8 loadedTeraGhostGfx    = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_GHOST)    != 0xFF;
-		unusedArg bool8 loadedTeraSteelGfx    = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_STEEL)    != 0xFF;
-		unusedArg bool8 loadedTeraFireGfx     = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_FIRE)     != 0xFF;
-		unusedArg bool8 loadedTeraWaterGfx    = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_WATER)    != 0xFF;
-		unusedArg bool8 loadedTeraGrassGfx    = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_GRASS)    != 0xFF;
-		unusedArg bool8 loadedTeraElectricGfx = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_ELECTRIC) != 0xFF;
-		unusedArg bool8 loadedTeraPsychicGfx  = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_PSYCHIC)  != 0xFF;
-		unusedArg bool8 loadedTeraIceGfx      = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_ICE)      != 0xFF;
-		unusedArg bool8 loadedTeraDragonGfx   = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_DRAGON)   != 0xFF;
-		unusedArg bool8 loadedTeraDarkGfx     = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_DARK)     != 0xFF;
-		unusedArg bool8 loadedTeraFairyGfx    = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_FAIRY)    != 0xFF;
-		unusedArg bool8 loadedTeraStellarGfx  = IndexOfSpriteTileTag(GFX_TAG_TERA_INDICATOR_STELLAR)  != 0xFF;
+		// Tera Trackers for each type (觉醒指示器也复用同一套属性图标)
+		unusedArg bool8 loadedTeraGfx[NUMBER_OF_MON_TYPES];
+		for (u8 i = 0; i < NUMBER_OF_MON_TYPES; ++i)
+			loadedTeraGfx[i] = sTeraIndicatorSpriteSheets[i] && IndexOfSpriteTileTag(sTeraIndicatorSpriteSheets[i]->tag) != 0xFF;
 
 		#if (defined MEGA_EVOLUTION_FEATURE || defined DYNAMAX_FEATURE)
-		if (IsTerastallized(gActiveBattler))
+		if (IsTerastallized(gActiveBattler)
+		 || IsAwakeningFormSpecies(GetBankPartyData(gActiveBattler)->species))
 			LoadSpritePalette(&sTeraNormalIndicatorPalette);
 		else
 			LoadSpritePalette(&sMegaIndicatorPalette);
@@ -1625,16 +1617,23 @@ void LoadMegaGraphics(u8 state)
 
 			if (IsAwakeningFormSpecies(GetBankPartyData(bank)->species))
 			{
-				if (!loadedAwakenGfx)
-				{
-					LoadCompressedSpriteSheetUsingHeap(&sAwakenIndicatorSpriteSheet);
-					LoadSpritePalette(&sAwakenIndicatorPalette);
-					loadedAwakenGfx = TRUE;
-				}
+				u8 awakenType = CalcMonHiddenPowerType(GetBankPartyData(bank));
 
-				spriteId = CreateSprite(&sAwakenIndicatorSpriteTemplate, -10, 0, 1);
-				gSprites[spriteId].data[0] = bank;
-				gNewBS->megaIndicatorObjIds[bank] = spriteId + 1;
+				if (awakenType < NUMBER_OF_MON_TYPES && sTeraIndicatorSpriteTemplates[awakenType] != NULL)
+				{
+					LoadTeraIndicatorGfx(awakenType, loadedTeraGfx);
+					spriteId = CreateSprite(sTeraIndicatorSpriteTemplates[awakenType], -10, 0, 1);
+					if (spriteId != MAX_SPRITES)
+					{
+						gSprites[spriteId].data[0] = bank;
+						gSprites[spriteId].data[2] = TRUE; //复用Tera图标, 回调按觉醒形态判定
+						gNewBS->megaIndicatorObjIds[bank] = spriteId + 1;
+					}
+					else
+						gNewBS->megaIndicatorObjIds[bank] = 0;
+				}
+				else
+					gNewBS->megaIndicatorObjIds[bank] = 0;
 			}
 			else 
 			#ifdef MEGA_EVOLUTION_FEATURE
@@ -1645,6 +1644,7 @@ void LoadMegaGraphics(u8 state)
 					LoadCompressedSpriteSheetUsingHeap(&sMegaIndicatorSpriteSheet);
 					loadedMegaGfx = TRUE;
 				}
+				LoadMegaIndicatorPalette();
 
 				spriteId = CreateSprite(&sMegaIndicatorSpriteTemplate, -10, 0, 1);
 				gSprites[spriteId].data[0] = bank;
@@ -1657,6 +1657,7 @@ void LoadMegaGraphics(u8 state)
 					LoadCompressedSpriteSheetUsingHeap(&sAlphaIndicatorSpriteSheet);
 					loadedAlphaGfx = TRUE;
 				}
+				LoadMegaIndicatorPalette();
 
 				spriteId = CreateSprite(&sAlphaIndicatorSpriteTemplate, -10, 0, 1);
 				gSprites[spriteId].data[0] = bank;
@@ -1669,6 +1670,7 @@ void LoadMegaGraphics(u8 state)
 					LoadCompressedSpriteSheetUsingHeap(&sOmegaIndicatorSpriteSheet);
 					loadedOmegaGfx = TRUE;
 				}
+				LoadMegaIndicatorPalette();
 
 				spriteId = CreateSprite(&sOmegaIndicatorSpriteTemplate, -10, 0, 1);
 				gSprites[spriteId].data[0] = bank;
@@ -1681,6 +1683,7 @@ void LoadMegaGraphics(u8 state)
 					LoadCompressedSpriteSheetUsingHeap(&sUltraIndicatorSpriteSheet);
 					loadedUltraGfx = TRUE;
 				}
+				LoadMegaIndicatorPalette();
 
 				spriteId = CreateSprite(&sUltraIndicatorSpriteTemplate, -10, 0, 1);
 				gSprites[spriteId].data[0] = bank;
@@ -1690,165 +1693,7 @@ void LoadMegaGraphics(u8 state)
 			{
 				u8 teraType = GetTeraType(bank);
 
-				switch (teraType)
-				{
-					case TYPE_NORMAL:
-						if (!loadedTeraNormalGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraNormalGfx = TRUE;
-						}
-						break;
-
-					case TYPE_FIGHTING:
-						if (!loadedTeraFightingGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraFightingGfx = TRUE;
-						}
-						break;
-
-					case TYPE_FLYING:
-						if (!loadedTeraFlyingGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraFlyingGfx = TRUE;
-						}
-						break;
-
-					case TYPE_POISON:
-						if (!loadedTeraPoisonGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraPoisonGfx = TRUE;
-						}
-						break;
-
-					case TYPE_GROUND:
-						if (!loadedTeraGroundGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraGroundGfx = TRUE;
-						}
-						break;
-
-					case TYPE_ROCK:
-						if (!loadedTeraRockGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraRockGfx = TRUE;
-						}
-						break;
-
-					case TYPE_BUG:
-						if (!loadedTeraBugGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraBugGfx = TRUE;
-						}
-						break;
-
-					case TYPE_GHOST:
-						if (!loadedTeraGhostGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraGhostGfx = TRUE;
-						}
-						break;
-
-					case TYPE_STEEL:
-						if (!loadedTeraSteelGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraSteelGfx = TRUE;
-						}
-						break;
-
-					case TYPE_FIRE:
-						if (!loadedTeraFireGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraFireGfx = TRUE;
-						}
-						break;
-
-					case TYPE_WATER:
-						if (!loadedTeraWaterGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraWaterGfx = TRUE;
-						}
-						break;
-
-					case TYPE_GRASS:
-						if (!loadedTeraGrassGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraGrassGfx = TRUE;
-						}
-						break;
-
-					case TYPE_ELECTRIC:
-						if (!loadedTeraElectricGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraElectricGfx = TRUE;
-						}
-						break;
-
-					case TYPE_PSYCHIC:
-						if (!loadedTeraPsychicGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraPsychicGfx = TRUE;
-						}
-						break;
-
-					case TYPE_ICE:
-						if (!loadedTeraIceGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraIceGfx = TRUE;
-						}
-						break;
-
-					case TYPE_DRAGON:
-						if (!loadedTeraDragonGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraDragonGfx = TRUE;
-						}
-						break;
-
-					case TYPE_DARK:
-						if (!loadedTeraDarkGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraDarkGfx = TRUE;
-						}
-						break;
-
-					case TYPE_FAIRY:
-						if (!loadedTeraFairyGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraFairyGfx = TRUE;
-						}
-						break;
-
-					case TYPE_STELLAR:
-						if (!loadedTeraStellarGfx)
-						{
-							LoadCompressedSpriteSheetUsingHeap(sTeraIndicatorSpriteSheets[teraType]);
-							loadedTeraStellarGfx = TRUE;
-						}
-						break;
-
-					default:
-						return;
-				}
-
-				LoadSpritePalette(&sTeraNormalIndicatorPalette);
+				LoadTeraIndicatorGfx(teraType, loadedTeraGfx);
 				spriteId = CreateSprite(sTeraIndicatorSpriteTemplates[teraType], -10, 0, 1);
 				gSprites[spriteId].data[0] = bank;
 				gNewBS->teraIndicatorObjIds[bank] = spriteId + 1;
