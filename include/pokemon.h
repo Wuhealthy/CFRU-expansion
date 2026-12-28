@@ -613,9 +613,9 @@ enum EvolutionMethods
 	EVO_LEVEL_CASCOON,
 	EVO_LEVEL_NINJASK,
 	EVO_LEVEL_SHEDINJA,
-	// 15 unused (EVO_BEAUTY removed)
+	EVO_BEAUTY,
 	// new evolutions
-	EVO_RAINY_FOGGY_OW = 16,		// raining or foggy in overworld
+	EVO_RAINY_FOGGY_OW,		// raining or foggy in overworld
 	EVO_MOVE_TYPE,	// knows a move with a specific type (eg. sylveon: fairy type move). Param is the move type
 	EVO_TYPE_IN_PARTY,	//specific type (unknown) in party after given level (param).
 	EVO_MAP, 	// specific map evolution. bank in param, map in unknown
@@ -628,18 +628,18 @@ enum EvolutionMethods
 	EVO_MOVE,	// knows a given move
 	EVO_OTHER_PARTY_MON,	//another poke in the party, arg is a specific species
 	EVO_LEVEL_SPECIFIC_TIME_RANGE, // above given level with a range (unknown is [start][end]. eg lycanroc -> 1700-1800 hrs -> 0x1112)
-	// 29 unused (EVO_FLAG_SET removed)
-	EVO_CRITICAL_HIT = 30, // successfully land 3 critical hits in one battle
+	EVO_FLAG_SET, //If a certain flag is set. Can be used for touching the Mossy/Icy Rock for Leafeon/Glaceon evolutions
+	EVO_CRITICAL_HIT, // successfully land 3 critical hits in one battle
 	EVO_NATURE_HIGH, // evolution based on high key nature at a certain level
 	EVO_NATURE_LOW, // evolution based on low key nature at a certain level
-	// 33 unused (EVO_DAMAGE_LOCATION removed)
-	EVO_ITEM_LOCATION = 34, // Stand on a tile with a certain behaviour and use an item on a Pokemon
+	EVO_DAMAGE_LOCATION, // recieve 49+ damage in battle without fainting, walk to specific tile
+	EVO_ITEM_LOCATION, // Stand on a tile with a certain behaviour and use an item on a Pokemon
 	EVO_LEVEL_HOLD_ITEM, // Level up to a certain level while holding an item
 	EVO_ITEM_HOLD_ITEM, // Use and item on a Pokemon while its holding an item
 	EVO_LEVEL_RECOIL_DAMAGE_MALE, // Level up after taking at least 294 cumulative recoil damage without fainting (male)
 	EVO_LEVEL_RECOIL_DAMAGE_FEMALE, // Level up after taking at least 294 cumulative recoil damage without fainting (female)
 	EVO_ITEM_NIGHT, // Item is used on it at night
-	// 40 unused (EVO_COINS removed)
+	EVO_COINS = 40, //DPE：集币进化（本作不实现行为，咕哧鸽改用鸽币道具）——值与DPE/ROM表对齐
 	EVO_MAUSHOLD_THREE = 41, // Level up while personality % 100 == 0
 	EVO_MAUSHOLD_FOUR = 42, // Level up while personality % 100 != 0
 };
