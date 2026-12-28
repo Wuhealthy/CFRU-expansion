@@ -31,7 +31,6 @@ u16 GetEvolutionTargetSpecies(struct Pokemon* mon, u8 type, u16 evolutionItem)
 	u16 heldItem = mon->item;
 	u8 level;
 	u16 friendship;
-	u8 beauty = mon->beauty;
 	u16 upperPersonality = personality >> 16;
 	u8 holdEffect = ItemId_GetHoldEffect(heldItem);
 
@@ -102,11 +101,6 @@ u16 GetEvolutionTargetSpecies(struct Pokemon* mon, u8 type, u16 evolutionItem)
 
 				case EVO_LEVEL_NINJASK:
 					if (gEvolutionTable[species][i].param <= level)
-						targetSpecies = gEvolutionTable[species][i].targetSpecies;
-					break;
-
-				case EVO_BEAUTY:
-					if (gEvolutionTable[species][i].param <= beauty)
 						targetSpecies = gEvolutionTable[species][i].targetSpecies;
 					break;
 
@@ -273,11 +267,6 @@ u16 GetEvolutionTargetSpecies(struct Pokemon* mon, u8 type, u16 evolutionItem)
 					#endif
 					break;
 
-				case EVO_FLAG_SET:
-					if (FlagGet(gEvolutionTable[species][i].param))
-						targetSpecies = gEvolutionTable[species][i].targetSpecies;
-					break;
-
 				case EVO_CRITICAL_HIT:
 					if (gMain.callback2 == BattleMainCB2) //Only after battles
 					{
@@ -304,8 +293,6 @@ u16 GetEvolutionTargetSpecies(struct Pokemon* mon, u8 type, u16 evolutionItem)
 					&& !HasHighNature(mon))
 						targetSpecies = gEvolutionTable[species][i].targetSpecies;
 					break;
-
-				//case EVO_DAMAGE_LOCATION:
 
 				case EVO_LEVEL_HOLD_ITEM: //Level up to level while holding item
 					if (level >= gEvolutionTable[species][i].param && heldItem == gEvolutionTable[species][i].unknown)
@@ -516,16 +503,13 @@ bool8 IsFriendshipEvolutionMethod(u8 method)
 bool8 IsOtherEvolutionMethod(u8 method)
 {
 	switch (method) {
-		case EVO_BEAUTY:
 		case EVO_TRADE:
 		case EVO_MAP:
 		case EVO_MOVE:
 		case EVO_LEVEL_RECOIL_DAMAGE_MALE:
 		case EVO_LEVEL_RECOIL_DAMAGE_FEMALE:
 		case EVO_OTHER_PARTY_MON:
-		case EVO_FLAG_SET:
 		case EVO_CRITICAL_HIT:
-		case EVO_DAMAGE_LOCATION:
 			return TRUE;
 		default:
 			return FALSE;
@@ -536,14 +520,12 @@ bool8 EvolutionMethodRequiresLevelUp(u8 method)
 {
 	return IsLevelUpEvolutionMethod(method)
 		|| IsFriendshipEvolutionMethod(method)
-		|| method == EVO_BEAUTY
 		|| method == EVO_MOVE_TYPE
 		|| method == EVO_MAP
 		|| method == EVO_MOVE
 		|| method == EVO_LEVEL_RECOIL_DAMAGE_MALE
 		|| method == EVO_LEVEL_RECOIL_DAMAGE_FEMALE
-		|| method == EVO_OTHER_PARTY_MON
-		|| method == EVO_FLAG_SET;
+		|| method == EVO_OTHER_PARTY_MON;
 }
 
 bool8 HasHighNature(struct Pokemon* mon)
