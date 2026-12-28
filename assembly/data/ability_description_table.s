@@ -391,3 +391,4 @@ gAbilityDescriptions:
 .word DESC_RATTLEBELL                            @ 380 ABILITY_RATTLEBELL
 .word DESC_FRIENDLYGESTURE                       @ 381 ABILITY_FRIENDLYGESTURE
 .word DESC_HOLYSOVEREIGN                         @ 382 ABILITY_HOLYSOVEREIGN
+.word DESC_UNRULYHEART                           @ 383 ABILITY_UNRULYHEART

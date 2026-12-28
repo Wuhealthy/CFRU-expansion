@@ -386,5 +386,6 @@
 #define ABILITY_RATTLEBELL                           380 // 响尾铃
 #define ABILITY_FRIENDLYGESTURE                      381 // 国际友好手势
 #define ABILITY_HOLYSOVEREIGN                        382 // 圣灵主宰
+#define ABILITY_UNRULYHEART                          383 // 桀骜之心
 
-#define ABILITIES_COUNT (ABILITY_HOLYSOVEREIGN + 1)
+#define ABILITIES_COUNT (ABILITY_UNRULYHEART + 1)

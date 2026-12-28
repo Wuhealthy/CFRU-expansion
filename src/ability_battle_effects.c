@@ -466,6 +466,7 @@ const s8 gAbilityRatings[ABILITIES_COUNT] =
 	[ABILITY_FRIGIDBODY] = 5,
 	[ABILITY_SPECIALORDER] = 3, //特级: 同不挠之剑(出场上升)
 	[ABILITY_HOLYSOVEREIGN] = 5, //圣灵主宰: 出场将对手全体变为一般属性
+	[ABILITY_UNRULYHEART] = 7, //桀骜之心: 受到水属性招式伤害减半, 火属性招式威力1.5倍
 };
 
 const u16 gWeatherContinuesStringIds[] =

@@ -3864,6 +3864,12 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 				damage /= 2;
 			break;
 
+		case ABILITY_UNRULYHEART:
+		//0.5x Decrement (桀骜之心: 受到水属性招式伤害减半)
+			if (data->moveType == TYPE_WATER)
+				damage /= 2;
+			break;
+
 		case ABILITY_MULTISCALE:
 		case ABILITY_SHADOWSHIELD:
 		//0.5x Decrement
@@ -4973,6 +4979,12 @@ static u16 AdjustBasePower(struct DamageCalc* data, u16 power)
 		//2x Boost
 			if (data->moveType == TYPE_WATER)
 				power *= 2; //2x Boost
+			break;
+
+		case ABILITY_UNRULYHEART:
+		//1.5x Boost (桀骜之心: 火属性招式威力1.5倍)
+			if (data->moveType == TYPE_FIRE)
+				power = (power * 15) / 10;
 			break;
 
 		case ABILITY_ANALYTIC:

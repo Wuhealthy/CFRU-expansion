@@ -1084,3 +1084,6 @@ HP全满时，火属性招式的优先度\n会提高1阶。
 
 #org @DESC_HOLYSOVEREIGN
 出场时，会让对手的属性变为一般属性。
+
+#org @DESC_UNRULYHEART
+受到水属性招式的伤害减半。\n火属性招式的威力会变为1.5倍。
