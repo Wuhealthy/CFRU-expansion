@@ -686,9 +686,9 @@ void Task_OptionMenu(u8 taskId)
         case 1: // exit
             sOptionMenuPtr->loadState++;
             break;
-        case 2: // frame type changed: reload border graphics
-            //只换边框tile不换调色板: 调色板已固定为NB色系, 换型时若重载原版调色板会把界面打回灰红配色
+        case 2: // frame type changed: reload border graphics + its palette
             LoadBgTiles(1, GetUserFrameGraphicsInfo(sOptionMenuPtr->option[MENUITEM_FRAMETYPE])->tiles, 0x120, 0x1AA);
+            LoadPalette(GetUserFrameGraphicsInfo(sOptionMenuPtr->option[MENUITEM_FRAMETYPE])->palette, 0x20, 0x20);
             BufferOptionMenuString(sOptionMenuPtr->cursorPos - sOptionMenuPtr->scrollTop);
             break;
         case 3: // cursor moved (list may have scrolled)
@@ -1044,7 +1044,8 @@ bool8 LoadOptionMenuPalette(void)
         LoadBgTiles(1, GetUserFrameGraphicsInfo(sOptionMenuPtr->option[MENUITEM_FRAMETYPE])->tiles, 0x120, 0x1AA);
         break;
     case 1:
-        LoadPalette(sOptionMenuNBPal1, 0x20, 0x20);
+        //窗口样式(边框类型)用各自的配色, 不受设置菜单 NB 色板影响
+        LoadPalette(GetUserFrameGraphicsInfo(sOptionMenuPtr->option[MENUITEM_FRAMETYPE])->palette, 0x20, 0x20);
         break;
     case 2:
         LoadPalette(sOptionMenuNBPal0, 0x00, 0x20);
