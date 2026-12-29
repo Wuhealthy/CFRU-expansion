@@ -70,6 +70,7 @@ enum EndTurnEffects
 	ET_Lock_On_Timer,
 	ET_Charge_Timer,
 	ET_Slicing_Boost_Timer,
+	ET_Pulse_Aura_Boost_Timer,
 	ET_Magnet_Rise_Timer,
 	ET_Telekinesis_Timer,
 	ET_Heal_Block_Timer,
@@ -948,6 +949,22 @@ u8 TurnBasedEffects(u16 move, u8 bank, struct Pokemon* monAtk)
 					&& lastMove != MOVE_RESONANCEBLADE
 					&& gSpecialMoveFlags[lastMove].gSlicingMoves)
 						gNewBS->SlicingBoost[boostSide][boostMonId] = FALSE;
+				}
+				break;
+
+			case ET_Pulse_Aura_Boost_Timer:
+				//星耀波导：使用了波动／波导类招式（与命中无关）即消耗待触发强化；
+				//星耀波导自身重置的当回合跳过（排除法同共鸣刃）
+				{
+					u32 boostSide = SIDE(gActiveBattler);
+					u32 boostMonId = gBattlerPartyIndexes[gActiveBattler];
+					u16 lastMove = gLastUsedMoves[gActiveBattler];
+
+					if (gNewBS->PulseAuraBoost[boostSide][boostMonId]
+					&& lastMove != MOVE_NONE && lastMove != 0xFFFF
+					&& lastMove != MOVE_STELLARAURAPULSE
+					&& gSpecialMoveFlags[lastMove].gPulseAuraMoves)
+						gNewBS->PulseAuraBoost[boostSide][boostMonId] = FALSE;
 				}
 				break;
 

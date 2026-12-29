@@ -1120,6 +1120,8 @@ gMoveAnimations:
 .word ANIM_DISASTERBLADE		@MOVE_DRAGONBLADE @复用破灾之刃动画
 .word ANIM_AURASPHERE		@MOVE_DIRECTSHOT @复用波导弹(气合弹)动画
 .word ANIM_BULLETPUNCH		@MOVE_AURAPUNCH @复用子弹拳动画
+.word ANIM_STELLARAURAPULSE	@MOVE_STELLARAURAPULSE @专属星耀波导动画
+.word 0x81cd2e0		@MOVE_INCREMENTPUNCH @复用冰冻拳动画
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool
@@ -35041,6 +35043,71 @@ DoHeartSwap:
 SKILLSWAP_TEMPL: objtemplate ANIM_TAG_BLUEGREEN_ORB ANIM_TAG_ELECTRIC_ORBS OAM_NORMAL_16x16 gDummySpriteAnimTable 0x0 0x83E7104 0x80B3A35
 POWERSWAP_TEMPL: objtemplate ANIM_TAG_BLUEGREEN_ORB ANIM_TAG_RED_HEART OAM_NORMAL_16x16 gDummySpriteAnimTable 0x0 0x83E7104 0x80B3A35
 HEARTSWAP_TEMPL: objtemplate ANIM_TAG_BLUEGREEN_ORB ANIM_TAG_RED_HEART OAM_NORMAL_16x16 gDummySpriteAnimTable 0x0 0x83E7104 0x80B3A35
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+.pool
+@;星耀波导: 波导星空背景下星辉般璀璨的银金波导在身前凝聚成光束射出, 命中后金星与波导环层层爆散, 白闪终结
+@;(波导球/光束弹/金星/波导环/冲击模板均为波导弹·纯粹冲击·幸运金星同款已验证组件)
+.global ANIM_STELLARAURAPULSE
+ANIM_STELLARAURAPULSE:
+	loadparticle ANIM_TAG_AURA_SPHERE @波导球(AURA_SPHERE_BALL)
+	loadparticle ANIM_TAG_UNUSED_IMPACT_2 @光束弹(SNIPE_SHOT_BALL)
+	loadparticle ANIM_TAG_THIN_RING @波导冲击环(Template_Ring不自动加载,缺了会画乱码)
+	loadparticle ANIM_TAG_IMPACT @命中弹坑(Template_Hit需要)
+	loadparticle ANIM_TAG_FOCUS_ENERGY @星芒(FW_FORTUNE_STAR的tile)
+	loadparticle ANIM_TAG_GOLD_STARS @金星配色(FW_FORTUNE_STAR的pal)
+	pokespritetoBG bank_target
+	setblends 0x80c
+	@;=== 波导星空背景 ===
+	loadBG1 BG_AURA_SPHERE @波导背景
+	waitbgfadeout
+	launchtask AnimTask_scroll_background 0x5 0x4 0xf700 0x0 0x1 0xffff @背景滚动
+	waitbgfadein
+	@;=== 聚能: 银金星辉波导球凝聚膨大, 金星环绕蓄势 ===
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_AURA_SPHERE 0x0 0xC 0xC 0x7FD8 @;波导球染星银金
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_UNUSED_IMPACT_2 0x0 0xC 0xC 0x7FD8 @;光束弹染星银金
+	launchtask AnimTask_BlendParticle 0x5 0x5 ANIM_TAG_THIN_RING 0x0 0xC 0xC 0x7FD8 @;波导环染星银金
+	playsound2 0x85 SOUND_PAN_ATTACKER @;聚能音(波弹同款)
+	launchtemplate AURA_SPHERE_BALL 0x2 0x5 bank_attacker 0x0 0x10 0x35 0x0 @星辉波导球凝聚
+	pause 0x10
+	call STELLAR_AURA_STARS @金星环绕蓄势
+	pause 0x18
+	@;=== 发射: 星金波导光束射向目标 ===
+	playsoundpanchange 0xBA SOUND_PAN_ATTACKER SOUND_PAN_TARGET 0x2 0x0 @;发射音转目标(波弹同款)
+	launchtemplate SNIPE_SHOT_BALL TEMPLATE_TARGET | 2, 0x3, 0x0 0x0 0x10 @波导光束射出
+	waitanimation
+	@;=== 命中: 金星与波导环层层爆散 ===
+	playsound2 0x74 SOUND_PAN_TARGET @;重击音
+	launchtemplate Template_Hit TEMPLATE_TARGET | 2, 0x4 0x0 0x8 bank_target 0x0
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @第一重波导环
+	pause 0x3
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @第二重波导环
+	pause 0x3
+	launchtemplate Template_Ring TEMPLATE_TARGET | 3, 0x4 0x0 0x0 0x0 0x0 @第三重波导环
+	call STELLAR_AURA_STARS @命中处金星爆散
+	launchtask AnimTask_move_bank 0x2 0x5 bank_target 0x0 0x4 0x18 0x1 @目标被轰飞
+	launchtask AnimTask_screen_shake 0x5 0x3 0x4 0x6 0x1
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x10 0x0 0x7FFF @;白闪终结(纯粹冲击同款)
+	waitanimation
+	launchtask AnimTask_pal_fade 0xa 0x5 PAL_BG 0x1 0x0 0x0 0x0 @;白闪褪回
+	waitanimation
+	call UNSET_SCROLLING_BG
+	waitanimation
+	pokespritefromBG bank_target
+	resetblends
+	endanimation
+
+STELLAR_AURA_STARS:
+	launchtemplate FW_FORTUNE_STAR 0x2 0x4 0x0 0xffe8 0x1a 0x2
+	pause 0x4
+	launchtemplate FW_FORTUNE_STAR 0x2 0x4 0x0 0xe 0x1c 0x1
+	pause 0x4
+	launchtemplate FW_FORTUNE_STAR 0x2 0x4 0x0 0xfffb 0xa 0x2
+	pause 0x4
+	launchtemplate FW_FORTUNE_STAR 0x2 0x4 0x0 0x1c 0x1a 0x3
+	pause 0x4
+	launchtemplate FW_FORTUNE_STAR 0x2 0x4 0x0 0xfff4 0x0 0x1
+	return
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool

@@ -17288,14 +17288,14 @@ const struct BattleMove gBattleMoves[] =
 		.priority = 0,
 		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
 		.z_move_power = 180,
-		.split = SPLIT_PHYSICAL,
+		.split = SPLIT_SPECIAL,
 		.z_move_effect = 0
 	},
 
 	[MOVE_AURAPUNCH] =
 	{
 		.effect = EFFECT_ALWAYS_HIT,
-		.power = 100,
+		.power = 80,
 		.type = TYPE_STEEL,
 		.accuracy = 0,
 		.pp = 10,
@@ -17304,6 +17304,38 @@ const struct BattleMove gBattleMoves[] =
 		.priority = 2,
 		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
 		.z_move_power = 180,
+		.split = SPLIT_PHYSICAL,
+		.z_move_effect = 0
+	},
+
+	[MOVE_STELLARAURAPULSE] =
+	{
+		.effect = EFFECT_HIT_CUSTOM, //攻击目标并设定自身下次波动／波导类招式威力×1.5 (SetPulseAuraBoostFunc)
+		.power = 90,
+		.type = TYPE_STEEL,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 175,
+		.split = SPLIT_SPECIAL,
+		.z_move_effect = 0
+	},
+
+	[MOVE_INCREMENTPUNCH] =
+	{
+		.effect = EFFECT_FREEZE_HIT, //攻击目标, 10%几率冰冻(同冰冻拳, 与下雪无关); 下雪天气威力×1.5由damage_calc.c处理
+		.power = 90,
+		.type = TYPE_ICE,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 10,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.z_move_power = 165,
 		.split = SPLIT_PHYSICAL,
 		.z_move_effect = 0
 	}
@@ -17971,5 +18003,7 @@ const u8 gDynamaxMovePowers[MOVES_COUNT] =
 	[MOVE_JUMPFLYINGKICK] = 190,
 	[MOVE_DRAGONBLADE] = 180,
 	[MOVE_DIRECTSHOT] = 180,
+	[MOVE_STELLARAURAPULSE] = 100,
+	[MOVE_INCREMENTPUNCH] = 110,
 };
 #endif

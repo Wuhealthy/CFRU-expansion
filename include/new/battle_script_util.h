@@ -43,6 +43,7 @@ void PlayAttackAnimationForExplosion(void);
 void CopycatFunc(void);
 void SetRoostFunc(void);
 void SetSlicingBoostFunc(void);
+void SetPulseAuraBoostFunc(void);
 void CaptivateFunc(void);
 void MeFirstFunc(void);
 void LoadPledgeScript(void);

@@ -2944,3 +2944,9 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 
 #org @DESC_AURAPUNCH
 将波导凝聚在拳尖刺\n向对手。必定能够先\n制攻击，且必定会命\n中。
+
+#org @DESC_STELLARAURAPULSE
+将星辉般璀璨的波导\n凝聚成光束射出。下\n次使用的波动或波导\n类招式威力提高50%。
+
+#org @DESC_INCREMENTPUNCH
+有10%的机率会让对\n手陷入冰冻状态。在\n下雪状态下威力提高\n50%。

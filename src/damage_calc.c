@@ -4632,6 +4632,11 @@ static u16 GetBasePower(struct DamageCalc* data)
 				power = (power * 15) / 10;
 			break;
 
+		case MOVE_INCREMENTPUNCH: //增量拳：下雪(冰雹)天气威力1.5倍; 10%冰冻由EFFECT_FREEZE_HIT独立判定, 与天气无关
+			if (gBattleWeather & WEATHER_HAIL_ANY && WEATHER_HAS_EFFECT)
+				power = (power * 15) / 10;
+			break;
+
 		case MOVE_BITEHARDER: //越咬越烈: 连续使用每次威力+20%, 最多+100%(复用MetronomeCounter, 菜单预览按下一次使用的威力显示)
 			if (!useMonAtk)
 			{
@@ -5204,6 +5209,23 @@ static u16 AdjustBasePower(struct DamageCalc* data, u16 power)
 
 		if (gSpecialMoveFlags[move].gSlicingMoves
 		&& gNewBS->SlicingBoost[boostSide][boostMonId])
+			power = (power * 15) / 10;
+	}
+
+	//星耀波导：下次使用的波动／波导类招式威力提升50%（per-mon 待触发状态；end_turn 消费，多段/分击全程生效）
+	{
+		u32 boostMonId, boostSide;
+
+		if (useMonAtk) //AI后备兽预设计算：按该个体计数
+			GetMonIdAndSideByMon(data->monAtk, &boostMonId, &boostSide);
+		else
+		{
+			boostMonId = gBattlerPartyIndexes[bankAtk];
+			boostSide = SIDE(bankAtk);
+		}
+
+		if (gSpecialMoveFlags[move].gPulseAuraMoves
+		&& gNewBS->PulseAuraBoost[boostSide][boostMonId])
 			power = (power * 15) / 10;
 	}
 

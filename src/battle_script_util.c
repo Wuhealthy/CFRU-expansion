@@ -629,6 +629,12 @@ void SetSlicingBoostFunc(void)
 	gNewBS->SlicingBoost[SIDE(gBankAttacker)][gBattlerPartyIndexes[gBankAttacker]] = TRUE;
 }
 
+//星耀波导：命中后置自身下次波动／波导类招式威力提升50%的待触发状态（per-mon，随个体不随槽位）
+void SetPulseAuraBoostFunc(void)
+{
+	gNewBS->PulseAuraBoost[SIDE(gBankAttacker)][gBattlerPartyIndexes[gBankAttacker]] = TRUE;
+}
+
 void CaptivateFunc(void)
 {
 	struct Pokemon *monAttacker, *monTarget;
