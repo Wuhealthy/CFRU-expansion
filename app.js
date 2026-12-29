@@ -726,6 +726,7 @@ const backTopUpdate = () => backTopBtn.classList.toggle("is-shown", window.scrol
 window.addEventListener("scroll", backTopUpdate, { passive: true });
 backTopUpdate();
 let homeState = { q: "", types: new Set(), form: "", sort: { key: "dex", desc: false }, favOnly: false };
+let rankTab = "vote";  // 人气排行页当前页签 (声明提前: 启动 route() 可能直接进 #/rank)
 /* 我的收藏 (localStorage): 精灵 id 集合, 首页卡片/列表行/详情页三处入口同步 */
 const FAV_KEY = "pkdx_favs";
 const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]").map(Number));
@@ -781,6 +782,7 @@ function route() {
   else if (h.startsWith("#/analyze")) renderAnalyze();
   else if (h.startsWith("#/team")) renderTeamTools();
   else if (h.startsWith("#/card")) renderCardMaker(/^#\/card\/(\d+)/.exec(h)?.[1]);
+  else if (h.startsWith("#/rank")) renderRank();
   else if (h.startsWith("#/types")) renderTypes();
   else if (h.startsWith("#/features")) renderFeatures();
   else if (h.startsWith("#/emu")) renderEmulator();
@@ -5152,6 +5154,338 @@ function syncTopbarHeight() {
   if (bar) document.documentElement.style.setProperty("--topbar-h", bar.offsetHeight + "px");
 }
 
+/* ---------------- 人气排行 (B 站 Toy 官方排行榜 SDK) ----------------
+   官方排行榜是「按玩家」的: 每人每榜只保留一个最高分 (只增不减, 同分先到先赢), 共 5 个榜位。
+   本页用两个榜位拼出「收藏宝可梦排行榜」:
+   · board 1 收藏家排行榜: score = 我的卡包里不同卡面数量 (同一宝可梦的不同卡面各算一张)。
+     卡包变化后防抖提交一次 (官方铁律: 按事件提交、榜单读一次后缓存不轮询、超限 307044 指数退避);
+     只增不减, 删除卡不会扣减榜上数字; 旧版按收藏数上报过的分数用 clearScore 一次性迁移。
+   · board 2 宝可梦人气榜: 每人一票官宣收藏里的最爱, score = 票号*10000 + 精灵 id,
+     改票 = 票号+1 (服务器只留最高分, 旧票天然作废, 一人始终一票)。
+     榜单页拉取榜上玩家的票在本地聚合成「宝可梦从多到少」; 玩家少时即全量统计。 */
+const RANK_BOARD_FAV = 1, RANK_BOARD_VOTE = 2;
+const RANK_VOTE_KEY = "pkdx_rank_vote";
+const RANK_CARDSUB_KEY = "pkdx_rank_card_sub";
+const RANK_FAVSUB_KEY_OLD = "pkdx_rank_fav_sub";  // 旧版收藏数口径, 迁移 clearScore 后移除
+const RANK_CACHE_KEY = "pkdx_rank_cache";
+const RANK_LIMIT = 100;           // 每次拉取的榜上人数上限 (服务端可能自行收敛)
+const RANK_SCORE_MAX = 16777215;  // 官方 score 上限 2^24-1
+
+function toySdk() {
+  const sdk = window.toy;
+  return sdk && typeof sdk.isSupport === "function" && typeof sdk.submitScore === "function" ? sdk : null;
+}
+let rankSupportCache = null;
+function rankSupported() {
+  if (rankSupportCache !== null) return Promise.resolve(rankSupportCache);
+  const sdk = toySdk();
+  if (!sdk) { rankSupportCache = false; return Promise.resolve(false); }
+  // 网页版浏览器里 isSupport("submitScore") 也为 true, 但请求要靠 B 站容器转发,
+  // 没有容器 (onContainerChange 不支持) 时只会挂起, 所以容器能力一并作为开关
+  return Promise.all(["submitScore", "getRankList", "onContainerChange"].map(m => sdk.isSupport(m).catch(() => false)))
+    .then(r => (rankSupportCache = r.every(Boolean)))
+    .catch(() => (rankSupportCache = false));
+}
+function rankDelay(ms) { return new Promise(r => setTimeout(r, ms)); }
+/* 超时护栏: 网页版没有 B 站容器, 榜单请求可能挂起不返回 */
+function rankTimeout(p, ms = 15000) {
+  return Promise.race([p, rankDelay(ms).then(() => { throw { type: "timeout", message: "连接 B 站超时" }; })]);
+}
+/* 官方铁律: 超限(307044)指数退避后重试一次, 不原样立即重试 */
+async function rankCall(fn) {
+  for (let i = 0; ; i++) {
+    try {
+      return await rankTimeout(Promise.resolve().then(fn));
+    } catch (e) {
+      const limited = e && (e.code === 307044 || e.code === "307044");
+      if (!limited || i >= 1) throw e;
+      await rankDelay(1500 * (i + 1) + Math.random() * 800);
+    }
+  }
+}
+function rankErrText(e) {
+  if (e && (e.code === 307044 || e.code === "307044")) return "请求太频繁啦，B 站排行榜要休息一会儿，稍后再点「刷新」";
+  if (e && e.type === "timeout") return "连接 B 站超时（网页版环境不可用，请在 B 站 App 内打开）";
+  return (e && e.message) ? `排行榜请求失败：${e.message}` : "排行榜请求失败";
+}
+/* 榜单条目字段在 SDK 里未定型, 防御性归一化 */
+function rankNormEntry(e) {
+  const u = (e && (e.user || e.userInfo)) || {};
+  return {
+    score: Math.max(0, Math.round(+((e && e.score) || 0))),
+    name: u.nickname || u.name || u.uname || (e && e.nickname) || "训练家",
+    avatar: u.avatar || u.avatarUrl || u.face || (e && e.avatar) || "",
+  };
+}
+async function rankFetch(board) {
+  const sdk = toySdk();
+  if (!sdk) throw { type: "unsupported", message: "当前环境不支持排行榜" };
+  try {
+    const info = await rankCall(() => sdk.getRankInfo({ board, period: "all", limit: RANK_LIMIT }));
+    return { total: (info && +info.total) || 0, list: ((info && info.list) || []).map(rankNormEntry) };
+  } catch (e) {
+    // 旧版宿主页面不支持 withTotal 时退回 getRankList
+    if (e && /not.?supported|unsupported/i.test((e.message || "") + (e.type || ""))) {
+      const list = await rankCall(() => sdk.getRankList({ board, period: "all", limit: RANK_LIMIT }));
+      const arr = Array.isArray(list) ? list : (list && list.list) || [];
+      return { total: 0, list: arr.map(rankNormEntry) };
+    }
+    throw e;
+  }
+}
+/* 榜单缓存 (sessionStorage): 进入页面读一次, 之后手动刷新, 不轮询 */
+let rankCache = null;
+try { rankCache = JSON.parse(sessionStorage.getItem(RANK_CACHE_KEY) || "null"); } catch (_) { rankCache = null; }
+function rankCacheSave() { try { sessionStorage.setItem(RANK_CACHE_KEY, JSON.stringify(rankCache)); } catch (_) {} }
+
+/* 卡包变化 → 不同卡面数上榜 (4s 防抖, 较上次已上报值上涨才提交, 省 B 站额度) */
+function rankCardCount() {
+  const seen = new Set();
+  for (const c of gachaLoadAlbum()) seen.add(c.id + ":" + c.style);  // 不同卡面 = 宝可梦×卡面样式
+  return seen.size;
+}
+let rankCardTimer = 0;
+function scheduleCardRankSubmit() {
+  if (!toySdk()) return;
+  clearTimeout(rankCardTimer);
+  rankCardTimer = setTimeout(rankSubmitCardCount, 4000);
+}
+async function rankSubmitCardCount() {
+  const sdk = toySdk();
+  const n = rankCardCount();
+  const last = +localStorage.getItem(RANK_CARDSUB_KEY) || 0;
+  if (!sdk || n <= 0 || n <= last) return false;
+  try {
+    // 迁移: 旧版按收藏数上报过的只能先清掉自己的榜 1 分数再重新上报 (只增不减)
+    const old = +localStorage.getItem(RANK_FAVSUB_KEY_OLD) || 0;
+    if (old) {
+      await rankCall(() => sdk.clearScore([RANK_BOARD_FAV]));
+      localStorage.removeItem(RANK_FAVSUB_KEY_OLD);
+    }
+    await rankCall(() => sdk.submitScore({ board: RANK_BOARD_FAV, score: n }));
+    localStorage.setItem(RANK_CARDSUB_KEY, String(n));
+    if (rankTab === "fav") rankRenderData();  // 自动上报成功时同页就地更新按钮/提示
+    return true;
+  } catch (_) { return false; }  // 失败静默: 排行榜页有手动「上报」兜底
+}
+window.rankPushFav = function (btn) {
+  if (btn) { btn.disabled = true; btn.textContent = "上报中…"; }
+  rankSubmitCardCount().then(ok => {
+    if (ok && rankTab === "fav") rankRenderData();
+    else if (btn) { btn.disabled = false; btn.textContent = "上报我的卡包"; }
+  });
+};
+
+/* 宝可梦人气榜: 票面 score = 票号*10000 + 精灵 id */
+function rankMyVote() {
+  try {
+    const v = JSON.parse(localStorage.getItem(RANK_VOTE_KEY) || "null");
+    if (v && v.seq >= 1 && SPECIES_BY_ID[v.id]) return v;
+  } catch (_) {}
+  return null;
+}
+function rankAggregateVotes(list) {
+  const tally = new Map();
+  let voters = 0;
+  for (const en of list) {
+    const spId = en.score % 10000, seq = Math.floor(en.score / 10000);
+    if (seq < 1 || !SPECIES_BY_ID[spId]) continue;  // 非票面数据跳过
+    voters++;
+    const t = tally.get(spId) || { sp: SPECIES_BY_ID[spId], votes: 0 };
+    t.votes++;
+    tally.set(spId, t);
+  }
+  const rows = [...tally.values()].sort((a, b) => b.votes - a.votes || a.sp.dex - b.sp.dex || a.sp.id - b.sp.id);
+  return { rows, voters };
+}
+let rankVoting = false;
+window.rankVote = async function (spId, btn) {
+  const sdk = toySdk();
+  const s = SPECIES_BY_ID[spId];
+  if (!sdk || !s || rankVoting) return;
+  const cur = rankMyVote();
+  const seq = Math.min((RANK_SCORE_MAX / 10000) | 0, (cur ? cur.seq : 0) + 1);  // score 上限护栏
+  rankVoting = true;
+  if (btn) { btn.disabled = true; btn.textContent = "投票中…"; }
+  try {
+    await rankCall(() => sdk.submitScore({ board: RANK_BOARD_VOTE, score: seq * 10000 + spId }));
+    localStorage.setItem(RANK_VOTE_KEY, JSON.stringify({ id: spId, seq }));
+    hidePopup();
+    rankCache.vote = null; rankCacheSave();  // 榜单里我的旧票已作废, 拉最新
+    rankRefresh();
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = "再试一次"; }
+    const box = document.getElementById("rank-vote-err");
+    if (box) { box.textContent = rankErrText(e); box.classList.remove("hidden"); }
+  } finally { rankVoting = false; }
+};
+/* 投票弹窗: 从我的收藏里选一只官宣 */
+function rankVoteRows(q) {
+  const cur = rankMyVote();
+  const needle = toHans(q || "").trim().toLowerCase();
+  const num = needle.replace(/^[#＃]/, "").replace(/^0+(?=\d)/, "");
+  return [...favs].map(id => SPECIES_BY_ID[id]).filter(Boolean)
+    .sort((a, b) => a.dex - b.dex || a.id - b.id)
+    .filter(s => !needle || speciesName(s).toLowerCase().includes(needle) || String(s.dex) === num)
+    .map(s => `
+      <div class="rank-vote-item${cur && cur.id === s.id ? " cur" : ""}" onclick="rankVote(${s.id}, this)">
+        ${spriteCanvas("icon", s.id)}
+        <span class="nm">${esc(speciesName(s))}</span>
+        ${s.formLabel ? `<span class="form-badge">${esc(s.formLabel)}</span>` : ""}
+        <span class="muted">${fmtDex(s.dex)}</span>
+      </div>`)
+    .join("");
+}
+window.rankVoteFilter = function (q) {
+  const list = document.getElementById("rank-vote-list");
+  if (list) { list.innerHTML = rankVoteRows(q); mountSprites(list); }
+};
+window.rankVotePickerOpen = function () {
+  if (!favs.size) {
+    showPopup(`<h2>官宣最爱宝可梦</h2>
+      <div class="mv-desc">先去图鉴收藏 ♡ 至少一只宝可梦，再来官宣你的最爱！</div>
+      <div class="daily-pop-actions">
+        <button type="button" class="cm-btn ghost" onclick="hidePopup()">知道了</button>
+        <button type="button" class="cm-btn" onclick="hidePopup();location.hash='#/'">去图鉴收藏</button>
+      </div>`);
+    return;
+  }
+  showPopup(`<h2>官宣我的最爱宝可梦</h2>
+    <div class="mv-desc">每位训练家一票，投给收藏里最爱的那只；投错了随时可以改票。</div>
+    ${searchBox("rank-vote-q", "搜索我的收藏", "")}
+    <div id="rank-vote-list" class="rank-vote-list">${rankVoteRows("")}</div>
+    <div id="rank-vote-err" class="rank-vote-err hidden"></div>
+    <div class="rank-vote-foot">只显示收藏过的宝可梦 · 回图鉴点卡片右上角 ♡ 可补充收藏</div>`);
+  mountSprites(popup);
+  const inp = document.getElementById("rank-vote-q");
+  if (inp) inp.addEventListener("input", () => rankVoteFilter(inp.value));
+};
+
+/* 排行榜页 */
+function renderRank() {
+  app.innerHTML = `<div class="rank-page">
+    <div class="page-title">人气排行</div>
+    <div class="page-sub">和全站玩家一起排的榜单：把你收藏里最爱的宝可梦「官宣」出来，看看哪些宝可梦被最多训练家喜爱；也可以晒晒卡包里的收藏。数据由 B 站官方排行榜记录。</div>
+    <div class="rank-tabs">
+      <button type="button" class="rank-tab${rankTab === "vote" ? " on" : ""}" onclick="rankSetTab('vote')">🔥 宝可梦人气榜</button>
+      <button type="button" class="rank-tab${rankTab === "fav" ? " on" : ""}" onclick="rankSetTab('fav')">👑 收藏家排行榜</button>
+    </div>
+    <div id="rank-body"><div class="rank-loading">加载中…</div></div>
+    <div class="rank-notes">
+      <p>· 「宝可梦人气榜」统计榜上玩家的「最爱官宣」票，展示前 ${RANK_LIMIT} 名玩家的记录，参与的人越多越接近全站真实人气。</p>
+      <p>· 「收藏家排行榜」按卡包内不同卡面的数量排名（同一宝可梦的不同卡面各算一张）；只增不减，删除卡不会扣减已上榜的数字。</p>
+      <p>· 榜单来自 B 站官方排行榜（Toy），需在 B 站 App 内打开本页使用；拉取一次后缓存，点「刷新」手动更新。</p>
+    </div>
+  </div>`;
+  renderRankBody();
+}
+window.rankSetTab = function (t) {
+  if (rankTab === t) return;
+  rankTab = t;
+  renderRank();
+};
+function renderRankBody() {
+  const body = document.getElementById("rank-body");
+  if (!body) return;
+  rankSupported().then(ok => {
+    if (!document.getElementById("rank-body")) return;  // 期间已切走
+    if (!ok) {
+      body.innerHTML = `<div class="rank-unsupported">🎮 排行榜要在 <b>B 站 App</b> 里打开「火红物语」才能玩：<br>先去抽卡攒卡包、在图鉴里收藏 ♡ 喜欢的宝可梦，再来上榜！</div>`;
+      return;
+    }
+    rankCache = rankCache || {};
+    if (!rankCache[rankTab]) rankRefresh();
+    else rankRenderData();
+  });
+}
+window.rankRefresh = function () {
+  const tab = rankTab;
+  const body = document.getElementById("rank-body");
+  if (body) body.innerHTML = `<div class="rank-loading">榜单加载中…</div>`;
+  const board = tab === "vote" ? RANK_BOARD_VOTE : RANK_BOARD_FAV;
+  rankFetch(board).then(data => {
+    rankCache = rankCache || {};
+    rankCache[tab] = { total: data.total, list: data.list, ts: Date.now() };
+    rankCacheSave();
+    if (rankTab === tab) rankRenderData();
+  }).catch(e => {
+    if (rankTab !== tab) return;
+    if (body) body.innerHTML = `<div class="rank-error">😥 ${esc(rankErrText(e))}</div>
+      <div class="rank-retry"><button type="button" class="cm-btn ghost" onclick="rankRefresh()">重试</button></div>`;
+  });
+};
+const RANK_MEDALS = ["🥇", "🥈", "🥉"];
+function rankRowHTML(i, inner, onclick) {
+  return `<div class="rank-row${i < 3 ? " top" : ""}"${onclick ? ` onclick="${onclick}"` : ""}>
+    <span class="rk">${RANK_MEDALS[i] || i + 1}</span>${inner}</div>`;
+}
+function rankVoteHTML() {
+  const c = rankCache.vote;
+  const { rows, voters } = rankAggregateVotes(c.list);
+  const max = rows.length ? rows[0].votes : 0;
+  const my = rankMyVote();
+  const mySp = my && SPECIES_BY_ID[my.id];
+  const list = rows.length ? rows.map((r, i) => rankRowHTML(i, `
+      ${spriteCanvas("icon", r.sp.id)}
+      <div class="ri">
+        <div class="nm">${esc(speciesName(r.sp))}${r.sp.formLabel ? ` <span class="form-badge">${esc(r.sp.formLabel)}</span>` : ""}</div>
+        <div class="bar"><i style="width:${Math.max(6, Math.round(r.votes / max * 100))}%"></i></div>
+      </div>
+      <div class="rv"><b>${r.votes}</b> 票</div>`, `location.hash='#/p/${r.sp.id}'`)).join("")
+    : `<div class="rank-empty">还没有训练家官宣最爱。收藏 ♡ 宝可梦，投出全站第一票！</div>`;
+  return `<div class="rank-head">
+      <span class="muted">已计入 <b>${voters}</b> 位玩家的票${c.total > voters ? ` · 榜上共 ${c.total} 人` : ""}</span>
+      <button type="button" class="rank-refresh" onclick="rankRefresh()">🔄 刷新</button>
+    </div>
+    <div class="rank-myvote">
+      <div class="rmi">
+        ${mySp ? spriteCanvas("icon", mySp.id) + `<div class="t"><b>${esc(speciesName(mySp))}</b><span class="muted">我投的 · 第 ${my.seq} 票</span></div>`
+               : `<div class="t muted">你还没投过票，选一只收藏里的最爱官宣吧！</div>`}
+      </div>
+      <button type="button" class="cm-btn" onclick="rankVotePickerOpen()">${my ? "改投一票" : "去投票"}</button>
+    </div>
+    <div class="rank-list">${list}</div>`;
+}
+function rankFavHTML() {
+  const c = rankCache.fav;
+  const n = rankCardCount();
+  const last = +localStorage.getItem(RANK_CARDSUB_KEY) || 0;
+  const list = c.list.length ? c.list.map((en, i) => rankRowHTML(i, `
+      <span class="ra">${en.avatar ? `<img src="${esc(en.avatar)}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<span class="pokeball"></span>`}</span>
+      <div class="ri"><div class="nm">${esc(en.name)}</div></div>
+      <div class="rv"><b>${en.score}</b> 张</div>`)).join("")
+    : `<div class="rank-empty">还没有训练家上榜。去抽卡收集卡面，点「上报」抢先登榜！</div>`;
+  return `<div class="rank-head">
+      <span class="muted">展示前 ${c.list.length} 名${c.total > c.list.length ? ` · 榜上共 ${c.total} 人` : ""}</span>
+      <button type="button" class="rank-refresh" onclick="rankRefresh()">🔄 刷新</button>
+    </div>
+    <div class="rank-myvote">
+      <div class="rmi">
+        <div class="t"><b>${n}</b> 张<span class="muted">不同卡面 · <a href="#/album">我的卡包</a>${last ? ` · 已上报 ${last}` : ""}<i id="rank-my-rank"></i></span></div>
+      </div>
+      ${n > last ? `<button type="button" class="cm-btn" onclick="rankPushFav(this)">上报我的卡包</button>`
+                 : `<span class="muted rank-fav-hint">${n ? "已同步 ✓" : "抽到卡面后自动上涨上报"}</span>`}
+    </div>
+    <div class="rank-list">${list}</div>`;
+}
+function rankRenderData() {
+  const body = document.getElementById("rank-body");
+  if (!body) return;
+  body.innerHTML = rankTab === "vote" ? rankVoteHTML() : rankFavHTML();
+  mountSprites(body);
+  if (rankTab === "fav") rankFetchMyRank();
+}
+/* 收藏家榜补充我的全站排名 (拉不到就不显示) */
+function rankFetchMyRank() {
+  const sdk = toySdk();
+  if (!sdk) return;
+  rankCall(() => sdk.getMyRank({ board: RANK_BOARD_FAV, period: "all" })).then(r => {
+    const el = document.getElementById("rank-my-rank");
+    const rk = r && (r.rank || r.myRank);
+    if (el && rk) el.textContent = ` · 全站第 ${rk} 名`;
+  }).catch(() => {});
+}
+
 /* ---------------- 启动 ---------------- */
 window.addEventListener("error", e => {
   console.error(e.message);
@@ -5328,6 +5662,7 @@ function gachaSaveAlbum(a) {
   albumCache = a;
   gachaRarityByDex = null;  // 按图鉴号聚合的稀有度索引随收集册变化重建
   localStorage.setItem(GACHA_ALBUM_KEY, JSON.stringify(a));
+  scheduleCardRankSubmit();  // 不同卡面数上涨时延迟上报到 B 站收藏家排行榜
 }
 var gachaRarityByDex = null;
 var GACHA_RARITY_ORDER = { EX: 4, UR: 3, SR: 2, R: 1, N: 0 };
@@ -5672,6 +6007,8 @@ function renderSync() {
     { k: "pkdx_theme", label: "主题" },
     { k: "pkdx_lang", label: "语言" },
     { k: "pkdx_dex_view", label: "图鉴视图" },
+    { k: "pkdx_rank_vote", label: "最爱一票" },
+    { k: "pkdx_rank_card_sub", label: "已上报卡面数" },
   ];
   emuCollectSync().then(emu => {
     const el = document.getElementById("sync-emu-stat");
