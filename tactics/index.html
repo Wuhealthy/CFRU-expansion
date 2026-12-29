@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ee1515">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="宝可战棋">
+<title>宝可战棋 · 火红物语</title>
+<link rel="stylesheet" href="../pokedex_site/style.css?v=1">
+<link rel="stylesheet" href="tactics.css?v=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%236a9cd5'/><rect x='14' y='14' width='32' height='32' rx='4' fill='%2363bc5a'/><rect x='54' y='14' width='32' height='32' rx='4' fill='%23ff9d55'/><rect x='14' y='54' width='32' height='32' rx='4' fill='%234d90d5'/><rect x='54' y='54' width='32' height='32' rx='4' fill='%23f4d23c'/></svg>">
+<script src="https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <span class="pokeball"></span>
+    <span class="brand-name">宝可战棋</span>
+    <span class="brand-theme" title="日间 / 夜间 / 护眼">
+      <button type="button" data-theme-btn="light" onclick="event.preventDefault();setTheme('light')">☀</button><button type="button" data-theme-btn="dark" onclick="event.preventDefault();setTheme('dark')">🌙</button><button type="button" data-theme-btn="sepia" onclick="event.preventDefault();setTheme('sepia')">🍃</button>
+    </span>
+    <span class="brand-sub">火红物语</span>
+  </a>
+  <nav class="nav">
+    <a href="#/" data-nav="home">开始界面</a>
+    <a href="#/box" data-nav="box">宝可梦仓库</a>
+    <a href="#/rank" data-nav="rank">玩家排行榜</a>
+  </nav>
+</header>
+<main id="app">
+  <div class="skeleton"><div class="page-title">宝可战棋加载中…</div><div class="page-sub">正在读取火红物语图鉴数据与精灵图</div></div>
+</main>
+<nav class="bottom-nav">
+  <a href="#/" data-bnav="home"><span class="pokeball bn-ico"></span>开始</a>
+  <a href="#/box" data-bnav="box"><span class="bn-ico">🎒</span>仓库</a>
+  <a href="#/rank" data-bnav="rank"><span class="bn-ico">🏆</span>排行</a>
+</nav>
+<div id="popup-mask" class="popup-mask hidden"><div id="popup" class="popup"></div></div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<script src="../pokedex_site/data/data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+/* 宝可战棋 · 仅补充战棋棋盘与操作区样式，其余完全复用 pokedex_site/style.css 的 GBA 主题 */
+
+/* ---------- 开始界面 ---------- */
+.tac-hero {
+  background: var(--card); border: 2px solid #393939; border-radius: var(--radius);
+  padding: 22px 18px; text-align: center; margin-bottom: 14px;
+  box-shadow: 0 2px 10px var(--shadow);
+}
+.tac-hero h1 {
+  font-size: clamp(26px, 7vw, 38px); font-weight: 900; letter-spacing: 6px;
+  color: var(--accent); margin: 8px 0 4px; text-shadow: 2px 2px 0 #39393922;
+}
+.tac-hero .page-sub { margin-bottom: 0; }
+.tac-badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
+.tac-badge {
+  font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  background: var(--nav-hover); border: 1px solid var(--line); color: var(--muted);
+}
+.tac-badge.on { color: #1c7c2c; background: var(--chart-atk2-bg); border-color: #1c7c2c66; }
+.tac-badge.off { color: #c0392b; background: var(--chart-atk05-bg); border-color: #c0392b66; }
+.tac-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.tac-block { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.tac-block h2 { font-size: 17px; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; gap: 6px; }
+.tac-block h2::before {
+  content: ""; width: 14px; height: 14px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 50% 50%, #fff 0 24%, transparent 26%),
+              linear-gradient(to bottom, #f5f5f5 0 44%, #2d2d2d 44% 54%, var(--accent) 54% 100%);
+  border: 1.5px solid #2d2d2d;
+}
+.tac-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+.tac-stat { background: var(--nav-hover); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 8px 10px; }
+.tac-stat b { display: block; font-size: 18px; color: var(--accent); }
+.tac-stat span { font-size: 11px; color: var(--muted); }
+.tac-cloud {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  background: var(--nav-hover); border: 1px solid var(--line-soft);
+  border-radius: var(--radius); padding: 8px 10px; font-size: 12px; margin-bottom: 12px;
+}
+.tac-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--chip-gray); margin-right: 5px; }
+.tac-dot.ok { background: #22c55e; }
+.tac-dot.warn { background: #e8a33d; }
+.tac-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tac-actions .cm-btn { flex: 1 1 130px; }
+.tac-note { font-size: 12px; color: var(--muted); line-height: 1.7; margin-top: 10px; }
+
+/* ---------- 棋盘 ---------- */
+.tac-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; margin-bottom: 10px;
+}
+.tac-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tac-chip {
+  padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: var(--nav-hover); border: 1px solid var(--line); color: var(--ink);
+}
+.tac-chip.turn-player { background: var(--chart-atk2-bg); border-color: #1c7c2c; color: var(--chart-atk2-ink); }
+.tac-chip.turn-enemy { background: var(--chart-atk05-bg); border-color: #c0392b; color: var(--chart-atk05-ink); }
+.tac-board-wrap { display: flex; justify-content: center; }
+.tac-board {
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;
+  width: min(100%, 520px); aspect-ratio: 1;
+  padding: 4px; border: 2px solid #393939; border-radius: var(--radius);
+  background: var(--bar-track); touch-action: manipulation;
+}
+.tac-tile {
+  position: relative; border-radius: 1px; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; user-select: none; border: 1px solid rgba(57,57,57,.22);
+}
+.tac-tile.plain { background: #9ec98a; }
+.tac-tile.grass { background: #5fae5b; }
+.tac-tile.water { background: #6aa9e0; }
+.tac-tile.rock { background: #8e98a4; cursor: not-allowed; }
+.tac-tile.lava { background: #e07a45; }
+.tac-tile::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.tac-tile.move::after { background: rgba(58, 90, 156, .35); box-shadow: inset 0 0 0 2px #3a5a9c; }
+.tac-tile.atk::after { background: rgba(238, 21, 21, .28); box-shadow: inset 0 0 0 2px #ee1515; }
+.tac-tile.sel::after { box-shadow: inset 0 0 0 3px #f6eec5, inset 0 0 0 5px #ee1515; }
+.tac-tile.preview::after { background: rgba(238, 21, 21, .42); box-shadow: inset 0 0 0 2px #ee1515; }
+.tac-tile.unit { cursor: pointer; }
+.tac-tile.unit.enemy { cursor: crosshair; }
+.tac-tile canvas {
+  width: 92%; height: 92%; object-fit: contain;
+  position: relative; z-index: 2; pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.35));
+}
+.tac-tile.enemy canvas { transform: scaleX(-1); }
+.tac-hp {
+  position: absolute; left: 3px; right: 3px; bottom: 2px; height: 4px; z-index: 3;
+  background: #39393999; border-radius: 1px; overflow: hidden;
+}
+.tac-hp i { display: block; height: 100%; background: #3ec76a; }
+.tac-hp i.low { background: #f0ad4e; }
+.tac-hp i.crit { background: #ee1515; }
+.tac-flag {
+  position: absolute; top: 1px; left: 2px; z-index: 3;
+  font-size: 9px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000;
+}
+.tac-acted { opacity: .55; }
+.tac-legend {
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  margin-top: 8px; font-size: 11px; color: var(--muted);
+}
+.tac-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.tac-sw { width: 11px; height: 11px; display: inline-block; border: 1px solid #39393955; }
+
+/* ---------- 指令 / 日志 / 队伍 ---------- */
+.tac-panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-top: 10px; }
+.tac-panel-title { font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tac-moves { display: flex; flex-wrap: wrap; gap: 6px; }
+.tac-move {
+  text-align: left; padding: 6px 10px; border-radius: var(--radius);
+  border: 1px solid #393939; background: var(--nav-hover); color: var(--ink);
+  font-size: 12px; font-weight: 700; min-width: 112px; cursor: pointer;
+}
+.tac-move:hover { background: var(--nav-active-bg); }
+.tac-move.on { background: var(--nav-active-bg); outline: 2px solid var(--accent); }
+.tac-move small { display: block; font-size: 10px; font-weight: 600; color: var(--muted); }
+.tac-log {
+  max-height: 120px; overflow-y: auto; background: var(--nav-hover);
+  border: 1px solid var(--line-soft); border-radius: var(--radius);
+  padding: 8px 10px; font-size: 12px; color: var(--muted);
+}
+.tac-log div + div { margin-top: 3px; }
+.tac-log b { color: var(--ink); }
+.tac-team { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tac-unit {
+  display: flex; align-items: center; gap: 8px; flex: 1 1 150px; min-width: 150px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 8px;
+}
+.tac-unit.on { outline: 2px solid var(--accent); }
+.tac-unit.dead { opacity: .45; }
+.tac-unit canvas { width: 38px; height: 38px; }
+.tac-unit .nm { font-size: 12.5px; font-weight: 800; }
+.tac-unit .hp-mini { height: 4px; background: var(--bar-track); border: 1px solid var(--line-soft); margin-top: 3px; }
+.tac-unit .hp-mini i { display: block; height: 100%; background: #3ec76a; }
+
+/* ---------- 仓库 / 排行榜 ---------- */
+.tac-box-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.tac-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
+.tac-card-grid .mon-card.locked { opacity: .35; filter: grayscale(1); cursor: default; }
+.tac-card-grid .mon-card.in-team { outline: 2px solid var(--accent); }
+.tac-card-grid .mon-card canvas { width: 68px; height: 64px; }
+.tac-mvtag { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+.tac-mvtag b { color: var(--accent); }
+.rank-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.rank-tab {
+  flex: 1 1 150px; padding: 9px 12px; border-radius: var(--radius);
+  border: 2px solid #393939; background: var(--card); color: var(--muted); font-weight: 800; cursor: pointer;
+}
+.rank-tab.on { background: var(--nav-active-bg); color: var(--accent); }
+.rank-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); margin-bottom: 6px; }
+.rank-row.top { border-color: var(--accent); background: var(--nav-active-bg); }
+.rank-no { width: 28px; text-align: center; font-weight: 900; color: var(--accent); }
+.rank-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: var(--nav-hover); }
+.rank-name { flex: 1; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-score { font-weight: 900; color: var(--accent); }
+.rank-empty { text-align: center; color: var(--muted); padding: 36px 12px; background: var(--card); border: 1px solid var(--line); }
+
+/* ---------- 弹窗内补充 ---------- */
+.tac-detail { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.tac-detail canvas { width: 96px; height: 88px; }
+.tac-stats { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+.tac-stats div { background: var(--nav-hover); border: 1px solid var(--line-soft); padding: 5px; font-size: 12px; }
+.tac-stats b { display: block; color: var(--accent); font-size: 14px; }
+.tac-movelist { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+.tac-movelist .detail-move { background: var(--nav-hover); border: 1px solid var(--line-soft); padding: 6px 8px; font-size: 12px; }
+.tac-toast {
+  position: fixed; bottom: calc(24px + env(safe-area-inset-bottom, 0)); left: 50%; transform: translateX(-50%);
+  z-index: 120; max-width: 90vw; padding: 9px 16px; border-radius: var(--radius);
+  background: var(--card); border: 2px solid #393939; color: var(--ink);
+  box-shadow: 0 4px 16px var(--shadow-strong); font-size: 13px; font-weight: 800; text-align: center;
+}
+.tac-toast.err { border-color: var(--accent); }
+.tac-toast.ok { border-color: #22c55e; }
+
+@media (max-width: 600px) {
+  .tac-hero { padding: 16px 10px; }
+  .tac-block { padding: 12px; }
+  #app { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0)); }
+}
