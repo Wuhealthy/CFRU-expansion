@@ -1,4 +1,4 @@
-# 部署「宝可战棋」到独立 tactics-pages 分支 (不改动 CFRU-expansion 现有 gh-pages / Pages 源)
+﻿# 部署「宝可战棋」到独立 tactics-pages 分支 (不改动 CFRU-expansion 现有 gh-pages / Pages 源)
 $ErrorActionPreference = "Continue"
 
 Add-Type -TypeDefinition @'
@@ -58,9 +58,10 @@ New-Item -ItemType Directory (Join-Path $deploy "data") | Out-Null
 New-Item -ItemType Directory (Join-Path $deploy "sprites") | Out-Null
 Copy-Item (Join-Path $siteSrc "index.html"), (Join-Path $siteSrc "tactics.css"), (Join-Path $siteSrc "app.js") $deploy -Force
 Copy-Item (Join-Path $px "style.css") (Join-Path $deploy "style.css") -Force
-Copy-Item (Join-Path $px "data" "data.js") (Join-Path $deploy "data" "data.js") -Force
+Copy-Item (Join-Path (Join-Path $px "data") "data.js") (Join-Path $deploy "data\data.js") -Force
 # 前 28 号精灵图全部位于 bundle_0.js (SPRITE_CHUNK=64)
-Copy-Item (Join-Path $px "sprites" "bundle_0.js"), (Join-Path $px "sprites" "manifest.json") (Join-Path $deploy "sprites") -Force
+$pxSpr = Join-Path $px "sprites"
+Copy-Item (Join-Path $pxSpr "bundle_0.js"), (Join-Path $pxSpr "manifest.json") (Join-Path $deploy "sprites") -Force
 
 # 将源码里的相对引用改为部署根目录路径
 $indexPath = Join-Path $deploy "index.html"
