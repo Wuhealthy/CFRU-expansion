@@ -734,7 +734,6 @@ window.toggleFavUI = function (id) {
   if (favs.has(id)) favs.delete(id); else favs.add(id);
   localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
   document.querySelectorAll(`[data-fav="${id}"]`).forEach(el => el.classList.toggle("on", favs.has(id)));
-  scheduleFavRankSubmit();                  // 收藏数上涨时延迟上报到 B 站收藏家排行榜
   if (homeState.favOnly) renderDexArea();   // 仅看收藏模式下, 取消收藏的卡片实时移出
 };
 window.setFavOnly = function () {
@@ -5158,14 +5157,16 @@ function syncTopbarHeight() {
 /* ---------------- 人气排行 (B 站 Toy 官方排行榜 SDK) ----------------
    官方排行榜是「按玩家」的: 每人每榜只保留一个最高分 (只增不减, 同分先到先赢), 共 5 个榜位。
    本页用两个榜位拼出「收藏宝可梦排行榜」:
-   · board 1 收藏家排行榜: score = 收藏数量。收藏增加后防抖提交一次 (官方铁律: 按事件提交、
-     榜单读一次后缓存不轮询、超限 307044 指数退避); 只增不减, 取消收藏不会扣减榜上数字。
+   · board 1 收藏家排行榜: score = 我的卡包里不同卡面数量 (同一宝可梦的不同卡面各算一张)。
+     卡包变化后防抖提交一次 (官方铁律: 按事件提交、榜单读一次后缓存不轮询、超限 307044 指数退避);
+     只增不减, 删除卡不会扣减榜上数字; 旧版按收藏数上报过的分数用 clearScore 一次性迁移。
    · board 2 宝可梦人气榜: 每人一票官宣收藏里的最爱, score = 票号*10000 + 精灵 id,
      改票 = 票号+1 (服务器只留最高分, 旧票天然作废, 一人始终一票)。
      榜单页拉取榜上玩家的票在本地聚合成「宝可梦从多到少」; 玩家少时即全量统计。 */
 const RANK_BOARD_FAV = 1, RANK_BOARD_VOTE = 2;
 const RANK_VOTE_KEY = "pkdx_rank_vote";
-const RANK_FAVSUB_KEY = "pkdx_rank_fav_sub";
+const RANK_CARDSUB_KEY = "pkdx_rank_card_sub";
+const RANK_FAVSUB_KEY_OLD = "pkdx_rank_fav_sub";  // 旧版收藏数口径, 迁移 clearScore 后移除
 const RANK_CACHE_KEY = "pkdx_rank_cache";
 const RANK_LIMIT = 100;           // 每次拉取的榜上人数上限 (服务端可能自行收敛)
 const RANK_SCORE_MAX = 16777215;  // 官方 score 上限 2^24-1
@@ -5237,29 +5238,41 @@ let rankCache = null;
 try { rankCache = JSON.parse(sessionStorage.getItem(RANK_CACHE_KEY) || "null"); } catch (_) { rankCache = null; }
 function rankCacheSave() { try { sessionStorage.setItem(RANK_CACHE_KEY, JSON.stringify(rankCache)); } catch (_) {} }
 
-/* 收藏变化 → 收藏数上榜 (4s 防抖, 较上次已上报值上涨才提交, 省 B 站额度) */
-let rankFavTimer = 0;
-function scheduleFavRankSubmit() {
-  if (!toySdk()) return;
-  clearTimeout(rankFavTimer);
-  rankFavTimer = setTimeout(rankSubmitFavCount, 4000);
+/* 卡包变化 → 不同卡面数上榜 (4s 防抖, 较上次已上报值上涨才提交, 省 B 站额度) */
+function rankCardCount() {
+  const seen = new Set();
+  for (const c of gachaLoadAlbum()) seen.add(c.id + ":" + c.style);  // 不同卡面 = 宝可梦×卡面样式
+  return seen.size;
 }
-async function rankSubmitFavCount() {
+let rankCardTimer = 0;
+function scheduleCardRankSubmit() {
+  if (!toySdk()) return;
+  clearTimeout(rankCardTimer);
+  rankCardTimer = setTimeout(rankSubmitCardCount, 4000);
+}
+async function rankSubmitCardCount() {
   const sdk = toySdk();
-  const n = favs.size;
-  const last = +localStorage.getItem(RANK_FAVSUB_KEY) || 0;
+  const n = rankCardCount();
+  const last = +localStorage.getItem(RANK_CARDSUB_KEY) || 0;
   if (!sdk || n <= 0 || n <= last) return false;
   try {
+    // 迁移: 旧版按收藏数上报过的只能先清掉自己的榜 1 分数再重新上报 (只增不减)
+    const old = +localStorage.getItem(RANK_FAVSUB_KEY_OLD) || 0;
+    if (old) {
+      await rankCall(() => sdk.clearScore([RANK_BOARD_FAV]));
+      localStorage.removeItem(RANK_FAVSUB_KEY_OLD);
+    }
     await rankCall(() => sdk.submitScore({ board: RANK_BOARD_FAV, score: n }));
-    localStorage.setItem(RANK_FAVSUB_KEY, String(n));
+    localStorage.setItem(RANK_CARDSUB_KEY, String(n));
+    if (rankTab === "fav") rankRenderData();  // 自动上报成功时同页就地更新按钮/提示
     return true;
   } catch (_) { return false; }  // 失败静默: 排行榜页有手动「上报」兜底
 }
 window.rankPushFav = function (btn) {
   if (btn) { btn.disabled = true; btn.textContent = "上报中…"; }
-  rankSubmitFavCount().then(ok => {
+  rankSubmitCardCount().then(ok => {
     if (ok && rankTab === "fav") rankRenderData();
-    else if (btn) { btn.disabled = false; btn.textContent = "上报我的收藏"; }
+    else if (btn) { btn.disabled = false; btn.textContent = "上报我的卡包"; }
   });
 };
 
@@ -5352,7 +5365,7 @@ window.rankVotePickerOpen = function () {
 function renderRank() {
   app.innerHTML = `<div class="rank-page">
     <div class="page-title">人气排行</div>
-    <div class="page-sub">和全站玩家一起排的榜单：把你收藏里最爱的宝可梦「官宣」出来，看看哪些宝可梦被最多训练家喜爱；也可以晒晒自己的收藏量。数据由 B 站官方排行榜记录。</div>
+    <div class="page-sub">和全站玩家一起排的榜单：把你收藏里最爱的宝可梦「官宣」出来，看看哪些宝可梦被最多训练家喜爱；也可以晒晒卡包里的收藏。数据由 B 站官方排行榜记录。</div>
     <div class="rank-tabs">
       <button type="button" class="rank-tab${rankTab === "vote" ? " on" : ""}" onclick="rankSetTab('vote')">🔥 宝可梦人气榜</button>
       <button type="button" class="rank-tab${rankTab === "fav" ? " on" : ""}" onclick="rankSetTab('fav')">👑 收藏家排行榜</button>
@@ -5360,7 +5373,7 @@ function renderRank() {
     <div id="rank-body"><div class="rank-loading">加载中…</div></div>
     <div class="rank-notes">
       <p>· 「宝可梦人气榜」统计榜上玩家的「最爱官宣」票，展示前 ${RANK_LIMIT} 名玩家的记录，参与的人越多越接近全站真实人气。</p>
-      <p>· 「收藏家排行榜」按收藏数量排名；只增不减，取消收藏不会扣减已上榜的数字。</p>
+      <p>· 「收藏家排行榜」按卡包内不同卡面的数量排名（同一宝可梦的不同卡面各算一张）；只增不减，删除卡不会扣减已上榜的数字。</p>
       <p>· 榜单来自 B 站官方排行榜（Toy），需在 B 站 App 内打开本页使用；拉取一次后缓存，点「刷新」手动更新。</p>
     </div>
   </div>`;
@@ -5377,7 +5390,7 @@ function renderRankBody() {
   rankSupported().then(ok => {
     if (!document.getElementById("rank-body")) return;  // 期间已切走
     if (!ok) {
-      body.innerHTML = `<div class="rank-unsupported">🎮 排行榜要在 <b>B 站 App</b> 里打开「火红物语」才能玩：<br>先在图鉴里把喜欢的宝可梦收藏 ♡ 起来，攒够收藏再来上榜！</div>`;
+      body.innerHTML = `<div class="rank-unsupported">🎮 排行榜要在 <b>B 站 App</b> 里打开「火红物语」才能玩：<br>先去抽卡攒卡包、在图鉴里收藏 ♡ 喜欢的宝可梦，再来上榜！</div>`;
       return;
     }
     rankCache = rankCache || {};
@@ -5435,22 +5448,23 @@ function rankVoteHTML() {
 }
 function rankFavHTML() {
   const c = rankCache.fav;
-  const last = +localStorage.getItem(RANK_FAVSUB_KEY) || 0;
+  const n = rankCardCount();
+  const last = +localStorage.getItem(RANK_CARDSUB_KEY) || 0;
   const list = c.list.length ? c.list.map((en, i) => rankRowHTML(i, `
       <span class="ra">${en.avatar ? `<img src="${esc(en.avatar)}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<span class="pokeball"></span>`}</span>
       <div class="ri"><div class="nm">${esc(en.name)}</div></div>
-      <div class="rv"><b>${en.score}</b> 只</div>`)).join("")
-    : `<div class="rank-empty">还没有训练家上榜。收藏 ♡ 宝可梦后点「上报」抢先登榜！</div>`;
+      <div class="rv"><b>${en.score}</b> 张</div>`)).join("")
+    : `<div class="rank-empty">还没有训练家上榜。去抽卡收集卡面，点「上报」抢先登榜！</div>`;
   return `<div class="rank-head">
       <span class="muted">展示前 ${c.list.length} 名${c.total > c.list.length ? ` · 榜上共 ${c.total} 人` : ""}</span>
       <button type="button" class="rank-refresh" onclick="rankRefresh()">🔄 刷新</button>
     </div>
     <div class="rank-myvote">
       <div class="rmi">
-        <div class="t"><b>${favs.size}</b> 只<span class="muted">我的收藏${last ? ` · 已上报 ${last}` : ""}<i id="rank-my-rank"></i></span></div>
+        <div class="t"><b>${n}</b> 张<span class="muted">不同卡面 · <a href="#/album">我的卡包</a>${last ? ` · 已上报 ${last}` : ""}<i id="rank-my-rank"></i></span></div>
       </div>
-      ${favs.size > last ? `<button type="button" class="cm-btn" onclick="rankPushFav(this)">上报我的收藏</button>`
-                         : `<span class="muted rank-fav-hint">${favs.size ? "已同步 ✓" : "收藏后自动上涨上报"}</span>`}
+      ${n > last ? `<button type="button" class="cm-btn" onclick="rankPushFav(this)">上报我的卡包</button>`
+                 : `<span class="muted rank-fav-hint">${n ? "已同步 ✓" : "抽到卡面后自动上涨上报"}</span>`}
     </div>
     <div class="rank-list">${list}</div>`;
 }
@@ -5648,6 +5662,7 @@ function gachaSaveAlbum(a) {
   albumCache = a;
   gachaRarityByDex = null;  // 按图鉴号聚合的稀有度索引随收集册变化重建
   localStorage.setItem(GACHA_ALBUM_KEY, JSON.stringify(a));
+  scheduleCardRankSubmit();  // 不同卡面数上涨时延迟上报到 B 站收藏家排行榜
 }
 var gachaRarityByDex = null;
 var GACHA_RARITY_ORDER = { EX: 4, UR: 3, SR: 2, R: 1, N: 0 };
@@ -5993,7 +6008,7 @@ function renderSync() {
     { k: "pkdx_lang", label: "语言" },
     { k: "pkdx_dex_view", label: "图鉴视图" },
     { k: "pkdx_rank_vote", label: "最爱一票" },
-    { k: "pkdx_rank_fav_sub", label: "已上报收藏数" },
+    { k: "pkdx_rank_card_sub", label: "已上报卡面数" },
   ];
   emuCollectSync().then(emu => {
     const el = document.getElementById("sync-emu-stat");
