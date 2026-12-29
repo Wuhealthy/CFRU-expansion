@@ -1845,3 +1845,95 @@ body {
   .topbar-extras .menu-group:last-child { grid-column: 1 / -1; }
   .topbar-extras .menu-nav a { font-size: 14px; padding: 7px 8px; }
 }
+
+/* ---------------- 人气排行 (#/rank, B 站官方排行榜) ---------------- */
+.rank-page { max-width: 720px; margin: 0 auto; padding: 8px 0 40px; }
+.rank-page .page-sub { line-height: 1.8; margin-bottom: 12px; }
+.rank-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.rank-tab {
+  flex: 1; padding: 10px 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--line-soft); border-radius: 10px; background: var(--card); color: var(--muted);
+}
+.rank-tab.on { border-color: var(--accent); color: var(--accent-dark); background: var(--nav-active-bg); }
+.rank-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+.rank-head .muted b { color: var(--ink); }
+.rank-refresh {
+  border: 1px solid var(--line-soft); background: var(--card); color: var(--muted);
+  font: inherit; font-size: 12.5px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+}
+.rank-refresh:disabled { opacity: .55; cursor: default; }
+.rank-myvote {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 10px; padding: 10px 14px;
+  background: var(--card); border: 1px solid var(--line-soft); border-radius: 10px;
+}
+.rank-myvote .rmi { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.rank-myvote canvas { flex: none; width: 32px; height: 32px; image-rendering: pixelated; }
+.rank-myvote .t { font-size: 13.5px; line-height: 1.5; min-width: 0; }
+.rank-myvote .t b { font-size: 15px; }
+.rank-myvote .t span { display: block; font-size: 12px; }
+.rank-myvote .rank-fav-hint { font-size: 12px; }
+.rank-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.rank-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; background: var(--card);
+  border: 1px solid var(--line-soft); border-radius: 10px;
+}
+.rank-row.top { border-color: var(--accent); }
+.rank-row[onclick] { cursor: pointer; }
+.rank-row .rk { flex: none; width: 30px; text-align: center; font-size: 16px; font-weight: 700; color: var(--muted); }
+.rank-row canvas { flex: none; width: 40px; height: 40px; image-rendering: pixelated; }
+.rank-row .ri { flex: 1; min-width: 0; }
+.rank-row .nm { font-size: 14px; font-weight: 700; color: var(--ink); }
+.rank-row .nm .form-badge { margin-left: 4px; }
+.rank-row .bar { height: 8px; margin-top: 4px; background: var(--bar-track); border-radius: 999px; overflow: hidden; }
+.rank-row .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--chip-blue), var(--accent)); border-radius: 999px; }
+.rank-row .rv { flex: none; font-size: 12.5px; color: var(--muted); }
+.rank-row .rv b { font-size: 16px; color: var(--ink); }
+.rank-row .ra {
+  flex: none; width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
+  background: var(--bar-track); display: flex; align-items: center; justify-content: center;
+}
+.rank-row .ra img { width: 100%; height: 100%; object-fit: cover; }
+.rank-row .ra .pokeball { transform: scale(.85); }
+.rank-empty {
+  padding: 28px 12px; text-align: center; color: var(--muted);
+  background: var(--card); border: 1px dashed var(--line-soft); border-radius: 10px;
+}
+.rank-loading { padding: 40px 0; text-align: center; color: var(--muted); animation: rank-pulse 1.2s ease-in-out infinite; }
+@keyframes rank-pulse { 50% { opacity: .45; } }
+.rank-error {
+  margin-top: 14px; padding: 18px 14px; text-align: center; color: var(--muted);
+  background: var(--card); border: 1px solid var(--line-soft); border-radius: 10px;
+}
+.rank-retry { text-align: center; margin-top: 10px; }
+.rank-unsupported {
+  margin-top: 6px; padding: 26px 16px; text-align: center; line-height: 2; color: var(--muted);
+  background: var(--card); border: 1px dashed var(--line-soft); border-radius: 10px;
+}
+.rank-unsupported b { color: var(--accent-dark); }
+.rank-notes { margin-top: 18px; font-size: 12px; line-height: 1.9; color: var(--muted); }
+/* 投票弹窗: 我的收藏选择列表 */
+.rank-vote-list {
+  max-height: 52vh; overflow: auto; margin-top: 10px;
+  border: 1px solid var(--line-soft); border-radius: 10px; background: var(--card);
+}
+.rank-vote-item {
+  display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+  cursor: pointer; font-size: 13.5px; color: var(--ink); border-top: 1px solid var(--bar-track);
+}
+.rank-vote-item:first-child { border-top: none; }
+.rank-vote-item:hover { background: var(--nav-hover); }
+.rank-vote-item.cur { background: var(--nav-active-bg); }
+.rank-vote-item canvas { flex: none; width: 28px; height: 28px; image-rendering: pixelated; }
+.rank-vote-item .nm { font-weight: 700; }
+.rank-vote-item .muted { margin-left: auto; font-size: 12px; }
+.rank-vote-foot { margin-top: 8px; font-size: 12px; color: var(--muted); text-align: center; }
+.rank-vote-err { margin-top: 8px; font-size: 12.5px; color: var(--accent-dark); text-align: center; }
+/* 手机版 */
+@media (max-width: 600px) {
+  .rank-page { padding: 4px 0 32px; }
+  .rank-tab { padding: 9px 6px; font-size: 13px; }
+  .rank-row .rk { width: 24px; font-size: 14px; }
+  .rank-row canvas { width: 34px; height: 34px; }
+}
