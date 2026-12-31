@@ -317,7 +317,7 @@
 #define ABILITY_PIERCINGDRILL                        311
 #define ABILITY_DRAGONIZE                            312
 #define ABILITY_EELEVATE                             313
-#define ABILITY_NEEDLEGRUDGE                         314 // 针怨
+#define ABILITY_CRIMSONEYE                            314 // 赤色之瞳
 #define ABILITY_MEGASOL                              315
 #define ABILITY_FIREMANE                             316
 #define ABILITY_SILENTGRUDGE                         317 // 缄默怨
@@ -326,7 +326,7 @@
 #define ABILITY_SONILATE                             320 // 音浪皮肤
 #define ABILITY_IMPROVISE                            321 // 随机应变
 #define ABILITY_WAVEFIST                             322 // 浪花之拳
-#define ABILITY_DESPERATESTRIKE                      323 // 殊死一搏
+#define ABILITY_CUTANDRUN                            323 // 走为上策
 #define ABILITY_PSYGRAVITY                           324 // 诱导钟摆
 #define ABILITY_ENERGYGENERATOR                      325 // 能量发电
 #define ABILITY_PHOENIXGUARD                         326 // 凤王卫队

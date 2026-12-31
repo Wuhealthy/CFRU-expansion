@@ -75,7 +75,7 @@ ability_battle_scripts.s
 .global BattleScript_MummyActivates
 .global BattleScript_WanderingSpiritActivates
 .global BattleScript_GooeyActivates
-.global BattleScript_NeedleGrudgeActivates
+.global BattleScript_CrimsonEyeActivates
 .global BattleScript_IllusionBroken
 .global BattleScript_IllusionBrokenFaint
 .global BattleScript_AngerPointActivates
@@ -678,6 +678,14 @@ EmergencyExitReturn:
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
+@;走为上策：HP 低于一半时攻击后替换下场。BATTLE_COMMUNICATION = 0 表示野生对手（改为逃跑），否则替换上场
+.global BattleScript_CutAndRunSwitch
+BattleScript_CutAndRunSwitch:
+	jumpifbyte EQUALS BATTLE_COMMUNICATION 0x0 EmergencyExitFleeBS
+	goto EmergencyExitSwitchBS
+
+@;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
 BattleScript_RainDishActivates:
 	call BattleScript_AbilityPopUp
 	playanimation BANK_SCRIPTING ANIM_HEALING_SPARKLES 0x0
@@ -1144,13 +1152,14 @@ GooeyReturn:
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-BattleScript_NeedleGrudgeActivates:
+@;赤色之瞳：出场时随机诅咒对手场上1只(目标由 C 侧写入 gBankTarget)，每场战斗只发动1次
+BattleScript_CrimsonEyeActivates:
     call BattleScript_AbilityPopUp
-    setword BATTLE_STRING_LOADER gText_NeedleGrudgeCurse
+    setword BATTLE_STRING_LOADER gText_CrimsonEyeCurse
     printstring 0x184
     waitmessage DELAY_1SECOND
     call BattleScript_AbilityPopUpRevert
-    return
+    end3
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

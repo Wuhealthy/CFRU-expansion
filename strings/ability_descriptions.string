@@ -884,8 +884,8 @@ HP全满时，受到的伤害会减半。
 #org @DESC_MEGASOL
 即使天气不是大晴天状态，\n也能以大晴天状态使用招式。
 
-#org @DESC_NEEDLEGRUDGE
-受到招式的伤害时，会让对手陷入诅咒状态。\n在1场战斗中只会发动1次。
+#org @DESC_CRIMSONEYE
+出场时，随机使对手场上的1只宝可梦\n陷入诅咒状态。在1场战斗中只会发动1次。
 
 #org @DESC_SILENTGRUDGE
 声音类的招式将无效，\n且特攻会提高1阶。
@@ -908,8 +908,8 @@ HP全满时，受到的伤害会减半。
 #org @DESC_WAVEFIST
 拳类招式会变为水属性。\n且对原招式属性所克制的宝可梦效果绝佳。
 
-#org @DESC_DESPERATESTRIKE
-不能用变化招式。低威力优先度会提高1阶，\n中威力容易击中要害，高威力必定击中。
+#org @DESC_CUTANDRUN
+HP变为1/2以下时，攻击招式的优先度\n会提高1阶，但攻击后会回到同行队伍。
 
 #org @DESC_PSYGRAVITY
 出场时，会让对手在3回合内\n进入意念移物状态。

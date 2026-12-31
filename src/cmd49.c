@@ -86,6 +86,7 @@ enum
 	ATK49_EJECT_PACK,
 	ATK49_SHELL_BELL_LIFE_ORB_RECOIL,
 	ATK49_SWITCH_OUT_ABILITIES,
+	ATK49_ESCAPE_AFTER_ATTACK, //走为上策
 	ATK49_RESTORE_ABILITIES,
 	ATK49_PICKPOCKET,
 	ATK49_RAID_MON_PREP_MORE_ATTACKS,
@@ -1577,6 +1578,41 @@ void atk49_moveend(void) //All the effects that happen after a move is used
 			}
 			gBattleScripting.atk49_state++;
 			break;
+
+		case ATK49_ESCAPE_AFTER_ATTACK: //走为上策：HP 低于一半时，攻击招式使用后替换下场
+		{
+			gBankAttacker = gNewBS->originalAttackerBackup; //Restore Original Attacker
+			bool8 wildFoe = (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+						&& !IsRaidBattle()
+						&& SIDE(gBankAttacker) == B_SIDE_OPPONENT); //野生对手无处可换，改为逃跑
+
+			//先推进状态：换人脚本 return 回到 cmd49 时不会对着刚上场的宝可梦重复判定
+			gBattleScripting.atk49_state++;
+
+			//急速折返等自带换人的招式(EFFECT_BATON_PASS)走自身流程，不在此重复换人
+			//attackAnimationPlayed：招式确实打出(未落空/未被守住/未免疫)且本次 cmd49 属于这次出招——
+			//上场被隐形岩等扎死时的 cmd49(switch_battle_scripts.s)里攻击方是残留值，该标志已在上次 cmd49 末尾清零
+			if (CanDoMoveEndSwitchout(arg1)
+			&&  arg1 != ARG_IN_FUTURE_ATTACK
+			&&  !(gHitMarker & HITMARKER_UNABLE_TO_USE_MOVE) //麻痹/睡眠/畏缩/混乱自伤等未真正出招
+			&&  gNewBS->attackAnimationPlayed
+			&&  gBattleMoves[gCurrentMove].effect != EFFECT_BATON_PASS
+			&&  ABILITY(gBankAttacker) == ABILITY_CUTANDRUN
+			&&  SPLIT(gCurrentMove) != SPLIT_STATUS
+			&&  BATTLER_ALIVE(gBankAttacker)
+			&&  !IsDynamaxed(gBankAttacker)
+			&&  !(gStatuses3[gBankAttacker] & STATUS3_SKY_DROP_ANY)
+			&&  gBattleMons[gBankAttacker].hp <= gBattleMons[gBankAttacker].maxHP / 2
+			&&  (wildFoe || HasMonToSwitchTo(gBankAttacker)))
+			{
+				gBattleCommunication[0] = wildFoe ? 0 : 1; //0 = 野生对手逃跑；其余情况替换上场
+				gActiveBattler = gBattleScripting.bank = gBankSwitching = gBankAttacker;
+				BattleScriptPushCursor();
+				gBattlescriptCurrInstr = BattleScript_CutAndRunSwitch;
+				effect = TRUE;
+			}
+			break;
+		}
 
 		case ATK49_RESTORE_ABILITIES:
 			for (i = 0; i < gBattlersCount; ++i)

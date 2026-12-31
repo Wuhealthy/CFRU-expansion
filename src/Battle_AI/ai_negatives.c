@@ -134,15 +134,6 @@ u8 AIScript_Negatives(const u8 bankAtk, const u8 bankDef, const u16 originalMove
 	const struct SpecialMoveFlags* specialMoveFlags = &gSpecialMoveFlags[move];
 	bool8 decreased;
 
-	//殊死一搏：AI持有者无法使用变化招式
-	if (data->atkAbility == ABILITY_DESPERATESTRIKE
-	&& moveSplit == SPLIT_STATUS
-	&& !TARGETING_PARTNER)
-	{
-		DECREASE_VIABILITY(10);
-		return viability;
-	}
-
 	//吸血鬼：打污泥浆持有者时，回复会变成等量反噬伤害
 	if (data->atkAbility == ABILITY_VAMPIRE
 	&& data->defAbility == ABILITY_LIQUIDOOZE
@@ -191,12 +182,6 @@ u8 AIScript_Negatives(const u8 bankAtk, const u8 bankDef, const u16 originalMove
 			case ABILITY_FRIGIDBODY:
 				if (CanBeFrozen(bankAtk, bankDef, TRUE))
 					DECREASE_VIABILITY(1);
-				break;
-
-			case ABILITY_NEEDLEGRUDGE:
-				if (!gNewBS->oncePerBattleAbilityFlags[SIDE(bankDef)][gBattlerPartyIndexes[bankDef]]
-				&& !(gBattleMons[bankAtk].status2 & STATUS2_CURSED))
-					DECREASE_VIABILITY(2);
 				break;
 
 			case ABILITY_ELECTROMORPHOSIS:

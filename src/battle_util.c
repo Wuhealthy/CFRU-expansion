@@ -287,11 +287,6 @@ bool8 CanHitSemiInvulnerableTarget(u8 bankAtk, u8 bankDef, u16 move)
 	if (ABILITY(bankAtk) == ABILITY_NOGUARD || ABILITY(bankDef) == ABILITY_NOGUARD)
 		return TRUE;
 
-	// 殊死一搏：高威力（>100）攻击招式必中，可命中半无敌目标
-	if (ABILITY(bankAtk) == ABILITY_DESPERATESTRIKE
-	&& gBattleMoves[move].power > 100 && SPLIT(move) != SPLIT_STATUS)
-		return TRUE;
-
 	if (move == MOVE_TOXIC && IsOfType(bankAtk, TYPE_POISON))
 		return TRUE;
 
@@ -819,9 +814,6 @@ bool8 IsUnusableMove(u16 move, u8 bank, u8 check, u8 pp, ability_t ability, u8 h
 	}
 	else if (holdEffect == ITEM_EFFECT_ASSAULT_VEST && IsMoveBannedByAssaultVest(move) && check & MOVE_LIMITATION_TAUNT)
 		return TRUE;
-	// 殊死一搏：无法使用变化招式（类似突击背心）
-	else if (ability == ABILITY_DESPERATESTRIKE && IsMoveBannedByAssaultVest(move) && check & MOVE_LIMITATION_TAUNT)
-		return TRUE;
 	#ifdef FLAG_SKY_BATTLE
 	else if (gSpecialMoveFlags[move].gSkyBattleBannedMoves && FlagGet(FLAG_SKY_BATTLE) && check & MOVE_LIMITATION_ENCORE)
 		return TRUE;
@@ -849,7 +841,6 @@ bool8 IsUnusableMove(u16 move, u8 bank, u8 check, u8 pp, ability_t ability, u8 h
 u8 CheckMoveLimitationsFromParty(struct Pokemon* mon, u8 unusableMoves, u8 check)
 {
 	u8 holdEffect = GetMonItemEffect(mon);
-	ability_t ability = GetMonAbility(mon);
 
 	for (int i = 0; i < MAX_MON_MOVES; ++i)
 	{
@@ -860,9 +851,6 @@ u8 CheckMoveLimitationsFromParty(struct Pokemon* mon, u8 unusableMoves, u8 check
 		else if (GetMonData(mon, MON_DATA_PP1 + i, NULL) == 0 && check & MOVE_LIMITATION_PP)
 			unusableMoves |= gBitTable[i];
 		else if (holdEffect == ITEM_EFFECT_ASSAULT_VEST && IsMoveBannedByAssaultVest(move))
-			unusableMoves |= gBitTable[i];
-		// 殊死一搏：无法使用变化招式
-		else if (ability == ABILITY_DESPERATESTRIKE && IsMoveBannedByAssaultVest(move))
 			unusableMoves |= gBitTable[i];
 		#ifdef FLAG_SKY_BATTLE
 		else if (check & MOVE_LIMITATION_ENCORE && FlagGet(FLAG_SKY_BATTLE) && gSpecialMoveFlags[move].gSkyBattleBannedMoves)

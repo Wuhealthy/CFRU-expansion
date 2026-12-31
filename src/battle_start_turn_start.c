@@ -2388,14 +2388,12 @@ s8 PriorityCalc(u8 bank, u8 action, u16 move)
 						++priority;
 					break;
 
-				// 殊死一搏：威力 1-60 的招式先制度+1
-        		case ABILITY_DESPERATESTRIKE:
-            		{
-                		u8 power = gBattleMoves[move].power;
-                		if (SPLIT(move) != SPLIT_STATUS && power > 0 && power <= 60)
-                    		++priority;
-            		}
-            		break;
+				// 走为上策：HP 低于一半时，攻击招式优先度+1（攻击后会替换下场，见 cmd49）
+				case ABILITY_CUTANDRUN:
+					if (SPLIT(move) != SPLIT_STATUS
+					&& gBattleMons[bank].hp <= gBattleMons[bank].maxHP / 2)
+						++priority;
+					break;
 
 				case ABILITY_GRASSDASH:
 					if (GetMoveTypeSpecial(bank, move) == TYPE_FIRE
@@ -2443,14 +2441,12 @@ s8 PriorityCalcMon(struct Pokemon* mon, u16 move)
 					++priority;
 				break;
 
-			// 殊死一搏：威力 1-60 的招式先制度+1
-            case ABILITY_DESPERATESTRIKE:
-                {
-                    u8 power = gBattleMoves[move].power;
-                    if (SPLIT(move) != SPLIT_STATUS && power > 0 && power <= 60)
-                        ++priority;
-                }
-                break;
+			// 走为上策：HP 低于一半时，攻击招式优先度+1
+			case ABILITY_CUTANDRUN:
+				if (SPLIT(move) != SPLIT_STATUS
+				&& GetMonData(mon, MON_DATA_HP, NULL) <= GetMonData(mon, MON_DATA_MAX_HP, NULL) / 2)
+					++priority;
+				break;
 
 			case ABILITY_GRASSDASH:
 				if (GetMonMoveTypeSpecial(mon, move) == TYPE_FIRE

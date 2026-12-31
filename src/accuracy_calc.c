@@ -400,7 +400,6 @@ static bool8 AccuracyCalcHelper(u16 move, u8 bankDef)
 	||   (move == MOVE_TOXIC && IsOfType(gBankAttacker, TYPE_POISON))
 	||   (gSpecialMoveFlags[move].gAlwaysHitWhenMinimizedMoves && gStatuses3[bankDef] & STATUS3_MINIMIZED)
 	||  ((gStatuses3[bankDef] & STATUS3_TELEKINESIS) && gBattleMoves[move].effect != EFFECT_0HKO)
-	||  (ABILITY(gBankAttacker) == ABILITY_DESPERATESTRIKE && gBattleMoves[move].power > 100 && SPLIT(move) != SPLIT_STATUS)
 	||	 gBattleMoves[move].accuracy == 0
 	||  ((gStatuses3[bankDef] & STATUS3_GLAIVERUSH) && SIDE(gBankAttacker) != SIDE(bankDef))
 	||  (move == MOVE_TACHYONCUTTER))
@@ -576,8 +575,7 @@ u32 VisualAccuracyCalc(u16 move, u8 bankAtk, u8 bankDef)
 	|| (gStatuses3[bankDef] & STATUS3_ALWAYS_HITS && gDisableStructs[bankDef].bankWithSureHit == bankAtk)
 	|| (move == MOVE_TOXIC && IsOfType(bankAtk, TYPE_POISON))
 	|| (gSpecialMoveFlags[move].gAlwaysHitWhenMinimizedMoves && gStatuses3[bankDef] & STATUS3_MINIMIZED)
-	|| ((gStatuses3[bankDef] & STATUS3_TELEKINESIS) && gBattleMoves[move].effect != EFFECT_0HKO)
-	|| (ABILITY(bankAtk) == ABILITY_DESPERATESTRIKE && gBattleMoves[move].power > 100 && SPLIT(move) != SPLIT_STATUS))
+	|| ((gStatuses3[bankDef] & STATUS3_TELEKINESIS) && gBattleMoves[move].effect != EFFECT_0HKO))
 		acc = 0xFFFF; //No Miss
 	else if (WEATHER_HAS_EFFECT)
 	{

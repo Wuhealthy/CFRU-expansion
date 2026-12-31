@@ -406,7 +406,7 @@ const s8 gAbilityRatings[ABILITIES_COUNT] =
 	[ABILITY_POISONPUPPETEER] = 5,
 	[ABILITY_PIERCINGDRILL] = 6,
 	[ABILITY_DRAGONIZE] = 6,
-	[ABILITY_NEEDLEGRUDGE] = 5,
+	[ABILITY_CRIMSONEYE] = 5,
 	[ABILITY_MEGASOL] = 6,
 	[ABILITY_FIREMANE] = 5,
 	[ABILITY_SILENTGRUDGE] = 5,
@@ -416,7 +416,7 @@ const s8 gAbilityRatings[ABILITIES_COUNT] =
 	[ABILITY_IMPROVISE] = 5,
 	[ABILITY_WAVEFIST] = 7,
 	[ABILITY_STEELDEFENSE] = 7,
-	[ABILITY_DESPERATESTRIKE] = 5,
+	[ABILITY_CUTANDRUN] = 3,
 	[ABILITY_PSYGRAVITY] = 5,
 	[ABILITY_ENERGYGENERATOR] = 6,
 	[ABILITY_PHOENIXGUARD] = 6,
@@ -1269,6 +1269,39 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 				break;
 
 			BattleScriptPushCursorAndCallback(BattleScript_EnergyGeneratorActivates);
+			effect++;
+			break;
+		}
+
+		case ABILITY_CRIMSONEYE: //赤色之瞳：出场时随机诅咒对手场上1只，每场战斗只发动1次
+		{
+			u8 side = SIDE(bank);
+			u8 partyId = gBattlerPartyIndexes[bank];
+			u8 targets[MAX_BATTLERS_COUNT];
+			u8 count = 0;
+			u8 i;
+
+			if (gNewBS->oncePerBattleAbilityFlags[side][partyId])
+				break;
+
+			//收集对手场上存活、未陷入诅咒、且能被招式命中的宝可梦(与诅咒招式同规则)
+			for (i = 0; i < gBattlersCount; ++i)
+			{
+				if (SIDE(i) != SIDE(bank)
+				&& BATTLER_ALIVE(i)
+				&& !(gBattleMons[i].status2 & STATUS2_CURSED)
+				&& !(gStatuses3[i] & STATUS3_SEMI_INVULNERABLE)
+				&& !HasRaidShields(i))
+					targets[count++] = i;
+			}
+
+			if (count == 0)
+				break; //没有可诅咒的目标：不发动，也不消耗次数
+
+			gNewBS->oncePerBattleAbilityFlags[side][partyId] = TRUE;
+			gBankTarget = targets[umodsi(Random(), count)]; //随机选1只，脚本按 BANK_TARGET 取用
+			gBattleMons[gBankTarget].status2 |= STATUS2_CURSED;
+			BattleScriptPushCursorAndCallback(BattleScript_CrimsonEyeActivates);
 			effect++;
 			break;
 		}
@@ -3457,30 +3490,6 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 						BattleScriptPushCursor();
         				gBattlescriptCurrInstr = BattleScript_SpikeClawActivates;
             			effect++;
-					}
-    			}
-    			break;
-
-			case ABILITY_NEEDLEGRUDGE:
-				if (MOVE_HAD_EFFECT
-    			&& TOOK_DAMAGE(bank)
-    			&& BATTLER_ALIVE(gBankAttacker)
-    			&& gBankAttacker != bank
-    			&& !(gBattleMons[gBankAttacker].status2 & STATUS2_CURSED))
-    			{
-        			u8 side = SIDE(bank);
-					u8 partyId = gBattlerPartyIndexes[bank];
-
-					if (!gNewBS->oncePerBattleAbilityFlags[side][partyId])
-        			{
-        				gNewBS->oncePerBattleAbilityFlags[side][partyId] = TRUE;
-        
-        				gBattleMons[gBankAttacker].status2 |= STATUS2_CURSED;
-        
-        				gBattleScripting.bank = bank;
-        				BattleScriptPushCursor();
-        				gBattlescriptCurrInstr = BattleScript_NeedleGrudgeActivates;
-        				effect++;
 					}
     			}
     			break;

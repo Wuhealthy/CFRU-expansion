@@ -140,10 +140,6 @@ void atk04_critcalc(void)
 						+ (gSpecialMoveFlags[gCurrentMove].gHighCriticalChanceMoves)
 						+ (atkEffect == ITEM_EFFECT_SCOPE_LENS)
 						+ (atkAbility == ABILITY_SUPERLUCK)
-						// 殊死一搏：威力 61-100 的招式要害等级+1
-            			+ ((atkAbility == ABILITY_DESPERATESTRIKE)
-                			&& (gBattleMoves[gCurrentMove].power > 60 && gBattleMoves[gCurrentMove].power <= 100)
-                			&& SPLIT(gCurrentMove) != SPLIT_STATUS)
 						#ifdef NATIONAL_DEX_CHANSEY
 						+ 2 * (atkEffect == ITEM_EFFECT_LUCKY_PUNCH && SpeciesToNationalPokedexNum(SPECIES(gBankAttacker)) == NATIONAL_DEX_CHANSEY)
 						#endif
@@ -253,9 +249,6 @@ static u8 CalcPossibleCritChance(u8 bankAtk, u8 bankDef, u16 move, struct Pokemo
 					+ (gSpecialMoveFlags[move].gHighCriticalChanceMoves)
 					+ (atkEffect == ITEM_EFFECT_SCOPE_LENS)
 					+ (atkAbility == ABILITY_SUPERLUCK)
-					+ ((atkAbility == ABILITY_DESPERATESTRIKE)
-                		&& (gBattleMoves[move].power > 60 && gBattleMoves[move].power <= 100)
-                		&& SPLIT(move) != SPLIT_STATUS)
 					#ifdef NATIONAL_DEX_CHANSEY
 					+ 2 * (atkEffect == ITEM_EFFECT_LUCKY_PUNCH && SpeciesToNationalPokedexNum(atkSpecies) == NATIONAL_DEX_CHANSEY)
 					#endif
