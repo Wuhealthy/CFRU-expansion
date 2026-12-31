@@ -85,6 +85,7 @@ bool8 CanUseLastResort(u8 bank);
 void SynchronoiseFunc(void);
 void MakeScriptingBankInvisible(void);
 void TransferTerrainData(void);
+void SetNextEnergyGeneratorTarget(void);
 void TryPsychoReboundTerrain(void);
 void SetPsychoReboundScriptBank(void);
 void TransferIllusionBroken(void);

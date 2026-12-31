@@ -3154,11 +3154,6 @@ bool8 BadIdeaToMakeContactWith(u8 bankAtk, u8 bankDef)
 		case ABILITY_CUTECHARM:
 			badIdea = CanBeInfatuated(bankAtk, bankDef);
 			break;
-		case ABILITY_VOLATILEEXPLOSION:
-			badIdea = atkAbility != ABILITY_MAGICGUARD
-				&& !ABILITY_ON_FIELD(ABILITY_DAMP)
-				&& !gNewBS->oncePerBattleAbilityFlags[SIDE(bankDef)][gBattlerPartyIndexes[bankDef]];
-			break;
 		case ABILITY_AFTERMATH:
 			badIdea = !ABILITY_ON_FIELD(ABILITY_DAMP) && atkAbility != ABILITY_MAGICGUARD;
 			break;

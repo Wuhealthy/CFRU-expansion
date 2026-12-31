@@ -914,8 +914,8 @@ HP全满时，受到的伤害会减半。
 #org @DESC_PSYGRAVITY
 出场时，会让对手在3回合内\n进入意念移物状态。
 
-#org @DESC_VOLATILEEXPLOSION
-首次受到接触类招式影响时，会给予对手其\n最大HP的1/3的伤害，并布下电气场地。
+#org @DESC_ENERGYGENERATOR
+出场时，我方场上的电属性宝可梦\n特攻提高1阶。
 
 #org @DESC_PHOENIXGUARD
 我方使用与其同属性的招式时，\n威力会变为1.5倍。

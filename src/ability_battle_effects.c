@@ -49,6 +49,7 @@ extern const u8 BattleScript_TelekinesisEnd[];
 extern const u8 BattleScript_RattleBellActivates[];
 extern const u8 BattleScript_FriendlyGestureActivates[];
 extern const u8 BattleScript_HolySovereignActivates[];
+extern const u8 BattleScript_EnergyGeneratorActivates[];
 
 const s8 gAbilityRatings[ABILITIES_COUNT] =
 {
@@ -417,7 +418,7 @@ const s8 gAbilityRatings[ABILITIES_COUNT] =
 	[ABILITY_STEELDEFENSE] = 7,
 	[ABILITY_DESPERATESTRIKE] = 5,
 	[ABILITY_PSYGRAVITY] = 5,
-	[ABILITY_VOLATILEEXPLOSION] = 5,
+	[ABILITY_ENERGYGENERATOR] = 6,
 	[ABILITY_PHOENIXGUARD] = 6,
 	[ABILITY_HEAVYARMOR] = 6,
 	[ABILITY_MEMENTOPATTERN] = 6,
@@ -732,6 +733,39 @@ static bool8 IsSpreadAttackForSteelDefense(u16 move, u8 bankAtk)
 		target = MOVE_TARGET_BOTH;
 
 	return target & (MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY);
+}
+
+static bool8 ApplyEnergyGeneratorBoost(u8 bank)
+{
+	if (STAT_STAGE(bank, STAT_SPATK) >= STAT_STAGE_MAX)
+		return FALSE;
+
+	gBankAttacker = bank;
+	STAT_STAGE(bank, STAT_SPATK)++;
+	QueueOpportunistCopies(bank, STAT_SPATK, 1);
+	gBattleScripting.statChanger = STAT_SPATK | INCREASE_1;
+	PREPARE_STAT_BUFFER(gBattleTextBuff1, STAT_SPATK);
+	PREPARE_STAT_ROSE(gBattleTextBuff2);
+	gNewBS->statRoseThisRound[bank] = TRUE;
+	return TRUE;
+}
+
+void SetNextEnergyGeneratorTarget(void)
+{
+	u8 holder = gBattleScripting.bank;
+	u8 partner = PARTNER(holder);
+
+	if (gBankAttacker == holder
+	&& IS_DOUBLE_BATTLE
+	&& BATTLER_ALIVE(partner)
+	&& IsOfType(partner, TYPE_ELECTRIC)
+	&& ApplyEnergyGeneratorBoost(partner))
+	{
+		gBattleCommunication[0] = 0;
+		return;
+	}
+
+	gBattleCommunication[0] = 0xFF;
 }
 
 u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special, u16 moveArg)
@@ -1212,6 +1246,32 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 				}
 			}
 			break;
+
+		case ABILITY_ENERGYGENERATOR:
+		{
+			u8 target = bank;
+
+			if (!BATTLER_ALIVE(target)
+			|| !IsOfType(target, TYPE_ELECTRIC)
+			|| STAT_STAGE(target, STAT_SPATK) >= STAT_STAGE_MAX)
+			{
+				if (!IS_DOUBLE_BATTLE
+				|| !BATTLER_ALIVE(PARTNER(bank))
+				|| !IsOfType(PARTNER(bank), TYPE_ELECTRIC)
+				|| STAT_STAGE(PARTNER(bank), STAT_SPATK) >= STAT_STAGE_MAX)
+					break;
+
+				target = PARTNER(bank);
+			}
+
+			gBattleScripting.bank = bank;
+			if (!ApplyEnergyGeneratorBoost(target))
+				break;
+
+			BattleScriptPushCursorAndCallback(BattleScript_EnergyGeneratorActivates);
+			effect++;
+			break;
+		}
 
 		case ABILITY_TERAFORMZERO:
 		{
@@ -3424,39 +3484,6 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
 					}
     			}
     			break;
-
-			case ABILITY_VOLATILEEXPLOSION:
-				if (MOVE_HAD_EFFECT
-				&& TOOK_DAMAGE(bank)
-				&& BATTLER_ALIVE(gBankAttacker)
-				&& gBankAttacker != bank
-				&& ABILITY(gBankAttacker) != ABILITY_MAGICGUARD
-				&& CheckContact(move, gBankAttacker, bank)
-				&& !ABILITY_ON_FIELD(ABILITY_DAMP))
-				{
-        			u8 side = SIDE(bank);
-					u8 partyId = gBattlerPartyIndexes[bank];
-
-					if (!gNewBS->oncePerBattleAbilityFlags[side][partyId])
-        			{
-            			// 标记已使用
-            			gNewBS->oncePerBattleAbilityFlags[side][partyId] = TRUE;
-            
-            			// 1/3 伤害
-            			gBattleMoveDamage = MathMax(1, GetBaseMaxHP(gBankAttacker) / 3);
-            
-            			// 设置场地动画参数（电气场地）
-            			gBattleScripting.animArg1 = B_ANIM_ELECTRIC_SURGE;  // 0x27
-            			gBattleScripting.bank = bank;
-            			gNewBS->volatileExplosionBank = bank; //记录持有者，铺场时重新绑定 scripting bank（攻击者濒死换人后会被改写）
-            
-            			// 调用合并后的脚本
-            			BattleScriptPushCursor();
-            			gBattlescriptCurrInstr = BattleScript_VolatileExplosionActivates;
-            			effect++;
-        			}
-				}
-				break;
 
 			case ABILITY_FALLINGCOCONUT:
 				if (MOVE_HAD_EFFECT

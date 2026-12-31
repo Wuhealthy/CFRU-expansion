@@ -328,7 +328,7 @@
 #define ABILITY_WAVEFIST                             322 // 浪花之拳
 #define ABILITY_DESPERATESTRIKE                      323 // 殊死一搏
 #define ABILITY_PSYGRAVITY                           324 // 诱导钟摆
-#define ABILITY_VOLATILEEXPLOSION                    325 // 一触即爆
+#define ABILITY_ENERGYGENERATOR                      325 // 能量发电
 #define ABILITY_PHOENIXGUARD                         326 // 凤王卫队
 #define ABILITY_HEAVYARMOR                           327 // 重甲
 #define ABILITY_MEMENTOPATTERN                       328 // 临终花纹

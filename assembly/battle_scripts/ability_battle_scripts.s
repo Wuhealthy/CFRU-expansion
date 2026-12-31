@@ -68,8 +68,7 @@ ability_battle_scripts.s
 .global BattleScript_TargetAbilityStatRaise
 .global BattleScript_AbilityApplySecondaryEffect
 .global BattleScript_RoughSkinActivates
-.global BattleScript_VolatileExplosionActivates
-.global BattleScript_VolatileExplosion_SetTerrain
+.global BattleScript_EnergyGeneratorActivates
 .global BattleScript_CuteCharmActivates
 .global BattleScript_WeakArmorActivates
 .global BattleScript_CursedBodyActivates
@@ -968,30 +967,19 @@ BattleScript_RoughSkinActivates:
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-BattleScript_VolatileExplosionActivates:
-    call BattleScript_AbilityPopUp
-    orword HIT_MARKER, HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG | HITMARKER_GRUDGE
-    healthbarupdate BANK_ATTACKER
-    datahpupdate BANK_ATTACKER
-    printstring 0xCF
-    waitmessage DELAY_1SECOND
+BattleScript_EnergyGeneratorActivates:
+	call BattleScript_AbilityPopUp
+EnergyGeneratorBoostTarget:
+	setgraphicalstatchangevalues
+	playanimation BANK_ATTACKER ANIM_STAT_BUFF ANIM_ARG_1
+	printstring 0xD5 @;STRINGID_PKMNSSTATCHANGED
+	waitmessage DELAY_1SECOND
+EnergyGeneratorNextTarget:
+	callasm SetNextEnergyGeneratorTarget
+	jumpifbyte EQUALS gBattleCommunication + 0, 0xFF EnergyGeneratorEnd
+	goto EnergyGeneratorBoostTarget
+EnergyGeneratorEnd:
 	call BattleScript_AbilityPopUpRevert
-    bicword HIT_MARKER, HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG | HITMARKER_GRUDGE
-    faintpokemon BANK_ATTACKER 0x0 0x0
-    callasm CheckTerrainAndSetVolatileExplosion
-	end3
-
-BattleScript_VolatileExplosion_SetTerrain:
-    callasm TransferTerrainData
-    waitstateatk
-    playanimation2 BANK_SCRIPTING ANIM_ARG_1 0x0
-    setword BATTLE_STRING_LOADER ElectricTerrainSetString
-    printstring 0x184
-    waitmessage DELAY_1SECOND
-    callasm TryActivateQuarkDrive @;规则7：克充能先于种子发动
-    setbyte SEED_HELPER 0
-    callasm SeedRoomServiceLooper
-    callasm TryActivateMimicry
 	end3
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@

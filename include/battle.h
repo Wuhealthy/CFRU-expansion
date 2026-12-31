@@ -838,7 +838,6 @@ struct NewBattleStruct
 	u8 PulseAuraBoost[NUM_BATTLE_SIDES][PARTY_SIZE]; //星耀波导：下次波动／波导类招式威力提升50%待触发状态，按个体保留（end_turn 消费）
 	u8 psychoReboundBank; //精神棱镜：待结算的携带者位置，0xFF=无
 	u8 psychoReboundAnimBank; //精神棱镜：脚本执行时弹窗/动画所在的携带者
-	u8 volatileExplosionBank; //一触即爆：待铺场的特性持有者位置，铺场时重新绑定 scripting bank
 	u8 CudChewCounter[MAX_BATTLERS_COUNT];
 	u8 syrupBombTimers[MAX_BATTLERS_COUNT]; //Turns of Syrupy status remaining (speed dropped at each end of turn)
 	u8 syrupBombAttackers[MAX_BATTLERS_COUNT]; //Who applied Syrupy, for Mirror Armor
