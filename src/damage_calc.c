@@ -4992,6 +4992,11 @@ static u16 AdjustBasePower(struct DamageCalc* data, u16 power)
 				power = (power * 15) / 10;
 			break;
 
+		case ABILITY_VIGOROUSKING:
+			if (HasNidoqueenInParty(bankAtk))
+				power = (power * 15) / 10;
+			break;
+
 		case ABILITY_ANALYTIC:
 		//1.3x Boost
 			if (BankMovedBefore(bankDef, bankAtk))

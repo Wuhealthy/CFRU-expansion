@@ -266,6 +266,24 @@ u8 GetFujinBoost(u8 bank)
     return count;
 }
 
+bool8 HasNidoqueenInParty(u8 bank)
+{
+    u8 side = SIDE(bank);
+    struct Pokemon* party = (side == B_SIDE_PLAYER) ? gPlayerParty : gEnemyParty;
+    u8 partyCount = (side == B_SIDE_PLAYER) ? gPlayerPartyCount : gEnemyPartyCount;
+    u8 i;
+
+    for (i = 0; i < partyCount; i++)
+    {
+        u16 species = GetMonData(&party[i], MON_DATA_SPECIES, NULL);
+        if (species != SPECIES_NONE && species != SPECIES_EGG
+        && (species == SPECIES_NIDOQUEEN || species == SPECIES_NIDOQUEEN_MEGA))
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
 bool8 IsUnnerveAbility(ability_t ability)
 {
 	return ability == ABILITY_UNNERVE

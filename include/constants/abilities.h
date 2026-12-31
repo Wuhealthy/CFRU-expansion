@@ -327,7 +327,7 @@
 #define ABILITY_IMPROVISE                            321 // 随机应变
 #define ABILITY_WAVEFIST                             322 // 浪花之拳
 #define ABILITY_DESPERATESTRIKE                      323 // 殊死一搏
-#define ABILITY_PSYGRAVITY                           324 // 意念控制
+#define ABILITY_PSYGRAVITY                           324 // 诱导钟摆
 #define ABILITY_VOLATILEEXPLOSION                    325 // 一触即爆
 #define ABILITY_PHOENIXGUARD                         326 // 凤王卫队
 #define ABILITY_HEAVYARMOR                           327 // 重甲
@@ -387,5 +387,6 @@
 #define ABILITY_FRIENDLYGESTURE                      381 // 国际友好手势
 #define ABILITY_HOLYSOVEREIGN                        382 // 圣灵主宰
 #define ABILITY_UNRULYHEART                          383 // 桀骜之心
+#define ABILITY_VIGOROUSKING                         384 // 活力王者
 
-#define ABILITIES_COUNT (ABILITY_UNRULYHEART + 1)
+#define ABILITIES_COUNT (ABILITY_VIGOROUSKING + 1)

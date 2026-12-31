@@ -392,3 +392,4 @@ gAbilityDescriptions:
 .word DESC_FRIENDLYGESTURE                       @ 381 ABILITY_FRIENDLYGESTURE
 .word DESC_HOLYSOVEREIGN                         @ 382 ABILITY_HOLYSOVEREIGN
 .word DESC_UNRULYHEART                           @ 383 ABILITY_UNRULYHEART
+.word DESC_VIGOROUSKING                          @ 384 ABILITY_VIGOROUSKING

@@ -2571,7 +2571,9 @@ bool8 CanBeInfatuated(u8 bankDef, u8 bankAtk)
 
 bool8 CanFlinch(u8 bank, ability_t ability)
 {
-	return ability != ABILITY_INNERFOCUS && !IsDynamaxed(bank);
+	return ability != ABILITY_INNERFOCUS
+		&& !(ability == ABILITY_VIGOROUSKING && HasNidoqueenInParty(bank))
+		&& !IsDynamaxed(bank);
 }
 
 bool8 CanBeChoiceLocked(u8 bank)
