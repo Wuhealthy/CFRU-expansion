@@ -395,45 +395,26 @@ sWallpaperNostalgiaPalettes 083D2AC0
 sWallpaperTeamRocketTiles 083D2AC4
 sWallpaperTeamRocketTilemap 083D2AC8
 sWallpaperTeamRocketPalettes 083D2ACC
-sPCPageName1 0939AB7C
+# 插入区 gPCText 副本(pcSelect_newBrmTable)由 pc_select_hooks.s 直接引用 C 符号，无需硬编码地址
 sPCPageName1 083D3584
-sPCPageName2 0939AB80
 sPCPageName2 083D3588
-sPCPageName3 0939AB84
 sPCPageName3 083D358C
-sPCPageName4 0939AB88
 sPCPageName4 083D3590
-sPCWallpaperName0 0939AB8C
 sPCWallpaperName0 083D3594
-sPCWallpaperName1 0939AB90
 sPCWallpaperName1 083D3598
-sPCWallpaperName2 0939AB94
 sPCWallpaperName2 083D359C
-sPCWallpaperName3 0939AB98
 sPCWallpaperName3 083D35A0
-sPCWallpaperName4 0939AB9C
 sPCWallpaperName4 083D35A4
-sPCWallpaperName5 0939ABA0
 sPCWallpaperName5 083D35A8
-sPCWallpaperName6 0939ABA4
 sPCWallpaperName6 083D35AC
-sPCWallpaperName7 0939ABA8
 sPCWallpaperName7 083D35B0
-sPCWallpaperName8 0939ABAC
 sPCWallpaperName8 083D35B4
-sPCWallpaperName9 0939ABB0
 sPCWallpaperName9 083D35B8
-sPCWallpaperName10 0939ABB4
 sPCWallpaperName10 083D35BC
-sPCWallpaperName11 0939ABB8
 sPCWallpaperName11 083D35C0
-sPCWallpaperName12 0939ABBC
 sPCWallpaperName12 083D35C4
-sPCWallpaperName13 0939ABC0
 sPCWallpaperName13 083D35C8
-sPCWallpaperName14 0939ABC4
 sPCWallpaperName14 083D35CC
-sPCWallpaperName15 0939ABC8
 sPCWallpaperName15 083D35D0
 #endif
 

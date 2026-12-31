@@ -462,26 +462,26 @@ pcSelect_newBrmTable:
 .word 0x084184C2
 .word 0x084184C9
 .word 0x084184CD
-.word 0x084184D2
-.word 0x084184DC
-.word 0x084184E6
-.word 0x084184F0
-.word 0x084184F9
-.word 0x08418500
-.word 0x08418505
-.word 0x0841850C
-.word 0x08418514
-.word 0x08418519
-.word 0x08418521
-.word 0x08418526
-.word 0x0841852B
-.word 0x08418531
-.word 0x0841853A
-.word 0x08418540
-.word 0x08418544
-.word 0x0841854A
-.word 0x08418555
-.word 0x0841855B
+.word sPCPageName1
+.word sPCPageName2
+.word sPCPageName3
+.word sPCPageName4
+.word sPCWallpaperName0
+.word sPCWallpaperName1
+.word sPCWallpaperName2
+.word sPCWallpaperName3
+.word sPCWallpaperName4
+.word sPCWallpaperName5
+.word sPCWallpaperName6
+.word sPCWallpaperName7
+.word sPCWallpaperName8
+.word sPCWallpaperName9
+.word sPCWallpaperName10
+.word sPCWallpaperName11
+.word sPCWallpaperName12
+.word sPCWallpaperName13
+.word sPCWallpaperName14
+.word sPCWallpaperName15
 .word select_str	@0x26
 
 select_str: .byte S_, e_, l_, e_, c_, t_, 0xff

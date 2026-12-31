@@ -45,14 +45,11 @@ PAGE_NAMES = ['陆地风景', '海空风景', '宝可梦', '特别']
 
 TABLE_BASE = 0x083D2A10  # sWallpapers[0].tiles
 
-# PC 文本表(gPCText)里 SCENERY1..3/ETCETERA 页名与 16 壁纸名的指针存放地址
-# (插入区表 = CFRU 实际使用的副本; 原版 ROM 表一并改掉保持一致)
-PAGE_NAME_PTRS = {
-    'insert': 0x0939AB7C, 'orig': 0x083D3584,
-}
-WALLPAPER_NAME_PTRS = {
-    'insert': 0x0939AB8C, 'orig': 0x083D3594,
-}
+# 原版 PC 文本表(gPCText)里 SCENERY1..3/ETCETERA 页名与 16 壁纸名的指针存放地址
+# 插入区副本 pcSelect_newBrmTable(assembly/hooks/pc_select_hooks.s) 直接引用
+# 本文件生成的 sPCPageName*/sPCWallpaperName* C 符号，随链接自动定位，无需硬编码地址
+PAGE_NAME_TABLE_ORIG = 0x083D3584
+WALLPAPER_NAME_TABLE_ORIG = 0x083D3594
 
 OUT_C = os.path.join(os.path.dirname(__file__), '..', 'src', 'pc_wallpapers.c')
 
@@ -313,13 +310,11 @@ def print_repoints(results):
         print('sWallpaper%sTiles %08X' % (r['suffix'], t))
         print('sWallpaper%sTilemap %08X' % (r['suffix'], m))
         print('sWallpaper%sPalettes %08X' % (r['suffix'], p))
-    print('# 显示名重指向 (gPCText 两份指针表)')
+    print('# 显示名重指向 (原版 gPCText 指针表; 插入区副本由 pc_select_hooks.s 引用符号)')
     for i in range(len(PAGE_NAMES)):
-        for tag, base in PAGE_NAME_PTRS.items():
-            print('sPCPageName%d %08X' % (i + 1, base + i * 4))
+        print('sPCPageName%d %08X' % (i + 1, PAGE_NAME_TABLE_ORIG + i * 4))
     for r in results:
-        for tag, base in WALLPAPER_NAME_PTRS.items():
-            print('sPCWallpaperName%d %08X' % (r['slot'], base + r['slot'] * 4))
+        print('sPCWallpaperName%d %08X' % (r['slot'], WALLPAPER_NAME_TABLE_ORIG + r['slot'] * 4))
 
 
 def main():
