@@ -66,6 +66,7 @@ extern const u8 BattleScript_MoveStatDrain_PPLoss[];
 extern const u8 BattleScript_AbilityApplySecondaryEffect[];
 extern const u8 BattleScript_AbilityChangedTypeContact[];
 extern const u8 BattleScript_RoughSkinActivates[];
+extern const u8 BattleScript_MementoPatternActivates[];
 extern const u8 BattleScript_NeedleGrudgeActivates[];
 extern const u8 BattleScript_VolatileExplosionActivates[];
 extern const u8 BattleScript_FallingCoconutActivates[];

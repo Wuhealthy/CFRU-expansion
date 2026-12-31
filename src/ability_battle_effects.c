@@ -420,7 +420,7 @@ const s8 gAbilityRatings[ABILITIES_COUNT] =
 	[ABILITY_VOLATILEEXPLOSION] = 5,
 	[ABILITY_PHOENIXGUARD] = 6,
 	[ABILITY_HEAVYARMOR] = 6,
-	[ABILITY_VENOMFORTE] = 6,
+	[ABILITY_MEMENTOPATTERN] = 6,
 	[ABILITY_SPIDERSENSE] = 6,
 	[ABILITY_AQUAREGEN] = 5,
 	[ABILITY_QUICKCHARGE] = 6,
@@ -3315,6 +3315,20 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, ability_t ability, ability_t special
         			effect++;
     			}
     			break;
+
+			case ABILITY_MEMENTOPATTERN:
+				if (MOVE_HAD_EFFECT
+				&& TOOK_DAMAGE(bank)
+				&& BATTLER_ALIVE(gBankAttacker)
+				&& gBankAttacker != bank
+				&& SIDE(gBankAttacker) != SIDE(bank)
+				&& gBattleMons[bank].hp == 0)
+				{
+					BattleScriptPushCursor();
+					gBattlescriptCurrInstr = BattleScript_MementoPatternActivates;
+					effect++;
+				}
+				break;
 
 			case ABILITY_NIRVANA:
 				// 浴火重生（参考Aftermath）：受到攻击HP归0时立即重生

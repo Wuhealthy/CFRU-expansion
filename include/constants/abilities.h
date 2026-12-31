@@ -331,7 +331,7 @@
 #define ABILITY_VOLATILEEXPLOSION                    325 // 一触即爆
 #define ABILITY_PHOENIXGUARD                         326 // 凤王卫队
 #define ABILITY_HEAVYARMOR                           327 // 重甲
-#define ABILITY_VENOMFORTE                           328 // 强注毒液
+#define ABILITY_MEMENTOPATTERN                       328 // 临终花纹
 #define ABILITY_SPIDERSENSE                          329 // 抢占先机
 #define ABILITY_UNICORNPEGASUS                       330 // 疾驰
 #define ABILITY_AQUAREGEN                            331 // 水之再生

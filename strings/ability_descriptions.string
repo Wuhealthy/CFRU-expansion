@@ -923,8 +923,8 @@ HP全满时，受到的伤害会减半。
 #org @DESC_HEAVYARMOR
 自己的防御超过对手的攻击时，\n招式的威力会变为1.5倍。
 
-#org @DESC_VENOMFORTE
-攻击会让对手陷入中毒。对手已陷入中毒时\n会变为剧毒，剧毒则会立即结算1次伤害。
+#org @DESC_MEMENTOPATTERN
+受到会导致昏厥的招式的伤害时，\n会让对手的攻击和特攻降低2阶。
 
 #org @DESC_SPIDERSENSE
 会在自己与对手都使用相同优先度的\n攻击招式中第一个行动。

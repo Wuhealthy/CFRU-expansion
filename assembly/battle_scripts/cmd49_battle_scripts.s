@@ -44,7 +44,7 @@ cmd49_battle_scripts.s
 .global BattleScript_RaidBattleStatIncrease
 .global BattleScript_MistProtected
 .global BattleScript_ToxicChain
-.global BattleScript_VenomForteToxicBoost
+.global BattleScript_MementoPatternActivates
 .global BattleScript_VampireLiquidOoze
 .global BattleScript_VampireHeal
 
@@ -75,16 +75,25 @@ BattleScript_ToxicChain:
 	return
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-BattleScript_VenomForteToxicBoost:
+BattleScript_MementoPatternActivates:
 	call BattleScript_AbilityPopUp
-	setword BATTLE_STRING_LOADER gText_VenomForteToxicBoost
-	printstring 0x184
+	swapattackerwithtarget
+	setbyte STAT_ANIM_PLAYED 0x0
+	playstatchangeanimation BANK_TARGET STAT_ANIM_ATK | STAT_ANIM_SPATK STAT_ANIM_DOWN | STAT_ANIM_BY_TWO
+	setstatchanger STAT_ATK | DECREASE_2
+	statbuffchange STAT_TARGET | STAT_BS_PTR MementoPatternSpAtk
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 MementoPatternSpAtk
+	printfromtable gStatDownStringIds
 	waitmessage DELAY_1SECOND
+MementoPatternSpAtk:
+	setstatchanger STAT_SPATK | DECREASE_2
+	statbuffchange STAT_TARGET | STAT_BS_PTR MementoPatternEnd
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 MementoPatternEnd
+	printfromtable gStatDownStringIds
+	waitmessage DELAY_1SECOND
+MementoPatternEnd:
 	call BattleScript_AbilityPopUpRevert
-	orword HIT_MARKER, HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG
-	graphicalhpupdate BANK_TARGET
-	datahpupdate BANK_TARGET
-	faintpokemon BANK_TARGET 0x0 0x0
+	swapattackerwithtarget
 	return
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
