@@ -6577,6 +6577,7 @@ BS_240_Camouflage:
 .global BS_241_FlameBurst
 BS_241_FlameBurst:
 	attackcanceler
+	jumpifmove MOVE_ROCKBURST RockBurstDoBS
 	accuracycheck BS_MOVE_MISSED 0x0
 	call STANDARD_DAMAGE
 	jumpifmovehadnoeffect BS_MOVE_FAINT
@@ -6979,4 +6980,38 @@ AquaFall_Partner:
 AquaFallSkip:
 	prefaintmoveendeffects 0x0
 	faintpokemonaftermove
+	goto BS_MOVE_END
+
+@;岩之爆破: 岩石特殊攻击, 必定降低目标特防1级; 双打时目标的同伴受到最大HP/16的溅射伤害并降低特防1级(FlameBurstFunc溅射+指导式同伴降特防同款组件)
+.global RockBurstDoBS
+RockBurstDoBS:
+	accuracycheck BS_MOVE_MISSED 0x0
+	call STANDARD_DAMAGE
+	jumpifmovehadnoeffect RockBurstSkip
+	@;目标特防-1(必定降低; Clear Body 等保护仍由 ChangeStatBuffs 内部处理, 悔步/反转自动)
+	setstatchanger STAT_SPDEF | DECREASE_1
+	statbuffchange STAT_TARGET | STAT_BS_PTR, RockBurst_Partner
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 RockBurst_Partner
+	setgraphicalstatchangevalues
+	playanimation BANK_TARGET ANIM_STAT_BUFF ANIM_ARG_1
+	printfromtable gStatDownStringIds
+	waitmessage DELAY_1SECOND
+RockBurst_Partner:
+	prefaintmoveendeffects 0x0
+	faintpokemonaftermove
+	callasm FlameBurstFunc @;单打此处跳 MoveEnd; 双打=BANK_SCRIPTING=目标的同伴, 溅射伤害=最大HP/16
+	orword HIT_MARKER, HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG
+	graphicalhpupdate BANK_SCRIPTING
+	datahpupdate BANK_SCRIPTING
+	callasm SetTargetFoePartner @;gBankTarget=目标的同伴
+	setgraphicalstatchangevalues
+	playanimation BANK_TARGET ANIM_STAT_BUFF ANIM_ARG_1
+	setstatchanger STAT_SPDEF | DECREASE_1
+	statbuffchange STAT_TARGET | STAT_BS_PTR, RockBurstSkip
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 RockBurstSkip
+	setgraphicalstatchangevalues
+	playanimation BANK_TARGET ANIM_STAT_BUFF ANIM_ARG_1
+	printfromtable gStatDownStringIds
+	waitmessage DELAY_1SECOND
+RockBurstSkip:
 	goto BS_MOVE_END

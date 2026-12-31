@@ -1122,6 +1122,8 @@ gMoveAnimations:
 .word ANIM_BULLETPUNCH		@MOVE_AURAPUNCH @复用子弹拳动画
 .word ANIM_STELLARAURAPULSE	@MOVE_STELLARAURAPULSE @专属星耀波导动画
 .word 0x81cd2e0		@MOVE_INCREMENTPUNCH @复用冰冻拳动画
+.word 0x81ccf17		@MOVE_LEAFWHIRLWIND @复用飞叶快刀动画
+.word 0x81d4223		@MOVE_ROCKBURST @复用岩崩动画
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool

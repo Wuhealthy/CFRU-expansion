@@ -2863,7 +2863,7 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 捏碎凝聚着诅咒的宝\n石。下回合行动前受\n到招式攻击时，会与\n对手平分伤害。
 
 #org @DESC_SUPERHARMONY
-用美妙的歌声攻击对\n手。威力会加上自己\n未濒死的同行宝可梦\n数量×30。
+用美妙的歌声攻击对\n手。威力会加上自己\n未濒死的同行宝可梦\n数量x30。
 
 #org @DESC_WARMSHINE
 散发出温暖的光芒。\n我方场上的所有宝可\n梦会回复最大HP的一\n半。
@@ -2958,3 +2958,9 @@ G-Max Rapid Strike\nUrshifu's signature move.\nIt bypasses the\nuse of Max Guard
 #else
 用拳攻击对手。有时\n会让对手陷入冰冻。\n下雪时，招式威力会\n变成1.5倍。
 #endif
+
+#org @DESC_LEAFWHIRLWIND
+卷起旋风斩击对手进\n行攻击。容易击中要\n害，有时会使对手畏\n缩。
+
+#org @DESC_ROCKBURST
+会攻击到对手并降低\n其特防。飞溅出的碎\n片还会伤到旁边的对\n手，降低其特防。
